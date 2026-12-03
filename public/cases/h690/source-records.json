@@ -1,0 +1,166 @@
+{
+  "record": 21553799,
+  "version": "1.0.0",
+  "specimens": {
+    "JD00076": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_00151",
+      "interior": "JD_00152",
+      "context": "H690_Layer_1"
+    },
+    "JD01256": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_02511",
+      "interior": "JD_02512",
+      "context": "H690_Layer_3"
+    },
+    "JD01191": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_02381",
+      "interior": "JD_02382",
+      "context": "H690_Layer_3"
+    },
+    "JD00042": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_00083",
+      "interior": "JD_00084",
+      "context": "H690_Layer_1"
+    },
+    "JD00217": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_00433",
+      "interior": "JD_00434",
+      "context": "H690_Layer_1"
+    },
+    "JD02083": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_04165",
+      "interior": "JD_04166",
+      "context": "H690_Layer_6"
+    },
+    "JD02396": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_04791",
+      "interior": "JD_04792",
+      "context": "H690_Layer_6"
+    },
+    "JD01107": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_02213",
+      "interior": "JD_02214",
+      "context": "H690_Layer_3"
+    },
+    "JD01240": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_02479",
+      "interior": "JD_02480",
+      "context": "H690_Layer_3"
+    },
+    "JD01402": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_02803",
+      "interior": "JD_02804",
+      "context": "H690_Layer_4"
+    },
+    "JD13918": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_27835",
+      "interior": "JD_27836",
+      "context": "H690_Layer_13"
+    },
+    "JD00412": {
+      "part": "Dang_Section",
+      "vessel": "Li",
+      "exterior": "JD_00823",
+      "interior": "JD_00824",
+      "context": "H690_Layer_1"
+    },
+    "JD02017": {
+      "part": "Rim",
+      "vessel": "",
+      "exterior": "JD_04033",
+      "interior": "JD_04034",
+      "context": "H690_Layer_6"
+    },
+    "JD02132": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_04263",
+      "interior": "JD_04264",
+      "context": "H690_Layer_6"
+    },
+    "JD13923": {
+      "part": "Body_Sherd",
+      "vessel": "",
+      "exterior": "JD_27845",
+      "interior": "JD_27846",
+      "context": "H690_Layer_13"
+    }
+  },
+  "verifiedRows": [
+    {
+      "ids": [
+        "JD00076",
+        "JD13918"
+      ],
+      "sourceRow": 2
+    },
+    {
+      "ids": [
+        "JD01256",
+        "JD01191"
+      ],
+      "sourceRow": 3
+    },
+    {
+      "ids": [
+        "JD02083",
+        "JD02396"
+      ],
+      "sourceRow": 4
+    }
+  ],
+  "crc32": {
+    "photos/JD_00151.jpg": "6f891c2d",
+    "photos/JD_00152.jpg": "6f2cb604",
+    "photos/JD_02511.jpg": "e7dc0eb2",
+    "photos/JD_02512.jpg": "9d2105dc",
+    "photos/JD_02381.jpg": "2f28df01",
+    "photos/JD_02382.jpg": "92256ac7",
+    "photos/JD_00083.jpg": "ded17d7d",
+    "photos/JD_00084.jpg": "d8958b24",
+    "photos/JD_00433.jpg": "e98107b1",
+    "photos/JD_00434.jpg": "5324bca3",
+    "photos/JD_04165.jpg": "c127e558",
+    "photos/JD_04166.jpg": "1e378f97",
+    "photos/JD_04791.jpg": "27f8d222",
+    "photos/JD_04792.jpg": "0ccc1747",
+    "photos/JD_02213.jpg": "39920acb",
+    "photos/JD_02214.jpg": "a1126991",
+    "photos/JD_02479.jpg": "c24bae22",
+    "photos/JD_02480.jpg": "83d868ee",
+    "photos/JD_02803.jpg": "d11629de",
+    "photos/JD_02804.jpg": "1f0d6b60",
+    "photos/JD_27835.jpg": "61151d51",
+    "photos/JD_27836.jpg": "4e163b76",
+    "photos/JD_00823.jpg": "690c7db2",
+    "photos/JD_00824.jpg": "be531c38",
+    "photos/JD_04033.jpg": "8fd72d57",
+    "photos/JD_04034.jpg": "da274972",
+    "photos/JD_04263.jpg": "3845c349",
+    "photos/JD_04264.jpg": "00e8cbe4",
+    "photos/JD_27845.jpg": "5078315c",
+    "photos/JD_27846.jpg": "e6d83f99"
+  }
+}

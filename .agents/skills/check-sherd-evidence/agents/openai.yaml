@@ -1,0 +1,4 @@
+interface:
+  display_name: "核对考古标本证据"
+  short_description: "检查探方标本的原图、原始层位、出处和专家拼合关系"
+  default_prompt: "使用 $check-sherd-evidence 核对首案标本与公开原始档案。"

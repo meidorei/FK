@@ -1,0 +1,17 @@
+.field-camera {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+.field-camera .macro {
+  isolation: auto;
+}
+.field-camera :is(.macro-tag, .macro-zoom, .macro-status, .ground-angle, .mj-coordinate, .mj-zoom) {
+  z-index: 4;
+}
+.field-camera-flight {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 2px;
+}

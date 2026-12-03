@@ -1,0 +1,58 @@
+.survey-panel {
+  min-width: 0;
+  padding: 15px 17px 11px;
+  border: 1px solid var(--rule, var(--line));
+  background: #252720;
+  border-radius: 4px;
+}
+.survey-heading,
+.survey-footer,
+.survey-footer button,
+.survey-legend {
+  display: flex;
+  align-items: center;
+}
+.survey-heading,
+.survey-footer {
+  justify-content: space-between;
+  gap: 8px;
+}
+.survey-heading h2 {
+  font: 600 21px/1.35 var(--serif);
+}
+.survey-heading > span,
+.survey-footer b {
+  font:
+    12px var(--mono),
+    var(--sans);
+  color: #e2c08f;
+}
+.survey-footer {
+  padding-top: 6px;
+  font-size: 12px;
+  color: #c8bea9;
+}
+.survey-footer button {
+  gap: 5px;
+  color: #e3be87;
+  padding: 5px 0 5px 6px;
+}
+.survey-footer button:hover {
+  text-decoration: underline;
+}
+.survey-legend {
+  gap: 8px 17px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.survey-legend i {
+  font-style: normal;
+  margin-right: 5px;
+  color: #d4af7f;
+}
+.survey-instruction {
+  margin: 8px 0 0;
+  color: #c5bcaa;
+  font-size: 13px;
+}

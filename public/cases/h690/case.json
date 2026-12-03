@@ -1,0 +1,259 @@
+{
+  "id": "h690",
+  "version": 1,
+  "mainPair": [
+    "JD00076",
+    "JD13918"
+  ],
+  "source": {
+    "title": "Daxinzhuang-18K: A Large-Scale 2D Benchmark for Pottery Sherd Retrieval and Reassembly",
+    "doi": "https://doi.org/10.5281/zenodo.21553799",
+    "license": "cc-by-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "authors": [
+      "Ji, Deqing",
+      "Xue, Tianyang",
+      "Wang, Qingzhu",
+      "Ma, Wenkang",
+      "Lang, Jianfeng",
+      "Fang, Hui",
+      "Tu, Changhe",
+      "Lu, Lin"
+    ]
+  },
+  "specimens": [
+    {
+      "id": "JD00076",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 1,
+      "exterior": "photos/JD_00151.jpg",
+      "interior": "photos/JD_00152.jpg",
+      "spot": {
+        "layer": 1,
+        "grid": "B2",
+        "x": -1.35,
+        "z": 0.15
+      }
+    },
+    {
+      "id": "JD01256",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 3,
+      "exterior": "photos/JD_02511.jpg",
+      "interior": "photos/JD_02512.jpg",
+      "spot": {
+        "layer": 1,
+        "grid": "D1",
+        "x": 1.5,
+        "z": -0.86
+      }
+    },
+    {
+      "id": "JD01191",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 3,
+      "exterior": "photos/JD_02381.jpg",
+      "interior": "photos/JD_02382.jpg",
+      "spot": {
+        "layer": 1,
+        "grid": "A1",
+        "x": -1.83,
+        "z": -1.28
+      }
+    },
+    {
+      "id": "JD00042",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 1,
+      "exterior": "photos/JD_00083.jpg",
+      "interior": "photos/JD_00084.jpg",
+      "spot": {
+        "layer": 1,
+        "grid": "D3",
+        "x": 1.36,
+        "z": 1.3
+      }
+    },
+    {
+      "id": "JD00217",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 1,
+      "exterior": "photos/JD_00433.jpg",
+      "interior": "photos/JD_00434.jpg",
+      "spot": {
+        "layer": 1,
+        "grid": "C1",
+        "x": 0.05,
+        "z": -1.43
+      }
+    },
+    {
+      "id": "JD02083",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 6,
+      "exterior": "photos/JD_04165.jpg",
+      "interior": "photos/JD_04166.jpg",
+      "spot": {
+        "layer": 2,
+        "grid": "B2",
+        "x": -1.35,
+        "z": 0.15
+      }
+    },
+    {
+      "id": "JD02396",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 6,
+      "exterior": "photos/JD_04791.jpg",
+      "interior": "photos/JD_04792.jpg",
+      "spot": {
+        "layer": 2,
+        "grid": "D1",
+        "x": 1.5,
+        "z": -0.86
+      }
+    },
+    {
+      "id": "JD01107",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 3,
+      "exterior": "photos/JD_02213.jpg",
+      "interior": "photos/JD_02214.jpg",
+      "spot": {
+        "layer": 2,
+        "grid": "A1",
+        "x": -1.83,
+        "z": -1.28
+      }
+    },
+    {
+      "id": "JD01240",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 3,
+      "exterior": "photos/JD_02479.jpg",
+      "interior": "photos/JD_02480.jpg",
+      "spot": {
+        "layer": 2,
+        "grid": "D3",
+        "x": 1.36,
+        "z": 1.3
+      }
+    },
+    {
+      "id": "JD01402",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 4,
+      "exterior": "photos/JD_02803.jpg",
+      "interior": "photos/JD_02804.jpg",
+      "spot": {
+        "layer": 2,
+        "grid": "C1",
+        "x": 0.05,
+        "z": -1.43
+      }
+    },
+    {
+      "id": "JD13918",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 13,
+      "exterior": "photos/JD_27835.jpg",
+      "interior": "photos/JD_27836.jpg",
+      "spot": {
+        "layer": 3,
+        "grid": "D2",
+        "x": 1.35,
+        "z": -0.15
+      }
+    },
+    {
+      "id": "JD00412",
+      "part": "Dang_Section",
+      "vessel": "Li",
+      "archiveLayer": 1,
+      "exterior": "photos/JD_00823.jpg",
+      "interior": "photos/JD_00824.jpg",
+      "spot": {
+        "layer": 3,
+        "grid": "B3",
+        "x": -1.5,
+        "z": 0.86
+      }
+    },
+    {
+      "id": "JD02017",
+      "part": "Rim",
+      "vessel": "",
+      "archiveLayer": 6,
+      "exterior": "photos/JD_04033.jpg",
+      "interior": "photos/JD_04034.jpg",
+      "spot": {
+        "layer": 3,
+        "grid": "E3",
+        "x": 1.83,
+        "z": 1.28
+      }
+    },
+    {
+      "id": "JD02132",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 6,
+      "exterior": "photos/JD_04263.jpg",
+      "interior": "photos/JD_04264.jpg",
+      "spot": {
+        "layer": 3,
+        "grid": "B1",
+        "x": -1.36,
+        "z": -1.3
+      }
+    },
+    {
+      "id": "JD13923",
+      "part": "Body_Sherd",
+      "vessel": "",
+      "archiveLayer": 13,
+      "exterior": "photos/JD_27845.jpg",
+      "interior": "photos/JD_27846.jpg",
+      "spot": {
+        "layer": 3,
+        "grid": "C3",
+        "x": -0.05,
+        "z": 1.43
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "ids": [
+        "JD00076",
+        "JD13918"
+      ],
+      "sourceRow": 2
+    },
+    {
+      "ids": [
+        "JD01256",
+        "JD01191"
+      ],
+      "sourceRow": 3
+    },
+    {
+      "ids": [
+        "JD02083",
+        "JD02396"
+      ],
+      "sourceRow": 4
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "majiayao",
+  "version": 1,
+  "title": "半山彩陶壶",
+  "museum": {
+    "name": "大都会艺术博物馆",
+    "object": "Jar (Hu)",
+    "accession": "1992.165.9",
+    "culture": "马家窑文化 · 半山类型",
+    "date": "约公元前 2650–2350 年",
+    "heightCm": 34,
+    "url": "https://www.metmuseum.org/art/collection/search/44723",
+    "api": "https://collectionapi.metmuseum.org/public/collection/v1/objects/44723",
+    "credit": "Charlotte C. and John C. Weber Collection, Gift of Charlotte C. and John C. Weber, 1992",
+    "photoRights": "Public Domain",
+    "photos": ["DP257874", "DP257882", "DP257883", "DP257884"]
+  },
+  "provenance": "器物年代、尺寸和四张照片来自馆藏档案。八块断片、断面厚度、网格位置和埋深均为本课教学设计。",
+  "pieces": [
+    {"id":"BS01","name":"平底片","grid":"B2","depth":24,"lesson":"翻到下方，找到平坦的器底，再沿外壁往上看。素面的下腹逐渐外张，帮助确定整壶站立的方向。"},
+    {"id":"BS02","name":"右耳腹片","grid":"C3","depth":21,"lesson":"小环耳伸出器腹。侧看耳孔和上下两个附着点，再观察彩带穿过断缘的方向。"},
+    {"id":"BS03","name":"黑彩腹片","grid":"A2","depth":27,"lesson":"腹部保留几道相近的弧线。先数平行线，再检查最外侧那条在断口处转向哪里。"},
+    {"id":"BS04","name":"左耳腹片","grid":"B4","depth":19,"lesson":"另一侧也有环耳。两只耳在整器上相对，比较各自断缘的凹凸，可以分清它们的位置。"},
+    {"id":"BS05","name":"旋纹腹片","grid":"C1","depth":25,"lesson":"沿着旋纹从紧密处向外走，观察线距如何变宽。接上邻片时，两端的宽度与走势应当延续。"},
+    {"id":"BS06","name":"三角纹颈片","grid":"A3","depth":18,"lesson":"颈部的黑彩三角纹之上是略向外翻的口沿。把唇缘朝上，再寻找下方较宽的器肩。"},
+    {"id":"BS07","name":"肩颈片","grid":"C4","depth":23,"lesson":"器壁在这里从窄颈向宽肩展开。转到侧面检查弧度，再用肩部的细圈带核对位置。"},
+    {"id":"BS08","name":"口沿肩片","grid":"B1","depth":20,"lesson":"口沿有平滑的原生边，破裂处露出粗糙陶胎。把相邻口沿接成连续的圆弧，再检查颈部纹带。"}
+  ]
+}
