@@ -8,6 +8,9 @@ import {
 } from '../../src/excavation/brush'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { withH690 } from './case-catalog'
+
+test.beforeEach(async ({ page }) => { await withH690(page) })
 
 const evidence = resolve('specs/h690/evidence')
 async function shot(page: Page, name: string) {
@@ -358,6 +361,10 @@ test('E1–E5 完整登记、模型翻面、刷新、拼合、打印和新调查
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
+  await page.getByRole('link', { name: /第一探方 · 大辛庄/ }).click()
+  const reading = page.getByRole('region', { name: '大辛庄遗址与出土陶片' })
+  await expect(reading.getByText(/考古队给一处坑状遗迹编了号/)).toBeVisible()
+  await expect(reading.getByText(/93 对来自不同层位/)).toBeVisible()
   await expect(button(page, '翻转陶片模型')).toBeVisible()
   await shot(page, 'desktop-cover-1440')
   await button(page, '翻转陶片模型').click()
@@ -443,7 +450,7 @@ test.describe('触屏与剖面', () => {
   test('E1–E6 触屏全程、无 WebGL 降级、补记与证据不足', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await page.goto('/')
+    await page.goto('/?case=h690#home')
     await expect(button(page, '进入发掘现场')).toBeVisible()
     await shot(page, 'mobile-cover-390')
     await page.addInitScript(() => {

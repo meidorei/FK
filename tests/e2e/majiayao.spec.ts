@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { withH690 } from './case-catalog'
 import catalog from '../../public/cases/majiayao/case.json' with { type: 'json' }
 import { dragJoin, visibleTable, savedJournal } from './majiayao-table'
 import { guidedTrail, initialDepth } from '../../src/excavation/brush'
@@ -26,12 +27,14 @@ test('软件绘制时可用鼠标独立扫完整片，两个探方的存档互�
     })
   })
   await page.setViewportSize({ width: 1366, height: 768 })
+  const usePublicCatalog = await withH690(page)
   await page.goto('/#field')
   await expect(page.getByTestId('macro-surface')).toHaveAttribute('data-ready', 'true')
   await btn(page, '辅助扫一笔').click()
   const savedH690 = () => page.evaluate(() => localStorage.getItem('tanfang-h690-v1'))
   await expect.poll(async () => JSON.parse((await savedH690())!).runs[0].entries.length).toBeGreaterThan(0)
   const old = await savedH690()
+  await usePublicCatalog()
   await page.goto('/?case=majiayao#archive')
   await expect(page.getByRole('cell', { name: '尚未登记', exact: true })).toHaveCount(8)
   await page.getByRole('link', { name: '发掘现场', exact: true }).click()
@@ -66,6 +69,7 @@ test('软件绘制时可用鼠标独立扫完整片，两个探方的存档互�
   await btn(page, '翻看另一面').click()
   await expect.poll(async () => (await savedJournal(page)).entries.at(-1)?.action.type).toBe('table-drop')
   expect(await savedH690()).toBe(old)
+  await withH690(page)
   await page.goto('/#field')
   await expect(page.getByTestId('macro-surface')).toHaveAttribute('data-ready', 'true')
   expect(await savedH690()).toBe(old)
@@ -170,7 +174,7 @@ test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶'
   await expect(page.locator('.mj-events li')).toHaveCount(7)
 })
 for (const width of [1366, 1440]) {
-  test('第二探方全流程 ' + width, async ({ page }, info) => {
+  test('半山彩陶全流程 ' + width, async ({ page }, info) => {
     test.setTimeout(300000)
     const start = Date.now(),
       errors: string[] = []
@@ -182,11 +186,23 @@ for (const width of [1366, 1440]) {
     )
     await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 })
     await page.goto('/#home')
-    await expect(btn(page, '进入发掘现场')).toBeVisible()
-    await page.getByRole('link', { name: /第二探方 · 马家窑/ }).click()
-    await expect(page.getByRole('heading', { name: '拼回一件 半山彩陶壶' })).toBeVisible()
+    await page.getByRole('link', { name: /第一探方 · 马家窑/ }).click()
+    const cover = page.getByRole('region', { name: '半山彩陶壶', exact: true })
+    await expect(cover.getByRole('heading', { level: 1 })).toHaveText('半山彩陶壶')
+    await expect(cover.getByText(/这件彩陶壶现藏于大都会艺术博物馆/)).toBeInViewport({ ratio: 1 })
+    await expect(cover.getByText(/半山遗址位于甘肃广河县洮河西岸/)).toBeInViewport({ ratio: 1 })
+    const background = page.getByRole('region', { name: '彩陶分期与陶片辨识' })
+    await expect(background.getByText(/依四面原照建模/)).toBeVisible()
+    const caption = page.locator('.mj-gallery figcaption')
+    for (const [i, detail] of [/透过耳孔/, /正对镜头/, /下垂的弧纹/, /颈上画的是三角纹/].entries()) {
+      await btn(page, '查看馆藏照片第 ' + (i + 1) + ' 面').click()
+      const image = page.getByAltText('半山彩陶壶馆藏照片，第 ' + (i + 1) + ' 面')
+      await expect(image).toHaveAttribute('src', './cases/majiayao/photos/' + catalog.museum.photos[i] + '.jpg')
+      await expect(caption.getByText(detail)).toBeVisible()
+    }
+    await btn(page, '查看馆藏照片第 1 面').click()
     if (width === 1440) await shot(page, 'desktop-case')
-    await page.getByRole('link', { name: '进入第二探方' }).click()
+    await page.getByRole('link', { name: '进入第一探方' }).click()
     const route = [4, 1, 0, 2, 3, 5, 6, 7].map((id) => catalog.pieces[id])
     const mini = page.getByRole('group', { name: '立体布方记录' })
     await expect(mini.getByRole('button')).toHaveCount(8)
@@ -200,6 +216,7 @@ for (const width of [1366, 1440]) {
     await overview.getByRole('button', { name: '探点 A2 BS03' }).click()
     await expect(overview).toHaveCount(0)
     await expect(page.locator('.mj-coordinate')).toContainText('BS03')
+    await expect(page.getByText(/A2 是当前探点的格号/)).toBeVisible()
     await mini.getByRole('button', { name: '探点 C1 BS05' }).click()
     await expect(page.locator('.mj-coordinate')).toContainText('BS05')
     for (const [i, p] of route.entries()) {
@@ -240,6 +257,7 @@ for (const width of [1366, 1440]) {
         else break
       }
       await expect(dialog).toBeVisible()
+      await expect(dialog.getByText(p.lesson)).toBeVisible()
       const model = page.getByLabel('可旋转的出土陶片')
       await expect(model).toHaveAttribute('data-renderer', /webgl|software/)
       if (i === 1 && width === 1366) {
@@ -255,6 +273,7 @@ for (const width of [1366, 1440]) {
     }
     await page.getByRole('link', { name: '前往拼合台' }).click()
     const stage = page.getByLabel('三维断口拼合工作台')
+    await expect(page.getByText(/再侧过来看器壁/)).toBeVisible()
     await expect(stage).toHaveAttribute('data-renderer', /webgl|software/)
     await expect(page.locator('.mj-piece-tag')).toHaveCount(8)
     await expect(page.getByRole('combobox')).toHaveCount(0)
@@ -330,12 +349,13 @@ for (const width of [1366, 1440]) {
     await page.reload()
     await expect(page.locator('.mj-events li')).toHaveCount(7)
     await page.goto('/#home')
-    await expect(btn(page, '进入发掘现场')).toBeVisible()
+    await page.getByRole('link', { name: /第一探方 · 马家窑/ }).click()
+    await expect(page.getByRole('link', { name: '观看复原整壶' })).toBeVisible()
     expect(errors).toEqual([])
     info.annotations.push({
       type: '全程自动操作耗时',
       description: Math.round((Date.now() - start) / 1000) + ' 秒',
     })
-    console.log('第二探方 ' + width + ' 自动操作全程 ' + Math.round((Date.now() - start) / 1000) + ' 秒')
+    console.log('半山彩陶 ' + width + ' 自动操作全程 ' + Math.round((Date.now() - start) / 1000) + ' 秒')
   })
 }

@@ -96,6 +96,30 @@ p {
 .app {
   min-height: 100vh;
 }
+.case-reading {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px clamp(26px, 4vw, 64px);
+  padding-block: 26px 12px;
+}
+.case-reading h2 {
+  margin-bottom: 8px;
+  color: var(--ivory);
+  font-size: clamp(20px, 1.65vw, 26px);
+}
+.case-reading p {
+  max-width: 40em;
+  color: #cec6b6;
+  font-size: 15px;
+}
+.case-reading p + p {
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .case-reading {
+    grid-template-columns: 1fr;
+  }
+}
 .skip {
   position: fixed;
   left: 1rem;
@@ -130,24 +154,6 @@ p {
   gap: 10px;
   flex-shrink: 0;
 }
-.case-switch {
-  border-bottom: 1px solid #3a3a30;
-  background: #1b1d19;
-}
-.case-switch > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
-.case-switch .case-three {display:grid;place-items:center;background:linear-gradient(140deg,#847257,#493c2c 55%,#332d23);color:#f1d0a2}
-.case-switch .case-three svg {margin:0}
-.case-switch a { display:flex; align-items:center; gap:14px; padding:10px 18px; color:var(--muted); }
-.case-switch a + a { border-left:1px solid var(--line); }
-.case-switch a.chosen,.case-switch a:hover { color:var(--ivory); background:#c6aa7c0c; }
-.case-switch small,.case-switch b { display:block; }
-.case-switch small { font-size:11px; letter-spacing:.07em; color:#c5ab87; }
-.case-switch b { font-family:var(--serif); font-size:16px; }
-.case-switch svg { margin-left:auto; }
-.case-thumb { display:block; width:48px; height:40px; border:1px solid #666051; border-radius:2px; flex:none; }
-.case-one { background:#332f27 url('/art/hero.jpg') 70% 48%/230% auto; }
-.case-two { background: #968c80 url('/cases/majiayao/photos/DP257874.jpg') 50% 63%/125% auto; }
-@media(max-width:650px){.case-switch a{padding:7px 5px;gap:6px}.case-switch small{font-size:9px}.case-switch b{font-size:13px}.case-thumb{width:29px;height:32px}.case-switch svg{display:none}}
 .brand-emblem {
   display: grid;
   place-items: center;

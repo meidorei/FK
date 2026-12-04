@@ -1,0 +1,39 @@
+import { createContext, useContext } from 'react'
+
+export const caseCards = {
+  h690: {
+    site: '大辛庄', title: 'H690 灰坑调查', headline: '大辛庄灰坑', context: '大辛庄遗址 · H690',
+    question: '不同层位出土的陶片，怎样证明它们曾经相连？',
+    summary: '济南大辛庄的一座灰坑里出土了上万块陶片。有些碎片埋在不同土层，断口却能严丝合缝地接起来。',
+    cover: './cases/h690/photos/JD_00151.jpg', alt: 'H690 出土腹片 JD00076 的外壁原照',
+    caption: 'Daxinzhuang-18K · JD00076 外壁',
+  },
+  majiayao: {
+    site: '马家窑', title: '半山彩陶壶复原', headline: '半山彩陶壶', context: '马家窑文化 · 半山类型',
+    question: '怎样凭断口和黑彩，把八块陶片拼回一把壶？',
+    summary: '黄河上游的新石器时代陶工把旋纹画上鼓起的壶腹。沿着这些曲线，观察一件双耳彩陶壶的形状。',
+    cover: './cases/majiayao/cover.webp', alt: '带双环耳的半山彩陶壶，连续黑彩绕过器腹',
+    caption: '大都会艺术博物馆藏 · 1992.165.9',
+  },
+  dazuizi: {
+    site: '大连大嘴子', title: '一间房，六罐粮', headline: '大嘴子房址', context: '青铜时代 · 大连湾',
+    question: '一间房里留下的陶罐和谷粒，能告诉我们什么？',
+    summary: '大连湾一处青铜时代聚落留下了房屋的柱洞。考古队在其中一间房里，找到了六罐炭化谷物。',
+    cover: './cases/dazuizi/cover.webp', alt: 'F3 房址平面与剖面图，标有十五处遗物点和五个柱洞',
+    caption: '据《大嘴子》发掘图转绘 · F3 房址',
+  },
+}
+export type CaseId = keyof typeof caseCards
+export const OpenCases = createContext<readonly CaseId[]>([])
+export const caseLabels = ['第一探方', '第二探方', '第三探方']
+export function useCaseLabel(id: CaseId) {
+  return caseLabels[useContext(OpenCases).indexOf(id)]
+}
+
+export async function loadOpenCases(): Promise<CaseId[]> {
+  const response = await fetch('./cases/index.json', { cache: 'no-cache' })
+  if (!response.ok) throw Error('探方目录读取失败。')
+  const list: unknown = await response.json()
+  if (!Array.isArray(list)) throw Error('探方目录格式有误。')
+  return [...new Set(list.filter((id): id is CaseId => typeof id === 'string' && Object.hasOwn(caseCards, id)))]
+}

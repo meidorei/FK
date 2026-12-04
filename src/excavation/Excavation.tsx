@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { CASE_ROOT, layerNames, layers, partName, type Layer, type Specimen } from '../case'
+import { useCaseLabel } from '../caseCatalog'
 import { BRUSH_STEPS } from '../investigation'
 import { Button, Modal, type GameProps } from '../ui'
 import { Icon } from '../icons'
@@ -16,6 +17,7 @@ import { specimenNotes } from './specimenNotes'
 import './closeup.css'
 
 export function Excavation({ data, result, act, go }: GameProps) {
+  const label = useCaseLabel('h690')
   const nextMain = () =>
     data.mainPair.map((id) => data.specimens.find((s) => s.id === id)!).find((s) => !result.finds[s.id].taken)
   const [selectedId, setSelected] = useState(() => nextMain()?.id ?? data.specimens[0].id)
@@ -75,7 +77,7 @@ export function Excavation({ data, result, act, go }: GameProps) {
     <main className="work-page wrap h690-field">
       <div className="workspace-heading">
         <div>
-          <div className="eyebrow">第一探方 / 发掘现场</div>
+          <div className="eyebrow">{label} / 发掘现场</div>
           <h1>大辛庄 H690 灰坑</h1>
         </div>
         <div className="field-resources">

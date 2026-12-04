@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CaseLayout, locationPage } from '../CaseLayout'
+import { useCaseLabel } from '../caseCatalog'
 import { Button, Modal, type Page } from '../ui'
 import { Icon } from '../icons'
 import { Exhibit } from './Exhibit'
@@ -14,7 +15,10 @@ function GrainReference() {
   return (
     <section className="dz-note">
       <h3>一粒稻米有多大？</h3>
-      <p>炭化有时能保留谷粒的轮廓。小穗包含包在籽粒外的稃壳。表内是两组样本各自的平均长宽。</p>
+      <p>
+        谷物受热后，部分成分分解，留下发黑、富含碳的残体，这个过程叫炭化。有些谷粒仍保留原来的轮廓，有些会膨胀变形。比较大小前，要先认清测量对象。
+        小穗带有包住籽粒的稃壳，量到的长度会把外壳也算进去。表内分别列出两组样本的平均长宽。
+      </p>
       <table className="dz-grain-table">
         <caption>大嘴子稻作样本 · 单位 mm</caption>
         <thead>
@@ -75,15 +79,22 @@ function Sources() {
 }
 function Background({ open }: { open: () => void }) {
   return (
-    <section className="dz-reading">
+    <section className="case-reading" aria-label="大嘴子遗址与房内遗物">
       <div>
-        <span className="eyebrow">遗址背景</span>
         <h2>海湾边的青铜时代聚落</h2>
+        <p>
+          大嘴子遗址坐落在伸向大连湾的台地上。1987 年和 1992 年的两次发掘共发现 51 座房址，还发现了石墙、石器毛坯和磨石。
+          毛坯是已经打出大致形状、还要继续加工的石料。把它和磨石放在一起看，便能追索聚落里制作石器的活动。
+        </p>
       </div>
       <div>
+        <h2>六罐谷物出土的那间房</h2>
         <p>
-          {catalog.evidence} F3 是浅挖入地面的椭圆形房址，档案记录其长轴 3.80 米、短轴 3.70 米、残深 22
-          厘米，内部留下五个柱洞。屋内还发现陶壶、陶罐和磨石。解释这间屋子的用途时，这些遗物也要一起考虑。
+          F3 是这座房址的发掘编号。它的地面浅浅挖入地下，留下一个长 {plan.longAxisM.toFixed(2)} 米、宽 {plan.shortAxisM.toFixed(2)} 米的椭圆形坑。
+          今天量到的残深只有 {Math.round(plan.depthM * 100)} 厘米，房内还留下五个柱洞。
+        </p>
+        <p>
+          发掘时，六只陶罐里还装着炭化谷物，其中有稻米。屋内也出土了陶壶和磨石。要理解人们在这里做过什么，既要看罐里装了什么，也要看罐旁边还放着什么。
         </p>
         <button className="dz-text" onClick={open}>
           查阅展览资料与发掘报告 <Icon name="chevron" size={14} />
@@ -93,6 +104,7 @@ function Background({ open }: { open: () => void }) {
   )
 }
 export default function Dazuizi() {
+  const label = useCaseLabel('dazuizi')
   const [page, setPage] = useState<Page>(locationPage),
     [survey, setSurvey] = useState<Survey>()
   const [dialog, setDialog] = useState<'manual' | 'sources' | null>(null),
@@ -204,7 +216,7 @@ export default function Dazuizi() {
             <>
               <div className="dz-hero">
                 <div className="dz-intro">
-                  <div className="eyebrow">第三探方　/　大连大嘴子</div>
+                  <div className="eyebrow">{label}　/　大连大嘴子</div>
                   <h1>
                     一间房，
                     <br />
@@ -255,7 +267,7 @@ export default function Dazuizi() {
             <>
               <div className="dz-heading">
                 <div>
-                  <div className="eyebrow">第三探方　/　空间调查</div>
+                  <div className="eyebrow">{label}　/　空间调查</div>
                   <h1>F3 房址调查</h1>
                 </div>
                 <div className="dz-field-actions">
@@ -300,7 +312,7 @@ export default function Dazuizi() {
                       </p>
                       <p>
                         {sourceHole
-                          ? '图中以圆圈表示柱洞，模型据此布置柱脚。木柱高度与屋顶形状属于建筑推测。'
+                          ? '木柱腐朽或被拔走后，留在地下的洞有时还能从填土中辨认出来。图上的圆圈标出了柱脚的位置。木柱原有多高、屋顶是什么形状，还要另找证据。'
                           : '图号保留这一处遗物的位置。图版未逐件标注容器内容物，判断盛粮需要再对照样品登记。'}
                       </p>
                       {studyIndex >= 0 && (
@@ -320,8 +332,8 @@ export default function Dazuizi() {
                       <h3>沿 A—A′ 看房址剖面</h3>
                       <SectionProfile />
                       <p>
-                        平面图的虚线穿过东侧 19 号柱洞。沿线剖开，能看到洞底低于房内地面。房址长轴走向
-                        {plan.direction}。
+                        平面图是从上往下看。沿虚线 A—A′ 竖直切过房址，再从侧面看，就得到下方的剖面。
+                        找到东侧 19 号柱洞，同一处在平面上是个圈，在剖面上却能看到洞底低于房内地面。房址长轴走向{plan.direction}。
                       </p>
                       <a className="dz-text" href={plan.plateUrl} target="_blank" rel="noreferrer">
                         查看原始图版 ↗
@@ -394,11 +406,11 @@ export default function Dazuizi() {
                       </button>
                     </section>
                     <section className="dz-note">
-                      <h3>遗迹与推测</h3>
+                      <h3>{restore > 40 ? '木架的哪些部分可以复原？' : '从土里的痕迹认出房屋'}</h3>
                       <p>
                         {restore > 40
                           ? '发掘队员描述，大嘴子一些房屋由木椽承托草泥屋顶。F3 图面记录五处柱洞，模型将柱脚落在这五处。柱高、梁架与屋顶形状属于教学推测。'
-                          : catalog.layoutNote}
+                          : '这间房的地面曾向下挖过一层。发掘时沿坑内填土与周围土体的交界清理，椭圆形的房屋轮廓才逐渐显出来。这里的边界和五处柱洞按发掘图转绘，六只教学陶罐借用图上的遗物位置，逐罐身份仍待核对。'}
                       </p>
                     </section>
                   </aside>
@@ -410,7 +422,7 @@ export default function Dazuizi() {
             <>
               <div className="dz-heading">
                 <div>
-                  <div className="eyebrow">第三探方　/　样本观察</div>
+                  <div className="eyebrow">{label}　/　样本观察</div>
                   <h1>从一只罐到一粒米</h1>
                 </div>
                 <Button kind="secondary" icon="book" onClick={() => setDialog('sources')}>
@@ -451,7 +463,7 @@ export default function Dazuizi() {
                       {lens === 'grain'
                         ? '转动谷粒，沿长轴观察轮廓、纵沟和炭化表面。研究者在这批谷物中鉴定出了稻米。此处为稻米形态示例，各罐的物种对应关系仍留空。'
                         : lens === 'jar'
-                          ? '从破口向里看，转到俯视比较散粒和黏结的谷物。观察时把容器与内容物记在一起，才能说明谷物在哪里被保存。'
+                          ? '从罐口往里看，有些谷物还能分出一颗颗轮廓，有些已黏成块。先记下它们在罐内的位置，再看颗粒的形状。若只把一粒谷物单独装袋，日后便很难知道它原来盛在哪只罐里。'
                           : '六罐与同一房址的共存见于发掘记载。现场的图上编号可以核对遗物位置，六处练习用罐与实物样品号的对应尚待查证。'}
                     </p>
                     <label className="dz-select">
@@ -513,8 +525,8 @@ export default function Dazuizi() {
                       <h3>{lens === 'jar' ? '陶罐出土时是什么样的？' : '哪些位置有图可查？'}</h3>
                       <p>
                         {lens === 'jar'
-                          ? catalog.fieldAccount + ' 模型中的破口形状用于演示这段记录。'
-                          : catalog.layoutNote}
+                          ? catalog.fieldAccount + ' 眼前这只罐的破口是教学复原。要把某种谷物归到某一只出土陶罐，还需把罐号与采样记录一一对上。'
+                          : '发掘图上，1 至 15 号标出遗物的位置，16 至 20 号标出柱洞。把罐的位置放回图中，就能比较它与房屋边缘和其他遗物的距离。六个教学观察点与出土盛粮器的对应关系仍待核对。'}
                       </p>
                     </section>
                   )}
@@ -526,7 +538,7 @@ export default function Dazuizi() {
             <>
               <div className="dz-heading">
                 <div>
-                  <div className="eyebrow">第三探方　/　调查案卷</div>
+                  <div className="eyebrow">{label}　/　调查案卷</div>
                   <h1>这间屋子曾用来做什么？</h1>
                 </div>
                 <Button kind="secondary" icon="book" onClick={() => setDialog('sources')}>
@@ -578,7 +590,7 @@ export default function Dazuizi() {
                 </section>
                 <section>
                   <h2>解释房址用途</h2>
-                  <p>六罐谷物能支持多强的判断？选出你愿意写进报告的解释。</p>
+                  <p>先写下你在什么位置看到了什么，再写这条观察能支持哪种解释。从一只罐推到整间房，还需要考虑同屋的其他器物。</p>
                   {(
                     [
                       ['storage', '房内存在储粮活动'],

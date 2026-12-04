@@ -10,6 +10,8 @@ const paths = {
   chevron: 'm9 5 7 7-7 7',
   down: 'm6 9 6 6 6-6',
   play: 'm8 4 12 8-12 8V4Z',
+  pause: 'M8 5v14M16 5v14',
+  arrow: 'M3 12h17m-6-6 6 6-6 6',
   file: 'M5 3h10l4 4v14H5V3Zm9 0v5h5M8 12h8m-8 4h6',
   close: 'm5 5 14 14M19 5 5 19',
   brush: 'm9 14 7-10a2 2 0 0 1 3 3L11 16m-1-4c-4-2-6 2-6 4 0 2-1 3-2 4 5 1 10 0 10-4 0-2-1-3-2-4Z',

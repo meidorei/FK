@@ -183,7 +183,7 @@
   grid-template-columns: repeat(4, 1fr);
   border-block: 1px solid #47493e;
   padding: 16px 0;
-  margin: 5px 0 24px;
+  margin: 5px 0 0;
 }
 .dz-facts > div {
   padding: 0 16px;
@@ -203,14 +203,8 @@
   font: 600 18px var(--serif);
   color: #e5d7bd;
 }
-.dz-reading {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 36px;
-}
-.dz-reading h2 {
-  font-size: 27px;
-  margin: 6px 0;
+.dz-main .case-reading h2 {
+  margin-bottom: 8px;
 }
 .dz-text {
   color: #e7bd85;
@@ -335,8 +329,7 @@
   margin-bottom: 5px;
 }
 .dz-side p,
-.dz-report p,
-.dz-reading p {
+.dz-report p {
   font-size: 14px;
 }
 .dz-side .dz-note {
@@ -554,8 +547,7 @@
 @media (max-width: 790px) {
   .dz-work,
   .dz-report,
-  .dz-hero,
-  .dz-reading {
+  .dz-hero {
     grid-template-columns: 1fr;
     gap: 12px;
   }

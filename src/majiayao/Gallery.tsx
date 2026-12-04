@@ -1,6 +1,13 @@
 import { useState } from 'react'
-import { museum, photo, provenance } from './catalog'
+import { cultureSource, museum, photo, provenance, siteSource } from './catalog'
 import { Inspection } from './ModelView'
+
+const photoNotes: Record<string, string> = {
+  DP257874: '两只环耳伸出壶腹的轮廓，能透过耳孔看见背景。沿腹部的一束弧线往旁边看，几条细线一起转弯，围出了旋纹。',
+  DP257882: '这次一只环耳正对镜头，看起来像腹壁上的凸块。换回第一面，从侧面就能看清环耳的开孔。',
+  DP257883: '看两耳之间的下腹。彩带在一排下垂的弧纹处收住，往下露出陶胎本身的颜色，壶身也逐渐收向平底。',
+  DP257884: '把目光从腹部的旋纹移到壶颈。肩头的细线绕成几圈，颈上画的是三角纹。画在不同部位的纹样可以帮你给碎片定向。',
+}
 
 export function Credit() {
   return (
@@ -20,6 +27,8 @@ export function Credit() {
         <a href={museum.url} target="_blank" rel="noreferrer">
           查阅原始馆藏档案 ↗
         </a>
+        <a href={cultureSource.url} target="_blank" rel="noreferrer">{cultureSource.title} ↗</a>
+        <a href={siteSource.url} target="_blank" rel="noreferrer">{siteSource.title} ↗</a>
       </div>
       <h3>同一藏品的另一份教学建模</h3>
       <p>
@@ -43,6 +52,7 @@ export function Credit() {
 }
 export function MuseumPhotos() {
   const [index, setIndex] = useState(0)
+  const current = museum.photos[index]
   return (
     <div className="mj-gallery">
       <div className="mj-panel-head">
@@ -52,9 +62,12 @@ export function MuseumPhotos() {
         </span>
       </div>
       <figure>
-        <img src={photo(museum.photos[index])} alt={'半山彩陶壶馆藏照片，第 ' + (index + 1) + ' 面'} />
+        <div className="mj-photo-plate">
+          <img src={photo(current)} alt={'半山彩陶壶馆藏照片，第 ' + (index + 1) + ' 面'} />
+        </div>
         <figcaption>
-          {museum.accession} <span>馆藏摄影 · Public Domain</span>
+          <p className="mj-photo-note" aria-live="polite">{photoNotes[current]}</p>
+          <small><span className="mono">{museum.accession}</span> · {museum.name} · Public Domain</small>
         </figcaption>
       </figure>
       <div className="mj-thumbs">

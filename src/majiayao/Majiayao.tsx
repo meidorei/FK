@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CaseLayout, locationPage } from '../CaseLayout'
+import { useCaseLabel } from '../caseCatalog'
 import { Icon } from '../icons'
 import { Modal, type Page } from '../ui'
-import { museum, photo, pieces, provenance } from './catalog'
+import { museum, pieces, provenance } from './catalog'
 import {
   complete,
   interpretJournal,
@@ -15,22 +16,28 @@ import {
 } from './journal'
 import { Field } from './Field'
 import { Bench } from './Bench'
-import { Credit, Restored } from './Gallery'
+import { Credit, MuseumPhotos, Restored } from './Gallery'
 import './majiayao.css'
 
 function Home({ state }: { state: State }) {
+  const label = useCaseLabel('majiayao')
   const lifted = state.finds.filter((f) => f.lifted).length
   return (
     <main className="wrap mj-main mj-home">
-      <section className="mj-cover">
+      <section className="mj-cover" aria-labelledby="banshan-title">
         <div className="mj-cover-copy">
-          <span className="mj-kicker">第二探方 / 整器复原</span>
-          <h1>
-            拼回一件
-            <br />
-            <em>半山彩陶壶</em>
-          </h1>
-          <p>一笔黑彩沿着器腹绕行，在断口处停下。去土里找到它的另一半，把散落的八块陶片拼回完整的器形。</p>
+          <span className="mj-kicker">{label} / 新石器时代</span>
+          <h1 id="banshan-title">半山彩陶壶</h1>
+          <h2>馆藏文物</h2>
+          <p>
+            这件彩陶壶现藏于{museum.name}，年代为{museum.date}。壶高 {museum.heightCm} 厘米，颈短腹圆，两侧各有一只环耳。
+            壶颈绘着一圈三角纹，红黑两色的弧线在肩腹间盘成旋涡，下腹露出陶土本色。
+          </p>
+          <h2>半山遗址</h2>
+          <p>
+            半山遗址位于甘肃广河县洮河西岸的台地上，新石器时代这里曾是一处聚落。考古人员在这里采集到橙黄色的陶片，片上还留着红黑两色绘成的锯齿纹和旋涡纹。
+            马家窑文化的“半山类型”就以这处遗址命名。
+          </p>
           <div className="mj-cover-actions">
             <a className="btn primary" href={complete(state) ? '#lab' : '#field'}>
               <Icon name={complete(state) ? 'box' : 'trowel'} />
@@ -38,19 +45,14 @@ function Home({ state }: { state: State }) {
                 ? '观看复原整壶'
                 : lifted || state.finds.some((f) => f.exposed)
                   ? '继续发掘'
-                  : '进入第二探方'}
+                  : '进入' + label}
             </a>
             <a href="#archive" className="mj-text-btn">
               查看案卷 <Icon name="chevron" size={15} />
             </a>
           </div>
         </div>
-        <figure className="mj-cover-photo">
-          <img src={photo(museum.photos[0])} alt="馆藏半山彩陶壶，腹部饰旋纹，两侧各有环耳" />
-          <figcaption>
-            馆藏原型 <span>{museum.accession}</span>
-          </figcaption>
-        </figure>
+        <MuseumPhotos />
       </section>
       <div className="mj-facts">
         {[
@@ -65,23 +67,37 @@ function Home({ state }: { state: State }) {
           </div>
         ))}
       </div>
-      <div className="mj-home-note">
-        <Icon name="book" />
-        <p>
-          大都会艺术博物馆收藏的这件半山类型彩陶壶高 {museum.heightCm} 厘米，年代为{museum.date}。转动壶身，黑彩弧线绕过鼓起的器腹，两只环耳分居两侧。教学探方把整器划为八片，供你用纹带、弧度和断口核对彼此的位置。
-        </p>
-      </div>
+      <section className="case-reading" aria-label="彩陶分期与陶片辨识">
+        <div>
+          <h2>甘青地区的彩陶分期</h2>
+          <p>
+            马家窑文化因甘肃临洮的马家窑遗址得名，在甘肃、青海等地都留下了遗存。考古学家通常把它分为马家窑、半山和马厂三个时期。
+            他们比较各处出土的壶、瓮和盆，看哪些器形与纹饰经常同时出现，再结合出土层位判断这些组合的先后。
+          </p>
+        </div>
+        <div>
+          <h2>从完整的壶认出一块陶片</h2>
+          <p>
+            沿照片里的壶口往下看，收窄处是颈，向外展开的是肩，最鼓的一段是腹。两侧各有一只带孔的环耳。
+            一片陶片即使没有彩绘，也可能靠口沿的圆弧、器壁的弯度，或一小截环耳认出部位。
+          </p>
+          <p>
+            本课依四面原照建模，再把模型分成八片。陶片的断口、出土格位和埋深均为教学设定。
+          </p>
+        </div>
+      </section>
     </main>
   )
 }
 function Archive({ state }: { state: State }) {
+  const label = useCaseLabel('majiayao')
   const joined = complete(state),
     count = state.finds.filter((f) => f.record).length
   return (
     <main className="wrap mj-main">
       <div className="mj-heading">
         <div>
-          <span className="mj-kicker">第二探方 / 调查案卷</span>
+          <span className="mj-kicker">{label} / 调查案卷</span>
           <h1>半山彩陶壶复原档案</h1>
         </div>
         <button className="mj-outline" onClick={() => window.print()}>
@@ -161,6 +177,7 @@ function Archive({ state }: { state: State }) {
   )
 }
 export default function Majiayao() {
+  const label = useCaseLabel('majiayao')
   const [journal, setJournal] = useState<Journal>(),
     [page, setPage] = useState<Page>(locationPage)
   const [modal, setModal] = useState<'manual' | 'credit' | null>(null),
@@ -225,7 +242,7 @@ export default function Majiayao() {
         </div>
       )}
       {!state ? (
-        <main className="wrap loading">正在打开第二探方…</main>
+        <main className="wrap loading">正在打开{label}…</main>
       ) : page === 'field' ? (
         <Field state={state} act={act} />
       ) : page === 'lab' ? (
@@ -236,7 +253,7 @@ export default function Majiayao() {
         <Home state={state} />
       )}
       {modal === 'credit' && (
-        <Modal title="第二探方 · 数据来源与署名" onClose={() => setModal(null)}>
+        <Modal title={label + ' · 数据来源与署名'} onClose={() => setModal(null)}>
           <Credit />
         </Modal>
       )}

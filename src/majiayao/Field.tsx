@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Modal } from '../ui'
 import { Icon } from '../icons'
+import { useCaseLabel } from '../caseCatalog'
 import { exposurePercent, guidedTrail, initialDepth, strokeField, type Sample } from '../excavation/brush'
 import { guideMark, makeTeachingBed, WORLD_H, WORLD_W } from '../excavation/closeupPaint'
 import { useSurfaceDrag } from '../useSurfaceDrag'
@@ -222,6 +223,7 @@ function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => v
   )
 }
 export function Field({ state, act }: Game) {
+  const label = useCaseLabel('majiayao')
   const nextPoint =
     fieldOrder.find((i) => state.finds[i].exposed > 0 && !state.finds[i].lifted) ??
     fieldOrder.find((i) => !state.finds[i].lifted) ??
@@ -249,7 +251,7 @@ export function Field({ state, act }: Game) {
     <main className="wrap mj-main">
       <div className="mj-heading">
         <div>
-          <span className="mj-kicker">第二探方 / 发掘现场</span>
+          <span className="mj-kicker">{label} / 发掘现场</span>
           <h1>半山彩陶教学探方</h1>
         </div>
         <button className="mj-outline" onClick={() => setModal('pit')}>
@@ -310,6 +312,13 @@ export function Field({ state, act }: Game) {
           </div>
         </aside>
       </div>
+      <section className="mj-method">
+        <h2>为什么要在取出陶片前记下位置？</h2>
+        <p>
+          {piece.grid} 是当前探点的格号，标出陶片在平面上的位置。埋深是从基准面量到陶片的垂直距离，用同一个基准才能比较两片的高低。
+          把格号、埋深和标本号记在一起，即使两块陶片后来在桌上拼到了一起，你仍能在案卷里分清它们各自来自哪里。本探方的格位与埋深均为模拟。
+        </p>
+      </section>
       {modal === 'inspect' && (
         <Modal title={piece.id + ' · ' + piece.name} onClose={() => setModal(null)}>
           <Inspection key={id} id={id}>

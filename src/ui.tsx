@@ -5,7 +5,7 @@ import type { Action, Result, Run } from './investigation'
 
 export type Page = 'home' | 'field' | 'lab' | 'archive'
 export const routes: Record<Page, string> = {
-  home: '首案概览',
+  home: '探方概览',
   field: '发掘现场',
   lab: '拼合实验台',
   archive: '调查案卷',

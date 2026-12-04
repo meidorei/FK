@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { withH690 } from './case-catalog'
 
 const cases = [
   {
@@ -24,6 +25,7 @@ const cases = [
 ]
 
 test('H690 可在全景翻层后取消，也可选中同一网格的下层陶片', async ({ page }) => {
+  await withH690(page)
   await page.goto('/#field')
   const mini = page.getByRole('group', { name: '立体布方记录' })
   const open = page.getByRole('button', { name: '放大全景' })
@@ -47,6 +49,7 @@ test('H690 可在全景翻层后取消，也可选中同一网格的下层陶片
 
 for (const site of cases) {
   test(site.name + '从全景平移到土面，途中改点并保留原笔迹', async ({ page }) => {
+    if (site.name === '大辛庄') await withH690(page)
     await page.setViewportSize({ width: 1366, height: 768 })
     await page.goto(site.url)
     const map = page.getByRole('group', { name: '立体布方记录' })

@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
+import { withH690 } from './case-catalog'
 
 test('从盘中拖换实物、标记三维断缘，档案按原位证据回放', async ({ page }) => {
+  await withH690(page)
   await page.addInitScript(() => {
     Object.defineProperty(window, 'indexedDB', {
       get() {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Icon } from '../icons'
+import { useCaseLabel } from '../caseCatalog'
 import { pieces } from './catalog'
 import type { Game } from './Field'
 import { Restored } from './Gallery'
@@ -365,6 +366,7 @@ function Worktable({ state, act }: Game) {
   )
 }
 export function Bench(game: Game) {
+  const label = useCaseLabel('majiayao')
   const { state } = game,
     count = state.finds.filter((f) => f.lifted).length,
     done = complete(state)
@@ -372,7 +374,7 @@ export function Bench(game: Game) {
     <main className="wrap mj-main">
       <div className="mj-heading">
         <div>
-          <span className="mj-kicker">第二探方 / 拼合实验台</span>
+          <span className="mj-kicker">{label} / 拼合实验台</span>
           <h1>{done ? '八片合拢，整壶复原' : '沿断口拼回器形'}</h1>
         </div>
         <span className="mj-count">
@@ -396,6 +398,15 @@ export function Bench(game: Game) {
           <a className="btn primary" href="#field">
             返回发掘现场
           </a>
+        </section>
+      )}
+      {!done && (
+        <section className="mj-method">
+          <h2>怎样认出两片原本相邻？</h2>
+          <p>
+            一件壶上会重复出现相似的旋纹。先沿彩线挑出可能相邻的两片，再侧过来看器壁能否接成平滑的弧面。
+            最后看断口，一边的小凸齿应当正好落进另一边的缺口。即使遇到没有彩绘的底片，也能用后两条线索试拼。
+          </p>
         </section>
       )}
     </main>
