@@ -1,0 +1,17 @@
+{
+  "note": "尺寸以厘米计。acrossCm 为模型横轴对应的实物长度或直径。来源编号接发掘图录的 recordBase；未见实测的局部面貌作教学示意。",
+  "records": [
+    {"id":"F8/spindle","record":"0330","acrossCm":3.9,"heightCm":1.0,"size":"直径 3.9 cm · 厚 1.0 cm","material":"磨制石器","pair":"F27/largeSpindle"},
+    {"id":"F11/sinker","record":"0470","acrossCm":3.2,"heightCm":3.5,"size":"直径 3.2 cm · 长 3.5 cm","material":"红褐色夹砂陶"},
+    {"id":"F35/redPalette","record":"1110","acrossCm":19.6,"heightCm":1.6,"size":"长 19.6 cm · 厚 1.6 cm","material":"石质 · 红色残留","pair":"F35/whitePalette"},
+    {"id":"F36/stand","record":"1140","acrossCm":11.6,"heightCm":8.0,"size":"口径 11.2 cm · 底径 11.6 cm · 高 8.0 cm","material":"红褐色夹砂陶"},
+    {"id":"F3/grain","record":"0150","size":"稻米籽粒样本平均 4.5 × 2.4 mm","material":"炭化植物遗存"},
+    {"id":"F22/doubleSocket","record":"0770","acrossCm":20.0,"heightCm":7.0,"widthCm":9.0,"size":"长 20.0 cm · 宽 9.0 cm · 厚 7.0 cm","material":"石质","pair":"F22/pestle"},
+    {"id":"F37/diskStone","record":"1170","acrossCm":7.5,"heightCm":3.0,"widthCm":6.5,"size":"长径 7.5 cm · 短径 6.5 cm · 厚 3.0 cm","material":"石质","pair":"F8/spindle"},
+    {"id":"F27/largeSpindle","record":"0960","acrossCm":6.4,"heightCm":0.5,"size":"直径 6.4 cm · 厚 0.5 cm","material":"磨制石器","pair":"F8/spindle"},
+    {"id":"F35/whitePalette","record":"1110","acrossCm":20.0,"heightCm":1.4,"size":"长 20.0 cm · 厚 1.4 cm","material":"石质 · 白色残留","pair":"F35/redPalette"},
+    {"id":"F22/pestle","record":"0760","acrossCm":11.3,"widthCm":8.2,"size":"长 11.3 cm · 宽 8.2 cm","material":"磨制石器","pair":"F22/doubleSocket"},
+    {"id":"F38/plate","record":"1230","acrossCm":12.4,"heightCm":6.4,"widthCm":6.5,"size":"口沿长径 12.4 cm · 短径 6.5 cm · 高 6.4 cm","material":"红褐色泥质陶"},
+    {"id":"F10/roller","record":"0420","acrossCm":7.0,"heightCm":5.5,"size":"直径 7.0 cm · 高 5.5 cm","material":"磨制石器"}
+  ]
+}

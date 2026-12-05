@@ -123,3 +123,106 @@ assert.deepEqual(f3.riceStudy.grain, {context: 'F3', lengthMm: 4.5, widthMm: 2.4
 assert.deepEqual(f3.riceStudy.spikelet, {context: 'F3:14', count: 42, lengthMm: 6.9, widthMm: 3.0})
 assert.ok(f3.sources.some(s => s.url === 'https://www.dl-library.net.cn/wenxian/dlnet/content.php?id=488416'))
 console.log('大嘴子 F3 图版与米尺、15 处遗物、5 个柱洞、6 个教学点和两行谷物测量记录通过校验。')
+
+const settlement = f3.settlement
+const sourceUrl = new Map(f3.sources.filter(s => s.id).map(s => [s.id, s.url]))
+for (const [id, item] of Object.entries({f11:'0450', sinker:'0470', f34:'1080', f35:'1100', palettes:'1110'})) {
+  assert.equal(new URL(sourceUrl.get(id)).searchParams.get('levelId'), 'sk.d_0001_0080_0010_0030_' + item)
+}
+assert.deepEqual(Object.values(settlement.houses).map(h => [h.id, h.lengthM, h.widthM, h.depthM]), [
+  ['F34', 4.9, 4.2, 0.20], ['F35', 3.10, 2.60, 0.30],
+])
+for (const [key, file, digest, run, metres] of [
+  ['upper', 'sk_0014088.jpg', 'e482280b8b3d5a8122583ce9679df7346722e44ad7e2a1108a4b7bb7e6c4a4bb', 296, 2],
+  ['lower', 'sk_0014090.jpg', '7b03c70474aecaad759b9f241a4631c4692998194d37fa87a9e4e32c96636648', 197, 1],
+]) {
+  const h = settlement.houses[key]
+  assert.equal(new URL(h.plateUrl).searchParams.get('fileName'), file)
+  assert.equal(h.imageSha256, digest)
+  assert.deepEqual([h.scaleBarPx[1] - h.scaleBarPx[0], h.scaleBarM], [run, metres])
+  const axisM = [0, 1].map(axis => {
+    const px = h.outlinePx.map(p => p[axis])
+    return (Math.max(...px) - Math.min(...px)) * metres / run
+  })
+  assert.ok(Math.abs(Math.max(...axisM) - h.lengthM) < 0.10 && Math.abs(Math.min(...axisM) - h.widthM) < 0.10)
+  assert.ok(h.profilePx.length > 15 && h.profilePx.every(([x], i, points) => !i || x > points[i - 1][0]))
+}
+assert.ok(settlement.houses.lower.floorPx.length > 30)
+assert.deepEqual(settlement.palettes.map(p => [p.color, p.lengthCm, p.thicknessCm]), [['白', 20.0, 1.4], ['红', 19.6, 1.6]])
+assert.deepEqual([settlement.sinker.lengthCm, settlement.sinker.diameterCm], [3.5, 3.2])
+assert.deepEqual(settlement.excavations.map(s => [s.source, s.houses, s.pits, s.walls]), [
+  ['fieldwork', 39, null, 3], ['exhibition', 51, 11, 4],
+])
+assert.deepEqual(settlement.sites.map(s => [s.name, s.source]), [['大嘴子', 'exhibition'], ['双砣子', 'shuangtuozi']])
+assert.equal(new URL(sourceUrl.get('shuangtuozi')).hostname, 'whly.ln.gov.cn')
+console.log('大嘴子叠压房址、两方石砚、陶网坠、发掘统计及邻址来源通过校验。')
+
+const atlas = JSON.parse(await readFile(new URL('../../../../public/cases/dazuizi/landscape.json', import.meta.url), 'utf8'))
+const locations = new Map(atlas.locations.map(l => [l.id, l]))
+assert.equal(sourceUrl.size, f3.sources.length)
+for (const ref of f3.findReferences) {
+  assert.ok(sourceUrl.has(ref.source), ref.source)
+  for (const find of ref.finds) {
+    const [id, kind] = find.split('/')
+    const locus = locations.get(id)
+    assert.ok(locus && (kind === 'wall' ? locus.trace : locus.finds?.includes(kind)), find)
+  }
+}
+assert.deepEqual(f3.findReferences.find(ref => ref.label.includes('红白石砚'))?.finds, ['F35/redPalette', 'F35/whitePalette'])
+assert.equal(new URL(sourceUrl.get('field-history')).searchParams.get('id'), '151')
+assert.equal(new URL(sourceUrl.get('report-1987')).searchParams.get('docid'), 'alma991012614599703407')
+assert.equal(new URL(sourceUrl.get('museum-photos')).pathname, '/resfile/PDF/20210317/PDF/b10_screen.pdf')
+assert.equal(locations.size, atlas.locations.length)
+assert.equal(new URL(atlas.map).searchParams.get('fileName'), 'sk_0013967.jpg')
+assert.deepEqual(atlas.locations.filter(l => l.id.startsWith('F')).map(l => l.id), Array.from({ length: 39 }, (_, i) => 'F' + (i + 1)))
+assert.deepEqual(atlas.locations.filter(l => l.area === 2).map(l => l.id), ['F37', 'F38', 'F39', 'H6'])
+for (const l of locations.values()) {
+  assert.ok(l.p[0] >= 0 && l.p[0] < atlas.referenceWidth && l.p[1] >= 0 && l.p[1] < atlas.referenceHeight)
+  if (l.finds) assert.match(l.source, /^\d{4}$/)
+  if (l.under) assert.equal(locations.get(l.under)?.area, l.area)
+}
+for (const [id, source, find] of [['F8','0310','spindle'],['F11','0450','sinker'],['F16','0640','stonework'],['F22','0750','pestle'],['F27','0940','largeSpindle'],['F35','1100','whitePalette']]) {
+  assert.equal(locations.get(id).source, source)
+  assert.ok(locations.get(id).finds.includes(find))
+}
+assert.deepEqual(['F36','F35'].map(id => locations.get(id).under), ['F35','F34'])
+console.log('大嘴子 39 座房址、两发掘区、重点器物的分房档案及叠压顺序通过校验。')
+
+const housePlans = JSON.parse(await readFile(new URL('../dazuizi/house-plans.json', base), 'utf8'))
+assert.equal(housePlans.sha256, 'a70eef76e265434412e1a0bd4a91aa661081874eddaf232afb3254761a5c4147')
+assert.equal(new URL(atlas.map).searchParams.get('fileName'), housePlans.plate)
+assert.deepEqual(housePlans.imageSize, [1048,1147])
+const houseForms = new Map(housePlans.forms.map(h => [h.id,h]))
+assert.equal(houseForms.size,housePlans.forms.length)
+assert.ok(housePlans.forms.every(h => /^\d{4}$/.test(locations.get(h.id)?.source)))
+for (const [id,record,posts] of [['F2','0080',18],['F4','0180',8],['F13','0510',48],['F15','0580',17],['F18','0690',12],['F21','0700',9],['F38','1220',8]]) {
+  assert.equal(locations.get(id).source,record)
+  assert.equal(houseForms.get(id).posts,posts)
+}
+assert.deepEqual(houseForms.get('F2').inner, [3.15,3.60])
+assert.deepEqual(['F2','F8','F13','F16','F22','F23'].map(id => houseForms.get(id).entry), ['南','西北','西','东北','西北','西南'])
+assert.deepEqual(['F7','F31'].map(id => houseForms.get(id).cutBy), ['H1','F30'])
+for (const row of housePlans.plans) {
+  assert.ok(locations.has(row.id))
+  assert.ok(row.edge.length >= 4)
+  assert.ok([...row.edge,...(row.marks ?? [])].every(([x,y]) => x>=0 && y>=0 && x<housePlans.imageSize[0] && y<housePlans.imageSize[1]))
+  if(row.sign) assert.ok(row.reading && row.marks.length && ['mapDots','mapStones','mapEdge'].includes(row.sign))
+}
+console.log('大嘴子房址总图转绘、双重坑壁、柱洞数量、入口方向和两处打破关系通过校验。')
+
+const samples = JSON.parse(await readFile(new URL('../../../../public/cases/dazuizi/specimens.json', import.meta.url), 'utf8')).records
+const sampleById = new Map(samples.map(s => [s.id,s]))
+assert.equal(sampleById.size,samples.length)
+for (const [id, record, acrossCm, heightCm] of [
+  ['F8/spindle','0330',3.9,1],['F27/largeSpindle','0960',6.4,0.5],['F11/sinker','0470',3.2,3.5],
+  ['F35/redPalette','1110',19.6,1.6],['F35/whitePalette','1110',20,1.4],['F22/pestle','0760',11.3,undefined],
+  ['F22/doubleSocket','0770',20,7],['F36/stand','1140',11.6,8],['F37/diskStone','1170',7.5,3],
+  ['F38/plate','1230',12.4,6.4],['F10/roller','0420',7,5.5],['F3/grain','0150',undefined,undefined],
+]) {
+  const sample = sampleById.get(id)
+  assert.deepEqual([sample.record, sample.acrossCm, sample.heightCm], [record,acrossCm,heightCm])
+  const [locus,kind] = id.split('/')
+  assert.ok(locations.get(locus).finds.includes(kind))
+  if (sample.pair) assert.ok(sampleById.has(sample.pair))
+}
+console.log('文物观察台 12 项参考标本的归属、图录编号及有据可查的测量轴通过校验。')

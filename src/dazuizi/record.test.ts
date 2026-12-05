@@ -1,10 +1,44 @@
 import { describe, expect, it } from 'vitest'
-import { blankSurvey, observe } from './record'
+import { blankSurvey, observe, type Observation } from './record'
 import { composition, exhibits, floorPoint } from './geometry'
 import { catalog, plan, sitePoint } from './plan'
 import { cameraFor, project } from './scene'
+import { studies } from './studies'
 
 describe('大嘴子房址观察记录', () => {
+  it('旧案卷可独立登记聚落材料，错误答案和重复提交不改动记录', () => {
+    const old = { ...blankSurvey(), jars: [2], samples: [2], note: '原来的房址手记' }
+    expect(observe(old, { kind: 'file-study', id: 'walls', answers: ['39', '7'], note: '' })).toBe(old)
+    expect(observe(old, { kind: 'file-study', id: 'walls', answers: ['51'], note: '' })).toBe(old)
+    const action: Observation = { kind: 'file-study', id: 'walls', answers: ['51', '4'], note: ' 合计包含第一年 ' }
+    const filed = observe(old, action)
+    expect(filed.studies?.walls).toEqual({ answers: ['51', '4'], note: '合计包含第一年' })
+    expect(observe(filed, action)).toBe(filed)
+    expect(filed.note).toBe(old.note)
+    expect(filed.samples).toEqual([2])
+    expect(observe(filed, { kind: 'synthesize', citations: ['walls', 'walls'], text: '重复引用' })).toBe(filed)
+    expect(observe(filed, { kind: 'synthesize', citations: ['walls', 'region'], text: '未调查' })).toBe(filed)
+    expect(observe(filed, { kind: 'synthesize', citations: ['walls', 'f3'], text: ' 屋内与聚落 ' }).synthesis)
+      .toEqual({ citations: ['walls', 'f3'], text: '屋内与聚落' })
+  })
+  it('四项聚落调查都有对应资料，可在未进入 F3 时联读、修订手记', () => {
+    let state = blankSurvey()
+    for (const study of studies) {
+      for (const sheet of study.materials) {
+        expect(sheet.sources.length).toBeGreaterThan(0)
+        for (const id of sheet.sources) expect(catalog.sources.find((s) => s.id === id)?.url).toMatch(/^https:/)
+      }
+      state = observe(state, { kind: 'file-study', id: study.id, answers: study.prompts.map((p) => p.answer), note: '' })
+    }
+    expect(Object.keys(state.studies ?? {})).toHaveLength(4)
+    const synthesis: Observation = { kind: 'synthesize', citations: ['fishing', 'houses'], text: '工具与食物的出土位置各有依据。' }
+    state = observe(state, synthesis)
+    expect(state.synthesis?.text).toBe(synthesis.text)
+    expect(observe(state, { kind: 'synthesize', citations: ['houses', 'f3'], text: '缺少样品' })).toBe(state)
+    const changed = observe(state, { kind: 'file-study', id: 'walls', answers: ['51', '4'], note: '复核两次总数' })
+    expect(changed.studies?.walls?.note).toBe('复核两次总数')
+    expect(changed.synthesis).toEqual(state.synthesis)
+  })
   it('原位描点有实际落点，重复登记和越界编号不能改变原始观察', () => {
     const initial = blankSurvey()
     const marked = observe(initial, { kind: 'margin', index: 1, turn: 0.31 })

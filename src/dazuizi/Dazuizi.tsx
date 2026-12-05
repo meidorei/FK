@@ -1,70 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { CaseLayout, locationPage } from '../CaseLayout'
+import { CaseLayout } from '../CaseLayout'
 import { useCaseLabel } from '../caseCatalog'
-import { Button, Modal, type Page } from '../ui'
+import { Button, Modal } from '../ui'
 import { Icon } from '../icons'
 import { Exhibit } from './Exhibit'
 import { PlanSheet, SectionProfile } from './PlanSheet'
 import { plan, sitePoint } from './plan'
-import { type Scale } from './geometry'
 import { catalog, readSurvey, saveObservation, type Observation, type Survey } from './record'
+import { Settlement } from './Settlement'
+import { siteRoute } from './siteRoutes'
+import { SpecimenLab } from './SpecimenLab'
+import { EvidenceLog, PreviousNotes } from './EvidenceLog'
+import { RoomViews } from './RoomViews'
+import { SiteSurvey, DigNotes } from './SiteSurvey'
+import { byId } from './landscape'
+import { emptyDig } from './digRecord'
 import './dazuizi.css'
 
-function GrainReference() {
-  const { grain, spikelet, sourceUrl, photoUrl } = catalog.riceStudy
-  return (
-    <section className="dz-note">
-      <h3>一粒稻米有多大？</h3>
-      <p>
-        谷物受热后，部分成分分解，留下发黑、富含碳的残体，这个过程叫炭化。有些谷粒仍保留原来的轮廓，有些会膨胀变形。比较大小前，要先认清测量对象。
-        小穗带有包住籽粒的稃壳，量到的长度会把外壳也算进去。表内分别列出两组样本的平均长宽。
-      </p>
-      <table className="dz-grain-table">
-        <caption>大嘴子稻作样本 · 单位 mm</caption>
-        <thead>
-          <tr>
-            <th scope="col">测量对象</th>
-            <th scope="col">记录号</th>
-            <th scope="col">长 × 宽</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">稻米籽粒</th>
-            <td>{grain.context}</td>
-            <td>
-              {grain.lengthMm.toFixed(1)} × {grain.widthMm.toFixed(1)}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">稻小穗</th>
-            <td>{spikelet.context}</td>
-            <td>
-              {spikelet.lengthMm.toFixed(1)} × {spikelet.widthMm.toFixed(1)}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        模型长宽取自籽粒一行，厚度和表面纹理为教学估算。{spikelet.context} 记录了 {spikelet.count}{' '}
-        个小穗，这张研究表没有给出对应的平面图号。
-      </p>
-      <div className="dz-study-links">
-        <a className="dz-text" href={sourceUrl} target="_blank" rel="noreferrer">
-          查看研究表 1 ↗
-        </a>
-        <a className="dz-text" href={photoUrl} target="_blank" rel="noreferrer">
-          对照稻米原照 15 ↗
-        </a>
-      </div>
-    </section>
-  )
-}
 function Sources() {
   return (
     <div className="dz-sources">
-      <p>{catalog.evidence}</p>
-      <p>{catalog.fieldAccount}</p>
+      <p>1987 年的发掘由大连市文物考古研究所整理成书。模型参照书中的发掘图定位，图版可在韩国东北亚历史财团的在线图录查阅。1992 年的第二次发掘另有发表记录。</p>
       {catalog.sources.map((s) => (
         <div key={s.url}>
           <a href={s.url} target="_blank" rel="noreferrer">
@@ -78,46 +34,58 @@ function Sources() {
   )
 }
 function Background({ open }: { open: () => void }) {
+  const total = catalog.settlement.excavations[1]
   return (
     <section className="case-reading" aria-label="大嘴子遗址与房内遗物">
       <div>
         <h2>海湾边的青铜时代聚落</h2>
         <p>
-          大嘴子遗址坐落在伸向大连湾的台地上。1987 年和 1992 年的两次发掘共发现 51 座房址，还发现了石墙、石器毛坯和磨石。
-          毛坯是已经打出大致形状、还要继续加工的石料。把它和磨石放在一起看，便能追索聚落里制作石器的活动。
+          大嘴子遗址坐落在伸向大连湾的台地上。1987 年和 1992 年的两次发掘共发现 {total.houses} 座房址、
+          {total.pits} 个灰坑和 {total.walls} 道石墙。
+          有的房子盖在旧房之上。聚落里还留下了给渔网配重的陶坠和研磨颜料的石砚，可以从不同房址追查这些活动。
         </p>
       </div>
       <div>
         <h2>六罐谷物出土的那间房</h2>
         <p>
-          F3 是这座房址的发掘编号。它的地面浅浅挖入地下，留下一个长 {plan.longAxisM.toFixed(2)} 米、宽 {plan.shortAxisM.toFixed(2)} 米的椭圆形坑。
-          今天量到的残深只有 {Math.round(plan.depthM * 100)} 厘米，房内还留下五个柱洞。
+          F3 是这座房址的发掘编号。它的地面浅浅挖入地下，留下一个长 {plan.longAxisM.toFixed(2)} 米、宽{' '}
+          {plan.shortAxisM.toFixed(2)} 米的椭圆形坑。 今天量到的残深只有 {Math.round(plan.depthM * 100)}{' '}
+          厘米，房内还留下五个柱洞。
         </p>
         <p>
           发掘时，六只陶罐里还装着炭化谷物，其中有稻米。屋内也出土了陶壶和磨石。要理解人们在这里做过什么，既要看罐里装了什么，也要看罐旁边还放着什么。
         </p>
         <button className="dz-text" onClick={open}>
-          查阅展览资料与发掘报告 <Icon name="chevron" size={14} />
+          阅读遗址档案 <Icon name="chevron" size={14} />
         </button>
       </div>
     </section>
   )
 }
+function readRoute() {
+  return siteRoute(location.hash)
+}
 export default function Dazuizi() {
   const label = useCaseLabel('dazuizi')
-  const [page, setPage] = useState<Page>(locationPage),
+  const [{ page, place, panel, arg, collection, study, redirect }, setRoute] = useState(readRoute),
     [survey, setSurvey] = useState<Survey>()
   const [dialog, setDialog] = useState<'manual' | 'sources' | null>(null),
     [error, setError] = useState('')
   const [jar, setJar] = useState(0),
-    [lens, setLens] = useState<Scale>('jar'),
-    [restore, setRestore] = useState(0)
+    [restore, setRestore] = useState(68)
+  const [practice, setPractice] = useState(false)
   const [answer, setAnswer] = useState(''),
     [note, setNote] = useState(''),
     [feedback, setFeedback] = useState('')
-  const [sampleNotes, setSampleNotes] = useState<Record<number, string>>({})
-  const [showPlan, setShowPlan] = useState(false),
-    [selectedMark, setSelectedMark] = useState(1)
+  const detailed = page === 'settlement' && place === 'F3' && (panel === 'plan' || panel === 'structure')
+  const showPlan = panel === 'plan'
+  const [selectedMark, setSelectedMark] = useState(1)
+  const setShowPlan = (plan: boolean) => {
+    location.hash = 'settlement/F3/' + (plan ? 'plan' : 'structure')
+  }
+  useEffect(() => {
+    if (redirect) history.replaceState(history.state, '', redirect)
+  }, [redirect])
   const sourceHole = plan.postholes.find((p) => p.id === selectedMark)
   const sourceMark = sourceHole ?? plan.finds.find((p) => p.id === selectedMark)!
   const sourcePosition = sitePoint(sourceMark.pixel)
@@ -143,7 +111,7 @@ export default function Dazuizi() {
           if (live.current) setError(String(e))
         })
     const nav = () => {
-      setPage(locationPage())
+      setRoute(readRoute())
       setFeedback('')
       window.scrollTo(0, 0)
     }
@@ -175,12 +143,8 @@ export default function Dazuizi() {
       return undefined
     }
   }
-  const go = (p: Page) => {
-    location.hash = p
-  }
-  function observeJar() {
-    setLens('jar')
-    go('lab')
+  function observeJar(index = jar) {
+    location.hash = 'lab/F3/grain/' + (index + 1)
   }
   const restoration = (
     <label className="dz-slider">
@@ -209,87 +173,52 @@ export default function Dazuizi() {
         </p>
       )}
       {!survey ? (
-        <main className="wrap loading">正在调取房址记录…</main>
+        <main className="wrap loading">正在调取大嘴子调查记录…</main>
       ) : (
         <main className="dz-main wrap">
-          {page === 'home' && (
-            <>
-              <div className="dz-hero">
-                <div className="dz-intro">
-                  <div className="eyebrow">{label}　/　大连大嘴子</div>
-                  <h1>
-                    一间房，
-                    <br />
-                    <em>六罐粮。</em>
-                  </h1>
-                  <p>
-                    大连湾的一处房址里，考古人员发现了六罐炭化谷物。从房屋到陶罐，再到一粒稻米，这些发现能告诉我们屋里曾发生过什么？
-                  </p>
-                  <div className="dialog-actions">
-                    <Button icon="compass" onClick={() => go('field')}>
-                      调查 F3 房址
-                    </Button>
-                    <Button kind="quiet" icon="book" onClick={() => setDialog('sources')}>
-                      阅读遗址档案
-                    </Button>
-                  </div>
-                </div>
-                <div className="dz-hero-plate">
-                  <Exhibit scale="room" jar={0} restoration={0.91} cover />
-                  <div className="dz-plate-caption">
-                    <span>F3 房址与木构假说</span>
-                    <span>可拖动旋转</span>
-                  </div>
-                </div>
-              </div>
-              <div className="dz-facts">
-                <div>
-                  <small>遗址位置</small>
-                  <b>辽宁 · 大连湾</b>
-                </div>
-                <div>
-                  <small>文化时期</small>
-                  <b>青铜时代</b>
-                </div>
-                <div>
-                  <small>文献记录</small>
-                  <b>六罐炭化谷物</b>
-                </div>
-                <div>
-                  <small>教学任务</small>
-                  <b>判断空间用途</b>
-                </div>
-              </div>
-              <Background open={() => setDialog('sources')} />
-            </>
+          {(page === 'home' || (page === 'settlement' && !detailed && !study)) && (
+            <SiteSurvey
+              requested={place ? byId.get(place) : undefined}
+              initialClue={panel}
+              buildingClue={panel === 'building' ? arg : undefined}
+              areaView={page === 'home' ? place : place === 'II' ? panel : undefined}
+              area={place === 'II' ? 2 : 1}
+              survey={survey}
+              save={act}
+              sources={() => setDialog('sources')}
+            />
           )}
-          {page === 'field' && (
+          {page === 'settlement' && study && <Settlement study={study} survey={survey} save={act} />}
+          {page === 'lab' && (
+            <SpecimenLab
+              id={place && panel ? place + '/' + panel : undefined}
+              container={arg}
+              collection={collection}
+              survey={survey}
+              save={act}
+            />
+          )}
+          {detailed && (
             <>
+              <nav className="site-context-return" aria-label="房址所在位置">
+                <a href="#home">遗址全景</a> / <a href="#settlement/F3">F3 原位清理</a> /{' '}
+                <span>{showPlan ? '实测图' : '建筑复原'}</span>
+              </nav>
               <div className="dz-heading">
                 <div>
                   <div className="eyebrow">{label}　/　空间调查</div>
-                  <h1>F3 房址调查</h1>
+                  <h1>F3 实测与复原</h1>
                 </div>
                 <div className="dz-field-actions">
-                  <div className="dz-view-switch" role="group" aria-label="房址视图">
-                    <button aria-pressed={!showPlan} onClick={() => setShowPlan(false)}>
-                      三维现场
-                    </button>
-                    <button
-                      aria-pressed={showPlan}
-                      onClick={() => {
-                        setSelectedMark(catalog.jars[jar].planMark)
-                        setShowPlan(true)
-                      }}
-                    >
-                      发掘图点位
-                    </button>
-                  </div>
                   <Button kind="secondary" icon="book" onClick={() => setDialog('sources')}>
                     遗址资料
                   </Button>
                 </div>
               </div>
+              <RoomViews
+                active={showPlan ? 'plan' : 'structure'}
+                onPlan={() => setSelectedMark(catalog.jars[jar].planMark)}
+              />
               {showPlan ? (
                 <div className="dz-work">
                   <section className="dz-plate">
@@ -320,6 +249,7 @@ export default function Dazuizi() {
                           className="dz-text"
                           onClick={() => {
                             setJar(studyIndex)
+                            setPractice(true)
                             setShowPlan(false)
                             setRestore(0)
                           }}
@@ -332,8 +262,9 @@ export default function Dazuizi() {
                       <h3>沿 A—A′ 看房址剖面</h3>
                       <SectionProfile />
                       <p>
-                        平面图是从上往下看。沿虚线 A—A′ 竖直切过房址，再从侧面看，就得到下方的剖面。
-                        找到东侧 19 号柱洞，同一处在平面上是个圈，在剖面上却能看到洞底低于房内地面。房址长轴走向{plan.direction}。
+                        平面图是从上往下看。沿虚线 A—A′ 竖直切过房址，再从侧面看，就得到下方的剖面。 找到东侧
+                        19 号柱洞，同一处在平面上是个圈，在剖面上却能看到洞底低于房内地面。房址长轴走向
+                        {plan.direction}。
                       </p>
                       <a className="dz-text" href={plan.plateUrl} target="_blank" rel="noreferrer">
                         查看原始图版 ↗
@@ -349,13 +280,15 @@ export default function Dazuizi() {
                       scale="room"
                       jar={jar}
                       restoration={restore / 100}
-                      survey={survey}
+                      survey={practice ? survey : undefined}
                       selectJar={setJar}
                       openJar={(i) => {
                         setJar(i)
-                        observeJar()
+                        observeJar(i)
                       }}
-                      markMargin={(i, turn) => void act({ kind: 'margin', index: i, turn })}
+                      markMargin={
+                        practice ? (i, turn) => void act({ kind: 'margin', index: i, turn }) : undefined
+                      }
                     />
                     {restoration}
                     <div className="dz-plate-caption">
@@ -363,11 +296,30 @@ export default function Dazuizi() {
                     </div>
                   </section>
                   <aside className="dz-side">
-                    <section>
-                      <span className="eyebrow">原位记录</span>
-                      <h2>勾出房址，定位陶罐</h2>
+                    <section className="dz-note">
+                      <h2>五个柱洞能告诉我们什么？</h2>
                       <p>
-                        沿深浅土交界点选四段边缘。选择罐号登记观察点，点罐身可近看。当前陶罐对应的练习位置为图上{' '}
+                        发掘图记录了五处柱洞。拉动滑杆，从地面的柱脚看到上方木架，找出每根柱子与柱洞的对应位置。
+                      </p>
+                      <p>
+                        发掘队员描述，当地有由木椽承托草泥屋顶的房屋。F3
+                        的柱高、梁架和屋顶外形是根据遗迹提出的教学推测。
+                      </p>
+                    </section>
+                    <details
+                      className="f3-practice"
+                      open={practice}
+                      onToggle={(e) => {
+                        const opened = e.currentTarget.open
+                        if (opened !== practice) {
+                          setPractice(opened)
+                          if (opened) setRestore(0)
+                        }
+                      }}
+                    >
+                      <summary>图版练习 · 对照边界与陶罐</summary>
+                      <p>
+                        沿深浅土交界点选四段边缘。选择教学罐登记图号，点罐身可近看。当前陶罐对应的练习位置为图上{' '}
                         {catalog.jars[jar].planMark} 号。
                       </p>
                       <div className="dz-count">
@@ -401,291 +353,146 @@ export default function Dazuizi() {
                       >
                         {jarLocated ? '已登记 ' + catalog.jars[jar].label : '登记 ' + catalog.jars[jar].label}
                       </Button>
-                      <button className="dz-text" onClick={observeJar}>
+                      <button className="dz-text" onClick={() => observeJar()}>
                         靠近观察这只罐 <Icon name="chevron" size={15} />
                       </button>
-                    </section>
-                    <section className="dz-note">
-                      <h3>{restore > 40 ? '木架的哪些部分可以复原？' : '从土里的痕迹认出房屋'}</h3>
-                      <p>
-                        {restore > 40
-                          ? '发掘队员描述，大嘴子一些房屋由木椽承托草泥屋顶。F3 图面记录五处柱洞，模型将柱脚落在这五处。柱高、梁架与屋顶形状属于教学推测。'
-                          : '这间房的地面曾向下挖过一层。发掘时沿坑内填土与周围土体的交界清理，椭圆形的房屋轮廓才逐渐显出来。这里的边界和五处柱洞按发掘图转绘，六只教学陶罐借用图上的遗物位置，逐罐身份仍待核对。'}
-                      </p>
-                    </section>
+                    </details>
                   </aside>
                 </div>
               )}
-            </>
-          )}
-          {page === 'lab' && (
-            <>
-              <div className="dz-heading">
-                <div>
-                  <div className="eyebrow">{label}　/　样本观察</div>
-                  <h1>从一只罐到一粒米</h1>
-                </div>
-                <Button kind="secondary" icon="book" onClick={() => setDialog('sources')}>
-                  谷物资料
-                </Button>
-              </div>
-              <div className="dz-work">
-                <section className="dz-plate">
-                  <Exhibit
-                    key={lens}
-                    scale={lens}
-                    jar={jar}
-                    restoration={lens === 'room' ? restore / 100 : 0}
-                    openGrain={() => setLens('grain')}
-                  />
-                  <div className="dz-lenses" aria-label="切换观察尺度">
-                    {(['room', 'jar', 'grain'] as const).map((s, i) => (
-                      <button key={s} aria-pressed={lens === s} onClick={() => setLens(s)}>
-                        {['房址全景', '陶罐近观', '谷粒放大'][i]}
-                      </button>
-                    ))}
-                  </div>
-                  {lens === 'room' && restoration}
-                </section>
-                <aside className="dz-side">
+              <Background open={() => setDialog('sources')} />
+              {survey.samples.length > 0 && (
+                <details className="f3-interpretation">
+                  <summary>回顾这组图版练习的判断</summary>{' '}
                   <section>
-                    <span className="eyebrow">
-                      {lens === 'grain' ? '植物考古' : lens === 'jar' ? '器内观察' : '空间背景'}
-                    </span>
-                    <h2>
-                      {lens === 'grain'
-                        ? '炭化谷粒留下了什么？'
-                        : lens === 'jar'
-                          ? '沿罐口向里看'
-                          : '把陶罐放回房址'}
-                    </h2>
+                    <h2>解释 F3 的用途</h2>
                     <p>
-                      {lens === 'grain'
-                        ? '转动谷粒，沿长轴观察轮廓、纵沟和炭化表面。研究者在这批谷物中鉴定出了稻米。此处为稻米形态示例，各罐的物种对应关系仍留空。'
-                        : lens === 'jar'
-                          ? '从罐口往里看，有些谷物还能分出一颗颗轮廓，有些已黏成块。先记下它们在罐内的位置，再看颗粒的形状。若只把一粒谷物单独装袋，日后便很难知道它原来盛在哪只罐里。'
-                          : '六罐与同一房址的共存见于发掘记载。现场的图上编号可以核对遗物位置，六处练习用罐与实物样品号的对应尚待查证。'}
+                      先写下你在什么位置看到了什么，再写这条观察能支持哪种解释。从一只罐推到整间房，还需要考虑同屋的其他器物。
                     </p>
-                    <label className="dz-select">
-                      当前观察容器
-                      <select value={jar} onChange={(e) => setJar(+e.target.value)}>
-                        {catalog.jars.map((j, i) => (
-                          <option key={i} value={i}>
-                            {j.label}
-                            {survey.jars.includes(i) ? ' · 已登记' : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {lens === 'grain' && survey.jars.includes(jar) && (
-                      <label className="dz-select">
-                        观察手记
+                    {(
+                      [
+                        ['storage', '房内存在储粮活动'],
+                        ['granary', '整间房是专用粮仓'],
+                        ['insufficient', '本次观察仍不足，暂缓判断'],
+                      ] as const
+                    ).map(([key, text]) => (
+                      <label key={key} className="dz-answer">
                         <input
-                          maxLength={180}
-                          readOnly={survey.samples.includes(jar)}
-                          value={survey.sampleNotes?.[jar] ?? sampleNotes[jar] ?? ''}
-                          placeholder="记下轮廓、纵沟或表面特征"
-                          onChange={(e) => setSampleNotes((old) => ({ ...old, [jar]: e.target.value }))}
-                        />
-                      </label>
-                    )}
-                    {lens === 'grain' ? (
-                      survey.jars.includes(jar) ? (
-                        <Button
-                          icon="save"
-                          disabled={survey.samples.includes(jar)}
-                          onClick={() => void act({ kind: 'sample', index: jar, detail: sampleNotes[jar] })}
-                        >
-                          {survey.samples.includes(jar) ? '已记录样品观察' : '记录样品观察'}
-                        </Button>
-                      ) : (
-                        <Button
-                          icon="pin"
-                          onClick={() => {
-                            setRestore(0)
-                            go('field')
+                          type="radio"
+                          name="conclusion"
+                          checked={answer === key}
+                          onChange={() => {
+                            localEdit.current = true
+                            setAnswer(key)
+                            setFeedback('')
                           }}
-                        >
-                          回到现场登记这只罐
-                        </Button>
-                      )
-                    ) : (
-                      <Button icon="target" onClick={() => setLens(lens === 'jar' ? 'grain' : 'jar')}>
-                        {lens === 'jar' ? '放大一粒谷物' : '查看当前陶罐'}
-                      </Button>
-                    )}
-                    <button className="dz-text" onClick={() => go('archive')}>
-                      打开调查案卷 <Icon name="chevron" size={15} />
-                    </button>
+                        />
+                        {text}
+                      </label>
+                    ))}
+                    <label className="dz-select">
+                      判断依据
+                      <textarea
+                        maxLength={600}
+                        value={note}
+                        onChange={(e) => {
+                          localEdit.current = true
+                          setNote(e.target.value)
+                        }}
+                        placeholder="哪些记录支持你的解释？还需要什么材料？"
+                      />
+                    </label>
+                    <Button
+                      icon="save"
+                      disabled={!answer}
+                      onClick={async () => {
+                        if (answer === 'granary') {
+                          setFeedback(
+                            '六罐能提示储粮。要把整个房间定为专用粮仓，还需对照其他遗物、设施和邻近房址的用途。',
+                          )
+                          return
+                        }
+                        if (
+                          !survey.samples.length ||
+                          (answer === 'storage' && (survey.margins.length < 4 || survey.jars.length < 2))
+                        ) {
+                          setFeedback(
+                            answer === 'storage'
+                              ? '请记录四处边界、至少两只陶罐和一次样品观察，再提交这项判断。'
+                              : '先留下一次样品观察，再签署自己的判断。',
+                          )
+                          return
+                        }
+                        const saved = await act({
+                          kind: 'conclude',
+                          answer: answer === 'storage' ? 'storage' : 'insufficient',
+                          note,
+                        })
+                        if (saved) {
+                          localEdit.current = false
+                          setFeedback('本次判断和依据已保存。')
+                        }
+                      }}
+                    >
+                      保存调查结论
+                    </Button>
+                    <p role="status" className="dz-feedback">
+                      {feedback ||
+                        (survey.conclusion
+                          ? '案卷已保存 · ' +
+                            (survey.conclusion === 'storage' ? '房内存在储粮活动' : '暂缓判断')
+                          : '')}
+                    </p>
                   </section>
-                  {lens === 'grain' ? (
-                    <GrainReference />
-                  ) : (
-                    <section className="dz-note">
-                      <h3>{lens === 'jar' ? '陶罐出土时是什么样的？' : '哪些位置有图可查？'}</h3>
-                      <p>
-                        {lens === 'jar'
-                          ? catalog.fieldAccount + ' 眼前这只罐的破口是教学复原。要把某种谷物归到某一只出土陶罐，还需把罐号与采样记录一一对上。'
-                          : '发掘图上，1 至 15 号标出遗物的位置，16 至 20 号标出柱洞。把罐的位置放回图中，就能比较它与房屋边缘和其他遗物的距离。六个教学观察点与出土盛粮器的对应关系仍待核对。'}
-                      </p>
-                    </section>
-                  )}
-                </aside>
-              </div>
+                </details>
+              )}
             </>
           )}
           {page === 'archive' && (
-            <>
+            <section className="survey-archive">
               <div className="dz-heading">
                 <div>
                   <div className="eyebrow">{label}　/　调查案卷</div>
-                  <h1>这间屋子曾用来做什么？</h1>
+                  <h1>大嘴子调查案卷</h1>
                 </div>
                 <Button kind="secondary" icon="book" onClick={() => setDialog('sources')}>
                   研究出处
                 </Button>
               </div>
-              <div className="dz-report">
-                <section>
-                  <h2>我的证据</h2>
-                  <dl>
-                    <dt>房址边界</dt>
-                    <dd>
-                      {survey.margins.length} / 4 处已标记。其中 {survey.planMargins?.length ?? 0}{' '}
-                      处已对照发掘图。
-                    </dd>
-                    <dt>已登记陶罐</dt>
-                    <dd>
-                      {survey.jars
-                        .map(
-                          (i) =>
-                            catalog.jars[i].label +
-                            (survey.jarMarks?.[i]
-                              ? '（图上 ' + survey.jarMarks[i] + ' 号教学点）'
-                              : '（旧版教学布置）'),
-                        )
-                        .join('、') || '尚无现场登记'}
-                    </dd>
-                    <dt>样品观察</dt>
-                    <dd>
-                      {survey.samples.length
-                        ? survey.samples.map((i) => (
-                            <div key={i}>
-                              {catalog.jars[i].label} · {survey.sampleNotes?.[i] || '谷粒形态练习'}
-                            </div>
-                          ))
-                        : '尚无样品观察'}
-                    </dd>
-                    <dt>文献依据</dt>
-                    <dd>{catalog.evidence}</dd>
-                  </dl>
-                  <div className="dialog-actions">
-                    <Button kind="secondary" onClick={() => go('field')}>
-                      回看房址
-                    </Button>
-                    <Button kind="quiet" onClick={observeJar}>
-                      继续观察样品
-                    </Button>
-                  </div>
-                </section>
-                <section>
-                  <h2>解释房址用途</h2>
-                  <p>先写下你在什么位置看到了什么，再写这条观察能支持哪种解释。从一只罐推到整间房，还需要考虑同屋的其他器物。</p>
-                  {(
-                    [
-                      ['storage', '房内存在储粮活动'],
-                      ['granary', '整间房是专用粮仓'],
-                      ['insufficient', '本次观察仍不足，暂缓判断'],
-                    ] as const
-                  ).map(([key, text]) => (
-                    <label key={key} className="dz-answer">
-                      <input
-                        type="radio"
-                        name="conclusion"
-                        checked={answer === key}
-                        onChange={() => {
-                          localEdit.current = true
-                          setAnswer(key)
-                          setFeedback('')
-                        }}
-                      />
-                      {text}
-                    </label>
-                  ))}
-                  <label className="dz-select">
-                    判断依据
-                    <textarea
-                      maxLength={600}
-                      value={note}
-                      onChange={(e) => {
-                        localEdit.current = true
-                        setNote(e.target.value)
-                      }}
-                      placeholder="哪些记录支持你的解释？还需要什么材料？"
-                    />
-                  </label>
-                  <Button
-                    icon="save"
-                    disabled={!answer}
-                    onClick={async () => {
-                      if (answer === 'granary') {
-                        setFeedback(
-                          '六罐能提示储粮。要把整个房间定为专用粮仓，还需对照其他遗物、设施和邻近房址的用途。',
-                        )
-                        return
-                      }
-                      if (
-                        !survey.samples.length ||
-                        (answer === 'storage' && (survey.margins.length < 4 || survey.jars.length < 2))
-                      ) {
-                        setFeedback(
-                          answer === 'storage'
-                            ? '请记录四处边界、至少两只陶罐和一次样品观察，再提交这项判断。'
-                            : '先留下一次样品观察，再签署自己的判断。',
-                        )
-                        return
-                      }
-                      const saved = await act({
-                        kind: 'conclude',
-                        answer: answer === 'storage' ? 'storage' : 'insufficient',
-                        note,
-                      })
-                      if (saved) {
-                        localEdit.current = false
-                        setFeedback('本次判断和依据已保存。')
-                      }
-                    }}
-                  >
-                    保存调查结论
-                  </Button>
-                  <p role="status" className="dz-feedback">
-                    {feedback ||
-                      (survey.conclusion
-                        ? '案卷已保存 · ' +
-                          (survey.conclusion === 'storage' ? '房内存在储粮活动' : '暂缓判断')
-                        : '')}
-                  </p>
-                </section>
-              </div>
-            </>
+              <EvidenceLog survey={survey} />
+              {!!survey.dig?.discoveries.length && <DigNotes book={survey.dig ?? emptyDig} save={act} />}
+              <PreviousNotes survey={survey} />
+            </section>
           )}
         </main>
       )}
       {dialog && (
         <Modal
           wide
-          title={dialog === 'sources' ? '大嘴子遗址资料与教学复原' : '大嘴子房址调查手册'}
+          title={dialog === 'sources' ? '大嘴子遗址资料与教学复原' : '大嘴子聚落调查手册'}
           onClose={() => setDialog(null)}
         >
           {dialog === 'sources' ? (
             <Sources />
           ) : (
             <div className="dz-sources">
-              <h3>登记房址与容器</h3>
-              <p>进入房址，标记地面四处边界和感兴趣的陶罐。拉动滑杆可以检查推测的建筑结构。</p>
-              <h3>观察谷物，写下解释</h3>
+              <h3>在鸟瞰中选点</h3>
               <p>
-                从罐口进入谷粒放大视图，记录观察，再到案卷评估储粮证据。拖动或用方向键环绕，点选观察台后可用滚轮缩放。
+                点地表痕迹或地点索引进入现场。拖动旋转，滚轮或双指缩放，按住 Shift
+                拖动平移。两片发掘区可以分别查看。
+              </p>
+              <h3>清土与原位记录</h3>
+              <p>
+                按住土面沿痕迹轻刷，或选择线索后按空格逐笔清理。痕迹清楚后可以登记、查出处，在调查手记里引用发现并修订判断。遇到叠压，先登记上层边界再向下清理。
+              </p>
+              <h3>从现场到文物台</h3>
+              <p>
+                登记可移动的文物后，点「拿到文物台观察」。转动模型、翻面或与另一件按相同比例对照。先描述能看见的形状，再展开出土记载检查解释。参考标本可以随时查阅。
+              </p>
+              <h3>写下判断，再回现场</h3>
+              <p>
+                调查案卷汇集自己的原位发现与器物观察。勾选证据并写下用途推测，每条发现都可以返回原位。F3
+                的实测图、柱洞和建筑复原在遗址全景的 F3 现场。
               </p>
             </div>
           )}

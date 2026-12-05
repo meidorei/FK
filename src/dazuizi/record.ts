@@ -1,8 +1,11 @@
 import { createNotebook } from '../notebook'
 import { catalog } from './plan'
+import { findStudy, studyIssue, type StudyEntry, type StudyId } from './studies'
+import { applyDig, emptyDig, type DigBook, type DigAction } from './digRecord'
 
 export { catalog }
 export type Interpretation = 'storage' | 'insufficient'
+export type CitationId = StudyId | 'f3'
 export type Survey = {
   margins: number[]
   marginTurns?: Record<number, number>
@@ -14,14 +17,41 @@ export type Survey = {
   sampleNotes?: Record<number, string>
   conclusion?: Interpretation
   note: string
+  dig?: DigBook
+  studies?: Partial<Record<StudyId, StudyEntry>>
+  synthesis?: { citations: CitationId[]; text: string }
 }
 export type Observation =
+  | DigAction
   | { kind: 'margin'; index: number; turn?: number }
   | { kind: 'jar'; index: number }
   | { kind: 'sample'; index: number; detail?: string }
   | { kind: 'conclude'; answer: Interpretation; note: string }
+  | { kind: 'file-study'; id: StudyId; answers: string[]; note: string }
+  | { kind: 'synthesize'; citations: CitationId[]; text: string }
 export const blankSurvey = (): Survey => ({ margins: [], jars: [], samples: [], note: '' })
+export function canCite(state: Survey, id: CitationId) {
+  return id === 'f3' ? state.samples.length > 0 : !!findStudy(id) && !!state.studies?.[id]
+}
 export function observe(state: Survey, action: Observation): Survey {
+  if (action.kind === 'brush-site' || action.kind === 'register-find' || action.kind === 'site-interpretation' || action.kind === 'observe-find') {
+    const book = state.dig ?? emptyDig, dig = applyDig(book, action)
+    return book === dig ? state : { ...state, dig }
+  }
+  if (action.kind === 'file-study') {
+    const study = findStudy(action.id)
+    if (!study || studyIssue(study, action.answers)) return state
+    const note = action.note.trim().slice(0, 240)
+    const previous = state.studies?.[study.id]
+    if (previous && previous.note === note && previous.answers.every((answer, i) => answer === action.answers[i])) return state
+    return { ...state, studies: { ...state.studies, [study.id]: { answers: [...action.answers], note } } }
+  }
+  if (action.kind === 'synthesize') {
+    const citations = [...new Set(action.citations)]
+    const text = action.text.trim().slice(0, 600)
+    if (!text || citations.length < 2 || citations.some((id) => !canCite(state, id))) return state
+    return { ...state, synthesis: { citations, text } }
+  }
   if (action.kind === 'conclude') {
     if (!['storage', 'insufficient'].includes(action.answer) || !state.samples.length) return state
     if (action.answer === 'storage' && (state.margins.length < 4 || state.jars.length < 2)) return state

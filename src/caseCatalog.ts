@@ -16,11 +16,11 @@ export const caseCards = {
     caption: '大都会艺术博物馆藏 · 1992.165.9',
   },
   dazuizi: {
-    site: '大连大嘴子', title: '一间房，六罐粮', headline: '大嘴子房址', context: '青铜时代 · 大连湾',
-    question: '一间房里留下的陶罐和谷粒，能告诉我们什么？',
-    summary: '大连湾一处青铜时代聚落留下了房屋的柱洞。考古队在其中一间房里，找到了六罐炭化谷物。',
-    cover: './cases/dazuizi/cover.webp', alt: 'F3 房址平面与剖面图，标有十五处遗物点和五个柱洞',
-    caption: '据《大嘴子》发掘图转绘 · F3 房址',
+    site: '大连大嘴子', title: '大嘴子聚落调查', headline: '大嘴子聚落', context: '青铜时代 · 大连湾',
+    question: '这片海边台地上，人们曾在不同房屋里做过什么？',
+    summary: '从鸟瞰选择地点，沿石块、陶片和土色清理 39 座房址与周边遗迹，用自己的发现解释这片海边聚落。',
+    cover: './cases/dazuizi/cover.webp', alt: '大嘴子两个发掘区的房址、坑迹和石墙分布图',
+    caption: '据《大嘴子》1987 年发掘分布图转绘',
   },
 }
 export type CaseId = keyof typeof caseCards

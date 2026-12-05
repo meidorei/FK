@@ -1,12 +1,64 @@
 import { museum, photo } from './catalog'
 import { radiusAt, stride, vessel, type MeshCollection, type Seam, type Vec3 } from './vessel'
-import { basis, identity, type TablePose } from './table'
+import { basis, clamp, identity, type TablePose } from './table'
 import { softwarePottery } from './softwarePottery'
 
 export type Camera = { center: Vec3; yaw: number; pitch: number; scale: number }
 export type Placement = { ids: number[]; pose?: TablePose }
 export type Frame = { camera: Camera; parts: Placement[]; lines?: Seam[] }
 const turn = Math.PI * 2
+// 标定值采用 468 × 624 馆藏图版的像素坐标。
+const centers = [224, 225, 235, 233],
+  bases = [518, 517, 516, 518],
+  rims = [169, 168, 168, 169]
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
+function smoothStep(low: number, high: number, value: number) {
+  const t = clamp((value - low) / (high - low), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+function photoY(view: number, t: number, radius: number, facing: number) {
+  // 在接近底边时逐渐避开台面的接触阴影，让不同高度仍然采到不同的陶面。
+  const footInset = 7 * (1 - smoothStep(0, 0.09, t))
+  return mix(bases[view], rims[view], t) + radius * 22 * facing - footInset
+}
+// 四面原照的侧光方向相同。按高度从各角度取较亮陶胎的分位数，减少黑彩和零星反光对曝光估计的影响。
+const exposureStep = 0.2
+function measureExposure(images: ImageData[], low: number, high: number) {
+  const levels = Array.from({ length: 9 }, (_, col) => {
+    const values: number[] = []
+    for (let row = 0; row < 24; row++) {
+      const t = mix(low, high, (row + 0.5) / 24)
+      const radius = radiusAt(t)
+      for (const offset of [-0.05, 0, 0.05]) {
+        const side = (col - 4) * exposureStep + offset
+        const facing = Math.sqrt(1 - side * side)
+        images.forEach((img, k) => {
+          const x = Math.floor((centers[k] + radius * 174 * side) * img.width / 468)
+          const y = Math.floor(photoY(k, t, radius, facing) * img.height / 624)
+          const i = 4 * (y * img.width + x)
+          values.push(0.2126 * img.data[i] + 0.7152 * img.data[i + 1] + 0.0722 * img.data[i + 2])
+        })
+      }
+    }
+    values.sort((a, b) => a - b)
+    return values[Math.floor(values.length * 0.78)]
+  })
+  const reference = (levels[2] + levels[3]) / 2
+  return levels.map((level, i) => {
+    const average = (4 * level + (levels[i - 1] ?? level) + (levels[i + 1] ?? level)) / 6
+    return clamp(reference / Math.max(1, average), 0.65, 1.8)
+  })
+}
+function addPhotoSample(img: ImageData, x: number, y: number, weight: number, rgb: number[]) {
+  const fx = x * img.width / 468, fy = y * img.height / 624
+  const ix = Math.floor(fx), iy = Math.floor(fy), dx = fx - ix, dy = fy - iy
+  const top = 4 * (iy * img.width + ix), bottom = top + 4 * img.width
+  for (let ch = 0; ch < 3; ch++) {
+    const a = mix(img.data[top + ch], img.data[top + 4 + ch], dx)
+    const b = mix(img.data[bottom + ch], img.data[bottom + 4 + ch], dx)
+    rgb[ch] += weight * mix(a, b, dy)
+  }
+}
 let atlasPromise: Promise<HTMLCanvasElement> | undefined
 // Reproject the four catalogue views onto the body of revolution. Rim interior and breaks are teaching surfaces.
 export function paintedAtlas(): Promise<HTMLCanvasElement> {
@@ -30,59 +82,65 @@ export function paintedAtlas(): Promise<HTMLCanvasElement> {
     c.height = 512
     const ctx = c.getContext('2d')!,
       dst = ctx.createImageData(c.width, c.height)
-    const centers = [224, 225, 235, 233],
-      bases = [518, 517, 516, 518],
-      rims = [169, 168, 168, 169]
+    const bands = [
+      { t: 0.18, gain: measureExposure(images, 0.045, 0.18) },
+      { t: 0.5, gain: measureExposure(images, 0.46, 0.68) },
+      { t: 0.78, gain: measureExposure(images, 0.73, 0.81) },
+      { t: 0.92, gain: measureExposure(images, 0.86, 0.96) },
+    ]
+    const columns = Array.from({ length: c.width }, (_, i) =>
+      images.map((img, k) => {
+        const angle = ((i + 0.5) / c.width - k / 4) * turn
+        const facing = Math.cos(angle)
+        return {
+          img, k, side: Math.sin(angle), facing,
+          bare: smoothStep(0.46, 0.87, facing),
+          painted: smoothStep(0.64, 0.78, facing),
+        }
+      }).filter((view) => view.bare > 0),
+    )
+    const rgb = [0, 0, 0]
     for (let j = 0; j < c.height; j++) {
       const t = 1 - (j + 0.5) / c.height,
         radius = radiusAt(t)
+      const upper = bands.findIndex((band) => band.t >= t)
+      const hi = upper < 0 ? bands.length - 1 : Math.max(1, upper)
+      const lowerBand = bands[hi - 1], upperBand = bands[hi]
+      const blend = smoothStep(lowerBand.t, upperBand.t, t)
+      const gain = lowerBand.gain.map((g, k) => mix(g, upperBand.gain[k], blend))
+      // 素胎采用较宽的融合带，彩绘处收窄，保留笔画边缘。
+      const paint = smoothStep(0.19, 0.27, t)
       for (let i = 0; i < c.width; i++) {
-        const angle = ((i + 0.5) / c.width) * turn
-        let weight = 0,
-          red = 0,
-          green = 0,
-          blue = 0
-        for (let k = 0; k < 4; k++) {
-          const delta = angle - (k * Math.PI) / 2,
-            facing = Math.cos(delta)
-          if (facing < 0.57) continue
-          const sine = Math.sin(delta),
-            px = centers[k] + radius * 174 * sine
-          let py = bases[k] - (bases[k] - rims[k]) * t + radius * 22 * facing
-          py = Math.max(rims[k] + 1.4, Math.min(bases[k] - 0.4, py))
-          // On the two end-on views a loop handle occludes a small patch of belly.
-          const ramp = (v: number) => Math.max(0, Math.min(1, v))
-          const underHandle =
-            k % 2 === 1
-              ? ramp((py - 344) / 27) * ramp((458 - py) / 23) * ramp((45 - Math.abs(px - centers[k])) / 22)
-              : 0
-          const sx = px + Math.sign(sine || 1) * underHandle * 36
-          const img = images[k],
-            fx = (sx / 468) * img.width,
-            fy = (py / 624) * img.height
-          const x = Math.floor(fx),
-            y = Math.floor(fy),
-            dx = fx - x,
-            dy = fy - y
-          // A narrow feather at the camera bisector preserves one painted stroke instead of averaging two edges.
-          const w = Math.max(0, Math.min(1, (facing - .63) / .15)) ** 3
-          const light = (1 + 0.085 * sine) * w
-          for (const [offset, f] of [
-            [0, (1 - dx) * (1 - dy)],
-            [4, dx * (1 - dy)],
-            [img.width * 4, (1 - dx) * dy],
-            [(img.width + 1) * 4, dx * dy],
-          ]) {
-            const p = (y * img.width + x) * 4 + offset,
-              amount = f * light
-            red += img.data[p] * amount
-            green += img.data[p + 1] * amount
-            blue += img.data[p + 2] * amount
+        rgb.fill(0)
+        let weight = 0
+        for (const { img, k, side, facing, bare, painted } of columns[i]) {
+          const w = mix(bare, painted, paint)
+          if (w === 0) continue
+          const offset = radius * 174 * side, px = centers[k] + offset, py = photoY(k, t, radius, facing)
+          const sample = (x: number, amount: number) => {
+            const col = clamp((x - centers[k]) / (radius * 174 * exposureStep) + 4, 0, gain.length - 1)
+            const index = Math.min(Math.floor(col), gain.length - 2)
+            addPhotoSample(img, x, py, w * amount * mix(gain[index], gain[index + 1], col - index), rgb)
           }
+          // 正对镜头的环耳挡住一小块器腹，用两侧仍可见的陶面平滑过渡。
+          const shift = k % 2 === 1
+            ? 36 * smoothStep(344, 371, py) * (1 - smoothStep(435, 458, py))
+              * (1 - smoothStep(23, 45, Math.abs(offset)))
+            : 0
+          if (shift > 0) {
+            const right = smoothStep(-16, 16, offset)
+            sample(px - shift, 1 - right)
+            sample(px + shift, right)
+          } else sample(px, 1)
           weight += w
         }
+        // 三个色道共用高光压缩比例，避免亮斑在校正后偏色。
+        const peak = Math.max(rgb[0], rgb[1], rgb[2]) / weight
+        const excess = Math.max(0, peak - 210)
+        const highlight = excess > 0 ? (210 + 45 * excess / (45 + excess)) / peak : 1
         const n = (j * c.width + i) * 4
-        dst.data.set([red / weight, green / weight, blue / weight, 255], n)
+        for (let ch = 0; ch < 3; ch++) dst.data[n + ch] = rgb[ch] * highlight / weight
+        dst.data[n + 3] = 255
       }
     }
     ctx.putImageData(dst, 0, 0)

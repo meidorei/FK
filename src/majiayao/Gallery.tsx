@@ -20,7 +20,7 @@ export function Credit() {
       <p>{provenance}</p>
       <h3>本课三维复原</h3>
       <p>
-        依据四面馆藏照片建立器形、环耳与彩绘表面。内壁、器耳截面与断缘按教学需要补建。拼合和现场共用这组网格。
+        依据四面馆藏照片建立器形、环耳与彩绘表面。底面纹理取自下腹素胎，内壁、器耳截面与断缘按教学需要补建。拼合和现场共用这组网格。
       </p>
       <small>{museum.credit}</small>
       <div className="source-links">

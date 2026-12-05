@@ -261,9 +261,9 @@ function wallRadius(y: number) {
 }
 
 // The excavation account describes crushed jars. Each teaching break uses the same shell in both views.
-function brokenWall(b: Builder, id: number, scale: number, shade: Color) {
-  const rows = 24,
-    cols = 14
+function brokenWall(b: Builder, id: number, scale: number, shade: Color, field: boolean) {
+  const rows = field ? 5 : 24,
+    cols = field ? 4 : 14
   const heights = [0.34, 0.565, 0.735, 0.748, 0.485]
   const cut = tint(shade, 1.23),
     inside = tint(shade, 0.78)
@@ -302,7 +302,7 @@ function brokenWall(b: Builder, id: number, scale: number, shade: Color) {
     }
   })
 }
-function vesselModel(id: number) {
+export function vesselModel(id: number, field = false) {
   const b = builder(),
     scale = catalog.jars[id].size
   const shade: Color = [
@@ -313,7 +313,7 @@ function vesselModel(id: number) {
     [0.63, 0.451, 0.3],
     [0.51, 0.382, 0.286],
   ][id] as Color
-  brokenWall(b, id, scale, shade)
+  brokenWall(b, id, scale, shade, field)
   const fill = 0.3 * scale
   const mound = (r: number, a: number) => {
     const x = r * fill * Math.cos(a),
@@ -322,8 +322,8 @@ function vesselModel(id: number) {
     return scale * (0.315 + 0.071 * (1 - r * r) + 0.014 * Math.sin(3 * a + id) * r) + 0.006 * clumps
   }
   b.surface(
-    24,
-    96,
+    field ? 4 : 24,
+    field ? 18 : 96,
     (v, u) => {
       const r = v * 0.998 + 0.002,
         a = tau * (1 - u)
@@ -334,7 +334,7 @@ function vesselModel(id: number) {
   )
   // Only surface grains are visible; the darker mound represents the fused material below.
   const grain = catalog.riceStudy.grain
-  const surfaceCount = Math.round(235 * (fill / 0.17) ** 2)
+  const surfaceCount = field ? 7 : Math.round(235 * (fill / 0.17) ** 2)
   for (let i = 0; i < surfaceCount; i++) {
     const a = i * 2.39996 + id,
       r = fill * Math.sqrt((i + 0.55 * seedValue(i + 3)) / surfaceCount) * 0.96

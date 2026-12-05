@@ -544,6 +544,31 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.dz-find-sources {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #c7c5b2;
+}
+.dz-find-sources h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #384331;
+}
+.dz-find-sources a {
+  font-size: 13px;
+  color: #475c43;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dz-find-sources small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #57614e;
+}
 @media (max-width: 790px) {
   .dz-work,
   .dz-report,

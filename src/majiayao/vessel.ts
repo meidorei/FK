@@ -93,7 +93,8 @@ function node(col: number, row: number, inside: boolean) {
   const thickness = 0.032 + 0.004 * Math.sin(angle * 5 + t * 9)
   const y = 2 * t - 1 + (inside ? 0.042 * Math.max(0, 1 - t / 0.1) : 0)
   const r = radiusAt(t) * (1 + 0.008 * Math.sin(angle * 3 + t * 7)) - (inside ? thickness : 0)
-  const slope = (radiusAt(t + 0.001) - radiusAt(t - 0.001)) / 0.004
+  const below = Math.max(0, t - 0.001), above = Math.min(1, t + 0.001)
+  const slope = (radiusAt(above) - radiusAt(below)) / (2 * (above - below))
   const k = inside ? -1 : 1
   return vertex(
     [r * Math.sin(angle), y, r * Math.cos(angle)],
@@ -159,13 +160,11 @@ function makeVessel() {
         quad(id, lip(d), lip(c), lip(ci), lip(di))
       }
       if (j === 0) {
-        for (const [rim1, rim2, up] of [
-          [a, b, -1],
-          [bi, ai, 1],
-        ] as const) {
-          const flat = (v: Vertex) => vertex(position(v), [0, up, 0], v[6], 0, 1)
-          buffers[id].push(...flat(rim1), ...flat(rim2), ...vertex([0, rim1[1], 0], [0, up, 0], 0, 0, 1))
-        }
+        // 底心未见于四面原照。教学底面平铺取自下腹的素胎纹理。
+        const foot = (p: Vec3) => vertex(p, [0, -1, 0], 0.5 + p[0] * 0.36, 0.11 + p[2] * 0.32, 0)
+        const floor = (p: Vec3) => vertex(p, [0, 1, 0], 0, 0, 1)
+        buffers[id].push(...foot(position(a)), ...foot(position(b)), ...foot([0, a[1], 0]))
+        buffers[id].push(...floor(position(bi)), ...floor(position(ai)), ...floor([0, ai[1], 0]))
       }
     }
   // Two applied loop handles meet the same belly fragments at both ends.

@@ -4,6 +4,8 @@ import { routes, type Page } from './ui'
 import type { CaseId } from './caseCatalog'
 import { SiteBrand } from './SiteBrand'
 
+export type CasePage = Page | 'settlement'
+const dazuiziRoutes = { home: '遗址全景', lab: '文物观察', archive: '调查案卷' }
 export function locationPage(): Page {
   const key = location.hash.slice(1)
   return Object.hasOwn(routes, key) ? (key as Page) : 'home'
@@ -16,13 +18,14 @@ export function CaseLayout({
   children,
 }: {
   id: CaseId
-  page: Page
+  page: CasePage
   onManual: () => void
   onCredit: () => void
   children: ReactNode
 }) {
   const [menu, setMenu] = useState(false)
   useEffect(() => setMenu(false), [page])
+  const activePage = page === 'settlement' ? 'home' : page
   return (
     <div className={'app page-' + page + (id === 'majiayao' ? ' mj-app' : '')}>
       <a
@@ -39,15 +42,15 @@ export function CaseLayout({
         <div className="wrap nav-wrap">
           <SiteBrand />
           <nav className={menu ? 'nav open' : 'nav'} aria-label="主导航">
-            {(Object.keys(routes) as Page[]).map((p) => (
+            {Object.entries(id === 'dazuizi' ? dazuiziRoutes : routes).map(([p, name]) => (
               <a
                 key={p}
                 href={'#' + p}
-                className={page === p ? 'active' : ''}
-                aria-current={page === p ? 'page' : undefined}
+                className={activePage === p ? 'active' : ''}
+                aria-current={activePage === p ? 'page' : undefined}
                 onClick={() => setMenu(false)}
               >
-                {id === 'dazuizi' ? {home:'探方概览',field:'房址调查',lab:'样品观察',archive:'调查案卷'}[p] : routes[p]}
+                {name}
               </a>
             ))}
           </nav>

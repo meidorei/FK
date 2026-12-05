@@ -1,6 +1,6 @@
 {
   "id": "dazuizi-f3",
-  "title": "一间房，六罐粮",
+  "title": "大嘴子聚落调查",
   "place": "辽宁大连 · 大连湾",
   "period": "青铜时代 · 大嘴子第三期文化",
   "feature": "F3 房址",
@@ -9,14 +9,69 @@
   "fieldAccount": "发掘队副队长刘俊勇回忆，出土时陶罐已被压碎，部分谷物烧结成块。队员先绘图、拍照，再把谷物封存。",
   "layoutNote": "房址边界、遗物点和五个柱洞按 F3 发掘图的米尺转绘。图面标有遗物号，六只盛粮器和这些号码的逐件对应尚待核对。六个观察点上的器形、断口与谷粒为教学复原。",
   "sources": [
-    {"title": "大嘴子遗址出土文物展", "author": "资料由大连市文物考古研究所、大连汉墓博物馆提供", "url": "https://www.dl-library.net.cn/wenxian/dlnet/content.php?id=488416"},
-    {"title": "发掘队员回访大嘴子遗址", "author": "1987 年发掘队副队长刘俊勇访谈，辽宁日报", "url": "https://epaper.lnd.com.cn/lnrbepaper/pc/con/202604/02/content_321943.html"},
-    {"title": "F3 房址平面图与 A—A′ 剖面", "author": "东北亚历史财团图档，底本为大连市文物考古研究所《大嘴子》。打开「이미지 더보기」可查看图版。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_0150&viewImage=Y"},
-    {"title": "大嘴子稻谷与稻米的测量记录", "author": "Li Liu 等，The Holocene，2007 年，表 1。大嘴子两行数据分别引自 1987 年发掘报告第 280–283 页及第 279 页。", "url": "https://doi.org/10.1177/0959683607085121"},
-    {"title": "炭化怎样改变谷粒的形状", "author": "Yang Liu 等，Frontiers in Plant Science，2023 年。以现代种子做炭化实验，比较受热前后的形态。", "url": "https://doi.org/10.3389/fpls.2023.1063617"},
-    {"title": "大嘴子出土炭化稻米实物照片", "author": "徐光辉、林留根，龙谷大学《国际社会文化研究所纪要》第 6 号，2004 年，印刷页 68 左上照片 15。", "url": "https://opac.ryukoku.ac.jp/iwjs0005opc/bdyview.do?bodyid=BD00002662&elmid=Body&fname=KJ00004130990.pdf#page=12"},
-    {"title": "《大嘴子——青铜时代遗址1987年发掘报告》", "author": "大连市文物考古研究所编著，大连出版社，2000 年。书目记录", "url": "https://ci.nii.ac.jp/ncid/BA49329569"}
+    {"id":"report-1987","title":"《大嘴子——青铜时代遗址1987年发掘报告》书目","author":"大连市文物考古研究所编著，大连出版社，2000 年。香港中文大学图书馆藏纸本，索书号 DS797.62.D355 D39 2000。","url":"https://julac-cuhk.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991012614599703407&context=L&vid=852JULAC_CUHK:CUHK&lang=zh-tw"},
+    {"id":"field-history","title":"刘俊勇《大连地区考古学史研究（1895—2005）》","author":"大连图书馆收录。第四节记述 1987、1992 两次发掘，并列出 1987 年发掘报告和发表于《考古》1996 年第 2 期的《辽宁大连市大嘴子青铜时代遗址的发掘》。","url":"https://www.dl-library.net.cn/publication/pub_content.php?flag=4&id=151"},
+    {"id":"site-photos","title":"开挖前的全景和发掘工作照","author":"1987 年发掘队副队长刘俊勇，《大嘴子遗址发掘的前前后后》。","url":"https://www.sohu.com/a/191131654_556515"},
+    {"id": "exhibition", "title": "大嘴子遗址出土文物展 · 展品记录", "author": "《大连日报》彭杭，大连图书馆收录。资料、图片由大连市文物考古研究所和大连汉墓博物馆提供。文中点名 F3 的六罐谷物和 F35 的两方石砚。", "url": "https://www.dl-library.net.cn/wenxian/dlnet/content.php?id=488416"},
+    {"id":"museum-photos","title":"考古所供图 · 炭化谷物、陶网坠与遗址远景","author":"大连市文物考古研究所供图，《大公报》2021 年 3 月 17 日 B10 版。谷物照片标注为大嘴子第三期，陶网坠照片标到遗址。","url":"https://paper.takungpao.com/resfile/PDF/20210317/PDF/b10_screen.pdf"},
+    {"id": "fieldwork", "title": "发掘队员回访大嘴子遗址", "author": "1987 年发掘队副队长刘俊勇访谈，辽宁日报", "url": "https://epaper.lnd.com.cn/lnrbepaper/pc/con/202604/02/content_321943.html"},
+    {"id":"regional-study","title":"辽宁师范大学研究 · 大连史前聚落如何选址","author":"Liang Liu 等，Frontiers in Earth Science，2022 年。以大连地区的聚落分布为研究尺度，并讨论大嘴子、双砣子的选址与农渔活动。","url":"https://doi.org/10.3389/feart.2022.917520"},
+    {"id":"site-plan","title":"1987 年大嘴子两区发掘分布图","author":"韩国东北亚历史财团，据大连市文物考古研究所《大嘴子》编录。图版带北向、探方网格与比例尺。","url":"https://contents.nahf.or.kr/viewer/viewImage.do?fileName=sk_0013967.jpg&levelId=sk.d_0001_0080_0010_0030"},
+    {"id":"f3-plan","title": "F3 房址平面图与 A—A′ 剖面", "author": "东北亚历史财团图档，底本为大连市文物考古研究所《大嘴子》。打开「이미지 더보기」可查看图版。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_0150&viewImage=Y"},
+    {"id":"rice-measurements","title": "大嘴子稻谷与稻米的测量记录", "author": "Li Liu 等，The Holocene，2007 年，表 1。大嘴子两行数据分别引自 1987 年发掘报告第 280–283 页及第 279 页。", "url": "https://doi.org/10.1177/0959683607085121"},
+    {"id":"charring","title": "炭化怎样改变谷粒的形状", "author": "Yang Liu 等，Frontiers in Plant Science，2023 年。以现代种子做炭化实验，比较受热前后的形态。", "url": "https://doi.org/10.3389/fpls.2023.1063617"},
+    {"id":"rice-photo","title": "大嘴子出土炭化稻米实物照片", "author": "徐光辉、林留根，龙谷大学《国际社会文化研究所纪要》第 6 号，2004 年，印刷页 68 左上照片 15。", "url": "https://opac.ryukoku.ac.jp/iwjs0005opc/bdyview.do?bodyid=BD00002662&elmid=Body&fname=KJ00004130990.pdf#page=12"},
+    {"id": "f34", "title": "F34 房址记录", "author": "东北亚历史财团，据《大嘴子》1987 年发掘报告编录。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_1080"},
+    {"id": "f35", "title": "F35 房址及其与 F34 的叠压关系", "author": "东北亚历史财团，据《大嘴子》1987 年发掘报告编录。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_1100"},
+    {"id": "palettes", "title": "两件石砚的颜料痕迹与尺寸", "author": "东北亚历史财团，《大嘴子》研石条目。原报告称石砚。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_1110"},
+    {"id": "f11", "title": "F11 房址与出土渔具", "author": "东北亚历史财团，据《大嘴子》1987 年发掘报告编录。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_0450"},
+    {"id": "sinker", "title": "陶网坠的形制与尺寸", "author": "东北亚历史财团，《大嘴子》渔网坠条目。", "url": "https://contents.nahf.or.kr/item/level.do?levelId=sk.d_0001_0080_0010_0030_0470"},
+    {"id": "shuangtuozi", "title": "双砣子遗址", "author": "辽宁省文化和旅游厅文物管理处，2020 年。", "url": "https://whly.ln.gov.cn/whly/wlzt/lnww/zdwwbhdw/E2B5DB66564447D3A6D2848C1E227F86/index.shtml"}
   ],
+  "findReferences": [
+    {"finds":["F35/redPalette","F35/whitePalette"],"source":"exhibition","label":"大连文物展 · F35 的红白石砚","note":"展览记录把两方石砚都记在 F35，一方留红，一方留白。器物图录列有各自的长度和厚度。"},
+    {"finds":["F3/grain"],"source":"site-photos","label":"刘俊勇手记 · F3 的六罐谷物","note":"发掘者回忆了在 3 号房发现六罐谷物、绘图拍照和封存样品的经过。"},
+    {"finds":["F3/grain"],"source":"museum-photos","label":"考古所供图 · 第三期炭化谷物","note":"图中的谷物可用来比对外形。图注只标到大嘴子第三期，具体容器待考。"},
+    {"finds":["F11/sinker"],"source":"museum-photos","label":"考古所供图 · 陶网坠实物","note":"照片记录了大嘴子出土的陶网坠，图注未列房号。F11 这件的出土单位和十字刻槽见器物图录。"},
+    {"finds":["WA/wall","WB/wall"],"source":"fieldwork","label":"发掘者访谈 · 1987 年的三道石墙","note":"当年发现三道石墙，最长一段残长约 39 米。甲、乙是模型为图中两段石块带设置的索引。"},
+    {"finds":["F8/spindle","F27/largeSpindle"],"source":"exhibition","label":"大连文物展 · 聚落中的纺轮","note":"展览记有多种纺轮，包括用陶片加工的例子。眼前这件石纺轮的房号、穿孔和厚度见器物图录。"},
+    {"finds":["F13/socket","F22/doubleSocket"],"source":"exhibition","label":"大连文物展 · 遗址出土的带窝石","note":"展览把带窝石列入全遗址的石器种类。单件的出土位置和凹窝形状见器物图录。"}
+  ],
+  "settlement": {
+    "houses": {
+      "upper": {
+        "id":"F34","shape":"椭圆形","lengthM":4.9,"widthM":4.2,"depthM":0.20,"source":"f34",
+        "plateUrl":"https://contents.nahf.or.kr/viewer/viewImage.do?fileName=sk_0014088.jpg&levelId=sk.d_0001_0080_0010_0030_1080",
+        "imageSha256":"e482280b8b3d5a8122583ce9679df7346722e44ad7e2a1108a4b7bb7e6c4a4bb",
+        "scaleBarPx":[280,576],"scaleBarM":2,"originPx":[418,395],"sectionY":298,
+        "outlinePx":[[116,155],[122,131],[150,101],[175,78],[217,54],[261,44],[314,35],[365,29],[418,27],[461,30],[501,41],[544,54],[584,60],[611,73],[635,97],[651,125],[669,153],[694,181],[715,211],[722,244],[723,291],[724,341],[725,397],[726,449],[720,484],[705,522],[683,562],[655,598],[633,622],[605,644],[570,667],[531,696],[491,723],[455,741],[414,752],[366,760],[322,762],[276,759],[238,753],[205,740],[169,728],[137,713],[120,694],[116,671],[113,620],[112,566],[113,513],[114,467],[116,419],[118,381],[118,341],[114,314],[110,278],[113,240],[113,196]],
+        "floorPx":[],
+        "profilePx":[[109,869],[115,875],[122,889],[127,898],[135,901],[162,901],[213,901],[262,900],[312,899],[366,896],[416,897],[459,898],[501,897],[548,894],[594,892],[634,891],[677,891],[704,890],[716,886],[723,877],[730,866],[736,860]]
+      },
+      "lower": {
+        "id":"F35","shape":"圆角方形","lengthM":3.10,"widthM":2.60,"depthM":0.30,"source":"f35",
+        "plateUrl":"https://contents.nahf.or.kr/viewer/viewImage.do?fileName=sk_0014090.jpg&levelId=sk.d_0001_0080_0010_0030_1100",
+        "imageSha256":"7b03c70474aecaad759b9f241a4631c4692998194d37fa87a9e4e32c96636648",
+        "scaleBarPx":[313,510],"scaleBarM":1,"originPx":[418,291],"sectionY":347,
+        "outlinePx":[[121,176],[136,145],[162,112],[182,88],[210,67],[244,47],[281,35],[323,30],[369,27],[411,28],[447,29],[484,36],[531,50],[577,60],[614,70],[647,85],[675,105],[695,128],[704,153],[710,188],[715,224],[719,260],[720,299],[719,333],[713,368],[705,403],[695,437],[684,465],[667,490],[644,506],[613,522],[577,540],[549,548],[514,552],[481,552],[448,547],[409,541],[367,538],[325,534],[282,530],[243,526],[213,519],[182,502],[159,484],[142,459],[128,439],[119,417],[116,386],[115,350],[117,316],[119,280],[118,244],[118,209]],
+        "floorPx":[[151,225],[158,186],[169,153],[186,131],[211,115],[244,101],[280,93],[314,86],[356,84],[398,84],[441,86],[483,88],[523,93],[552,101],[581,116],[603,136],[615,156],[624,184],[623,221],[619,260],[618,303],[622,340],[620,377],[617,414],[610,449],[601,481],[591,500],[567,512],[541,517],[506,519],[472,516],[432,512],[391,508],[351,504],[310,501],[274,496],[239,487],[208,474],[184,458],[171,437],[162,412],[159,381],[158,345],[156,311],[152,274]],
+        "profilePx":[[111,648],[119,648],[122,660],[129,677],[137,692],[145,695],[181,695],[220,696],[266,698],[307,698],[353,702],[399,702],[443,702],[483,702],[503,700],[508,708],[510,723],[515,732],[520,731],[527,721],[530,703],[536,700],[554,699],[582,698],[606,696],[618,694],[634,683],[650,674],[670,667],[690,659],[707,651],[720,646],[726,648]]
+      }
+    },
+    "palettes": [
+      {"color":"白","lengthCm":20.0,"thicknessCm":1.4},
+      {"color":"红","lengthCm":19.6,"thicknessCm":1.6}
+    ],
+    "sinker": {"lengthCm":3.5,"diameterCm":3.2,"material":"夹砂陶","color":"红褐色","surface":"十字刻槽"},
+    "excavations": [
+      {"scope":"1987 年发掘","houses":39,"walls":3,"pits":null,"source":"fieldwork"},
+      {"scope":"1987、1992 年两次合计","houses":51,"walls":4,"pits":11,"source":"exhibition"}
+    ],
+    "sites": [
+      {"name":"大嘴子","shore":"黄海 · 大连湾","fieldwork":"1987、1992 年","remains":"房址、灰坑、石墙","record":"第三期 F3 的六罐炭化谷物","source":"exhibition"},
+      {"name":"双砣子","shore":"渤海 · 营城子","fieldwork":"1964 年","remains":"房址、窖穴","record":"文化层最厚约 6 米，可分三期","source":"shuangtuozi"}
+    ]
+  },
   "riceStudy": {
     "sourceUrl": "https://doi.org/10.1177/0959683607085121",
     "photoUrl": "https://opac.ryukoku.ac.jp/iwjs0005opc/bdyview.do?bodyid=BD00002662&elmid=Body&fname=KJ00004130990.pdf#page=12",

@@ -97,6 +97,44 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: resolve(dir, name + '.png'), animations: 'disabled' })
 }
 
+async function checkFootShading(page: Page) {
+  const pot = page.getByLabel('可旋转的复原彩陶壶')
+  const box = (await pot.boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  let yaw = 0.15
+  for (let view = 0; view < 4; view++) {
+    // 在关闭教学接缝的默认视角下，依次将四处照片交界转到正面取样。
+    const target = Math.PI * (0.25 + view / 2)
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + (target - yaw) / 0.009, y)
+    await page.mouse.up()
+    yaw = target
+    const difference = await pot.evaluate((canvas: HTMLCanvasElement) => {
+      const { width, height } = canvas
+      const sample = document.createElement('canvas')
+      sample.width = Math.round(0.014 * height)
+      sample.height = Math.round(0.05 * height)
+      const ctx = sample.getContext('2d')!
+      function luminance(side: number) {
+        const left = Math.round(width / 2 + side * 0.025 * height - sample.width / 2)
+        ctx.clearRect(0, 0, sample.width, sample.height)
+        ctx.drawImage(canvas, -left, -Math.round(0.80 * height))
+        const { data } = ctx.getImageData(0, 0, sample.width, sample.height)
+        let sum = 0
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] !== 255) throw Error('亮度取样超出素胎范围')
+          sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
+        }
+        return sum / (sample.width * sample.height)
+      }
+      return Math.abs(luminance(-1) - luminance(1))
+    })
+    expect(difference, '素胎在第 ' + (view + 1) + ' 处照片交界的亮度差（0–255）').toBeLessThan(20)
+  }
+  await btn(page, '复位视角').click()
+}
+
 test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶', async ({ page }) => {
   test.setTimeout(120000)
   const record: Journal = { entries: [] },
@@ -167,6 +205,7 @@ test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶'
   ])
     await dragJoin(page, moving, target)
   await expect(page.getByLabel('可旋转的复原彩陶壶')).toHaveAttribute('data-renderer', 'software')
+  await checkFootShading(page)
   await btn(page, '显示接缝').click()
   await page.getByRole('link', { name: '阅读本次复原案卷' }).click()
   await expect(page.locator('.mj-events li')).toHaveCount(7)
@@ -338,6 +377,7 @@ for (const width of [1366, 1440]) {
     await expect(page.getByRole('heading', { name: '八片合拢，整壶复原' })).toBeVisible()
     const pot = page.getByLabel('可旋转的复原彩陶壶')
     await expect(pot).toHaveAttribute('data-renderer', /webgl|software/)
+    await checkFootShading(page)
     const plain = await pot.screenshot()
     await btn(page, '显示接缝').click()
     expect(plain.equals(await pot.screenshot())).toBe(false)
