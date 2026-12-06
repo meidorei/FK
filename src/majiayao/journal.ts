@@ -6,10 +6,9 @@ import { allPieces, fieldView, sharedSeam, type Seam } from './vessel'
 import {
   arrivalPose,
   defaultPose,
-  groundPose,
+  fitDistance,
+  joinedGroup,
   sameGroup,
-  seamGap,
-  snapRadius,
   tableGroups,
   type TablePose,
   type ViewAngle,
@@ -26,7 +25,7 @@ export type Action =
       type: 'table-drop'
       ids: number[]
       pose: TablePose
-      fit?: { moving: number; anchor: number; target: number[]; view: ViewAngle }
+      fit?: { moving: number; anchor: number; target: number[]; view: ViewAngle; tolerance?: number }
     }
 export type Entry = { uid?: string; time: number; action: Action }
 export type Journal = { entries: Entry[] }
@@ -40,6 +39,7 @@ export type State = {
   finds: Find[]
   groups: number[][]
   layout: Record<number, TablePose>
+  initialPoses: Record<number, TablePose>
   joins: { a: number; b: number; time: number }[]
   comparison?: Comparison
 }
@@ -54,6 +54,7 @@ export const blankState = (): State => ({
   finds: allPieces.map(() => ({ exposed: 0, lifted: false })),
   groups: [],
   layout: {},
+  initialPoses: {},
   joins: [],
 })
 export function examine(s: State, c: Comparison) {
@@ -70,13 +71,15 @@ export function examine(s: State, c: Comparison) {
   return seam
 }
 function mergeGroups(s: State, first: number[], second: number[], match: Seam, time: number) {
-  const merged = [...first, ...second].sort((x, y) => x - y)
-  const anchorPose = s.layout[first[0]] ?? defaultPose(first)
+  const merged = joinedGroup({ ids: first, pose: s.layout[first[0]] ?? defaultPose(first) }, second)
   delete s.layout[first[0]]
   delete s.layout[second[0]]
-  s.layout[merged[0]] = groundPose(merged, anchorPose)
+  delete s.initialPoses[first[0]]
+  delete s.initialPoses[second[0]]
+  s.layout[merged.ids[0]] = merged.pose
+  s.initialPoses[merged.ids[0]] = merged.pose
   s.groups = s.groups.filter((g) => g !== first && g !== second)
-  s.groups.push(merged)
+  s.groups.push(merged.ids)
   s.joins.push({ a: match.a, b: match.b, time })
   s.comparison = undefined
 }
@@ -105,7 +108,7 @@ export function applyEntry(s: State, entry: Entry): boolean {
         seam &&
         Number.isFinite(fit.view?.yaw) &&
         Number.isFinite(fit.view?.pitch) &&
-        seamGap(seam, p, s.layout[target[0]] ?? defaultPose(target), fit.view) <= snapRadius
+        Number.isFinite(fitDistance(seam, p, s.layout[target[0]] ?? defaultPose(target), fit.view, fit.tolerance))
       ) {
         mergeGroups(s, target, group, seam, entry.time)
         return true
@@ -150,6 +153,7 @@ export function applyEntry(s: State, entry: Entry): boolean {
     if (!f.record) return false
     f.lifted = true
     s.layout[a.id] = arrivalPose(a.id, tableGroups(s.groups, s.layout))
+    s.initialPoses[a.id] = s.layout[a.id]
     s.groups.push([a.id])
   }
   return true

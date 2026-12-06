@@ -5,7 +5,7 @@ import { SiteBrand } from './SiteBrand'
 import './site-home.css'
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
-const overview = (id: CaseId) => '?case=' + id + '#home'
+const overview = (id: CaseId) => '?case=' + id + (id === 'nanhai' ? '#dive' : '#home')
 const number = (value: number) => String(value).padStart(2, '0')
 function hideBrokenImage(event: SyntheticEvent<HTMLImageElement>) {
   event.currentTarget.hidden = true
@@ -77,7 +77,7 @@ export function SiteHome({ cases }: { cases: readonly CaseId[] }) {
                   <h1>{entry.headline}</h1>
                   <p className="portal-question">{entry.question}</p>
                   <a className="portal-visit" href={overview(id)}>
-                    查看探方概览 <Icon name="arrow" size={19} />
+                    {id === 'nanhai' ? '进入海底调查' : '查看探方概览'} <Icon name="arrow" size={19} />
                   </a>
                 </div>
                 <p className="portal-credit">{entry.caption}</p>

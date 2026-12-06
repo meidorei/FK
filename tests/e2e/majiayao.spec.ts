@@ -3,10 +3,9 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { withH690 } from './case-catalog'
 import catalog from '../../public/cases/majiayao/case.json' with { type: 'json' }
-import { dragJoin, visibleTable, savedJournal } from './majiayao-table'
-import { guidedTrail, initialDepth } from '../../src/excavation/brush'
-import { allPieces, fieldView } from '../../src/majiayao/vessel'
-import { blankState, applyEntry, type Action, type Journal } from '../../src/majiayao/journal'
+import { approachSeam, dragJoin, excavatedJournal, seedTable, visibleTable, savedJournal } from './majiayao-table'
+import { projectPoint } from '../../src/majiayao/table'
+import { allPieces, fieldView, outerRadius } from '../../src/majiayao/vessel'
 
 const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 test.use({ actionTimeout: 10000 })
@@ -66,7 +65,8 @@ test('软件绘制时可用鼠标独立扫完整片，两个探方的存档互�
   await page.getByRole('link', { name: '拼合实验台', exact: true }).click()
   await expect(page.getByLabel('三维断口拼合工作台')).toHaveAttribute('data-renderer', 'software')
   await expect(page.locator('.mj-piece-tag')).toHaveCount(1)
-  await btn(page, '翻看另一面').click()
+  await btn(page, '旋转').click()
+  await btn(page, '翻面 180°').click()
   await expect.poll(async () => (await savedJournal(page)).entries.at(-1)?.action.type).toBe('table-drop')
   expect(await savedH690()).toBe(old)
   await withH690(page)
@@ -135,43 +135,62 @@ async function checkFootShading(page: Page) {
   await btn(page, '复位视角').click()
 }
 
+for (const software of [false, true]) {
+  const renderer = software ? 'software' : 'webgl'
+  test('BS01 平底与侧壁的素胎明暗连续 ' + renderer, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await seedTable(page, excavatedJournal([0]), software)
+    await page.goto('/?case=majiayao&spot=BS01#field')
+    await btn(page, '查看陶片 3D 模型').click()
+    const model = page.getByLabel('可旋转的出土陶片')
+    await expect(model).toHaveAttribute('data-renderer', renderer)
+    for (let i = 0; i < 8; i++) await model.press('ArrowUp')
+    const [w, h] = await model.evaluate((c: HTMLCanvasElement) => [c.width, c.height])
+    const camera = { ...fieldView(0), pitch: -1.5 }
+    const center = projectPoint([0, -1, 0], camera, w, h)
+    const rim = Array.from({ length: 72 }, (_, i) => {
+      const angle = (i + 0.5) * Math.PI / 36, r = outerRadius(0, angle)
+      const [x, y] = projectPoint([r * Math.sin(angle), -1, r * Math.cos(angle)], camera, w, h)
+      const length = Math.hypot(x - center[0], y - center[1])
+      return { x, y, nx: (x - center[0]) / length, ny: (y - center[1]) / length }
+    })
+    const difference = await model.evaluate(async (canvas: HTMLCanvasElement, rim) => {
+      await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+      const copy = document.createElement('canvas')
+      copy.width = canvas.width
+      copy.height = canvas.height
+      const ctx = copy.getContext('2d')!
+      ctx.drawImage(canvas, 0, 0)
+      const { data } = ctx.getImageData(0, 0, copy.width, copy.height)
+      const density = copy.height / canvas.clientHeight
+      // 每处跨底缘取样。四分之三分位数能发现成圈的明暗跳变，同时允许陶胎上有个别深色斑点。
+      const jumps = rim.map(({ x, y, nx, ny }) => {
+        function luminance(side: number) {
+          let sum = 0
+          for (let t = -2; t <= 2; t++) {
+            const px = Math.floor(x + density * (side * nx - t * ny))
+            const py = Math.floor(y + density * (side * ny + t * nx))
+            const k = 4 * (py * copy.width + px)
+            if (data[k + 3] !== 255) throw Error('底缘取样超出陶面')
+            sum += 0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2]
+          }
+          return sum / 5
+        }
+        return Math.abs(luminance(1.5) - luminance(-1.5))
+      }).sort((a, b) => a - b)
+      return jumps[Math.floor(jumps.length * 0.75)]
+    }, rim)
+    expect(difference, '底缘两侧的亮度差（0–255）').toBeLessThan(15)
+  })
+}
+
 test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶', async ({ page }) => {
   test.setTimeout(120000)
-  const record: Journal = { entries: [] },
-    state = blankState()
-  function enter(action: Action) {
-    const entry = { time: 1000 + record.entries.length, action }
-    expect(applyEntry(state, entry)).toBe(true)
-    record.entries.push(entry)
-  }
-  for (const id of allPieces) {
-    const surface = fieldView(id).surface
-    while (state.finds[id].exposed < 100)
-      enter({
-        type: 'sweep',
-        id,
-        paths: [guidedTrail(state.finds[id].depth ?? initialDepth(surface), surface)],
-      })
-    enter({ type: 'record', id })
-    enter({ type: 'lift', id })
-  }
-  enter({ type: 'join', anchor: 1, moving: 0, pose: { x: 0, y: 0, yaw: 0, pitch: 0, roll: 0 } })
-  enter({ type: 'place', anchor: 1, moving: 5, pose: { x: 0.8, y: 0.16, yaw: 24, pitch: 0, roll: 12 } })
-  await page.addInitScript((old) => {
-    const get = HTMLCanvasElement.prototype.getContext
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-      value: function (this: HTMLCanvasElement, ...args: Parameters<typeof get>) {
-        return String(args[0]).includes('webgl') ? null : Reflect.apply(get, this, args)
-      },
-    })
-    Object.defineProperty(window, 'indexedDB', {
-      get() {
-        throw Error('课堂软件绘制模式')
-      },
-    })
-    if (!localStorage.getItem('tanfang-majiayao-v1'))
-      localStorage.setItem('tanfang-majiayao-v1', JSON.stringify(old))
-  }, record)
+  const record = excavatedJournal(allPieces, [
+    { type: 'join', anchor: 1, moving: 0, pose: { x: 0, y: 0, yaw: 0, pitch: 0, roll: 0 } },
+    { type: 'place', anchor: 1, moving: 5, pose: { x: 0.8, y: 0.16, yaw: 24, pitch: 0, roll: 12 } },
+  ])
+  await seedTable(page, record, true)
   await page.goto('/?case=majiayao&spot=BS04#field')
   await expect(page.getByText('8 / 8 已提取')).toBeVisible()
   await btn(page, '放大全景').click()
@@ -190,6 +209,7 @@ test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶'
   await page.mouse.move(a.x, a.y)
   await page.mouse.down()
   await page.mouse.move(b.x, b.y, { steps: 5 })
+  await expect(page.locator('.mj-fit-preview')).toHaveCount(0)
   await page.mouse.up()
   await expect(page.locator('.mj-fit-status')).toContainText('没有共享断口')
   await expect.poll(async () => (await savedJournal(page)).entries.length).toBe(record.entries.length + 1)
@@ -259,7 +279,6 @@ for (const width of [1366, 1440]) {
     await mini.getByRole('button', { name: '探点 C1 BS05' }).click()
     await expect(page.locator('.mj-coordinate')).toContainText('BS05')
     for (const [i, p] of route.entries()) {
-      if (i) await btn(page, '前往下一探点').click()
       const ground = page.getByLabel('半山探方清扫土面')
       await expect(ground).toHaveAttribute('data-ready', 'true')
       const bar = page.getByRole('progressbar', { name: '陶面出露' })
@@ -309,6 +328,27 @@ for (const width of [1366, 1440]) {
       await btn(page, '登记出土位置').click()
       await btn(page, '提取陶片').click()
       await expect(page.getByText(i + 1 + ' / 8 已提取')).toBeVisible()
+      if (i < 2) {
+        await page.getByRole('link', { name: '前往拼合台' }).click()
+        const back = page.getByRole('link', { name: '返回发掘现场，再取一片来比对' })
+        if (i === 0) {
+          await page.reload()
+          await expect(page.getByRole('heading', { name: '翻看第一片陶片' })).toBeVisible()
+          await expect(page.locator('.mj-fit-status')).toContainText('这片已入室，可以先翻看')
+          await expect(page.getByText('拖动陶片试拼', { exact: false })).toHaveCount(0)
+          await btn(page, '旋转').click()
+          await btn(page, '翻面 180°').click()
+          if (width === 1366) await shot(page, 'projector-single-return')
+          await btn(page, '摆正陶片').click()
+          await page.keyboard.press('Escape')
+          await back.click()
+        } else {
+          await expect(back).toHaveCount(0)
+          await expect(page.locator('.mj-fit-status')).toContainText('沿黑彩找邻片')
+          await page.getByRole('link', { name: '发掘现场', exact: true }).click()
+        }
+        await expect(page.locator('.mj-coordinate')).toContainText(route[i + 1].id)
+      } else if (i < route.length - 1) await btn(page, '前往下一探点').click()
     }
     await page.getByRole('link', { name: '前往拼合台' }).click()
     const stage = page.getByLabel('三维断口拼合工作台')
@@ -316,7 +356,13 @@ for (const width of [1366, 1440]) {
     await expect(stage).toHaveAttribute('data-renderer', /webgl|software/)
     await expect(page.locator('.mj-piece-tag')).toHaveCount(8)
     await expect(page.getByRole('combobox')).toHaveCount(0)
-    if (width === 1366) await shot(page, 'projector-bench')
+    if (width === 1366) {
+      await shot(page, 'projector-bench')
+      await btn(page, '旋转').click()
+      await expect(page.getByRole('group', { name: '旋转方向' }).getByRole('button')).toHaveCount(3)
+      await shot(page, 'bench-rotation-rings')
+      await btn(page, '收起旋转').click()
+    }
     const { groups, grab, box } = await visibleTable(page)
     const base = groups.find((g) => g.ids.includes(0))!,
       cap = groups.find((g) => g.ids.includes(5))!
@@ -325,6 +371,7 @@ for (const width of [1366, 1440]) {
     await page.mouse.move(from.x, from.y)
     await page.mouse.down()
     await page.mouse.move(to.x, to.y, { steps: 8 })
+    await expect(page.locator('.mj-fit-preview')).toHaveCount(0)
     // Crossing the board boundary ends the gesture without committing a fit.
     await page.mouse.move(box.x + box.width + 12, box.y + box.height * 0.53)
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.55)
@@ -368,7 +415,12 @@ for (const width of [1366, 1440]) {
       [7, 6],
       [6, 2],
     ]) {
-      await dragJoin(page, moving, target)
+      if (moving === 1) {
+        const { count } = await approachSeam(page, moving, target)
+        if (width === 1366) await shot(page, 'bench-fit-preview')
+        await page.mouse.up()
+        await expect(page.locator('.mj-count')).toContainText(count + 1 + ' 次拼合')
+      } else await dragJoin(page, moving, target)
       if (moving === 3) {
         await page.reload()
         await expect(page.locator('.mj-piece-tag')).toHaveCount(6)

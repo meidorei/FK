@@ -74,6 +74,9 @@ describe('半山彩陶教学探方', () => {
       [0, 1],
       [1, 2],
     ])
+    const justJoined = s.layout[0]
+    save({ type: 'table-drop', ids: [0, 1, 2], pose: { ...justJoined, yaw: justJoined.yaw + 0.5 } })
+    expect(s.initialPoses[0]).toEqual(justJoined)
     expect(interpretJournal({ entries })).toEqual(s)
     expect(send(s, { type: 'table-drop', ids: [1], pose })).toBe(false)
   })
@@ -97,6 +100,23 @@ describe('半山彩陶教学探方', () => {
     expect(s.joins).toHaveLength(0)
     expect(s.layout[1]).toEqual(pose)
     expect(send(s, { type: 'table-drop', ids: [7], pose })).toBe(false)
+  })
+  it('同一次放下按记录的容差回放，缺省、过小或无效容差只留下移动', () => {
+    const entries: Entry[] = [], s = blankState()
+    for (const id of [1, 2]) lift(s, id, entries)
+    entries.push({ time: 200, action: { type: 'table-drop', ids: [2], pose: identity } })
+    const pose: TablePose = { ...identity, offset: [0.46, 0, 0] }
+    const fit = { moving: 1, anchor: 2, target: [2], view: { yaw: 0, pitch: 0 } }
+    function replay(tolerance?: number) {
+      const drop: Action = { type: 'table-drop', ids: [1], pose, fit: tolerance === undefined ? fit : { ...fit, tolerance } }
+      return interpretJournal({ entries: [...entries, { time: 201, action: drop }] })
+    }
+    expect(replay(0.4).groups).toEqual([[1, 2]])
+    for (const radius of [undefined, 0.36, -1, 8, NaN]) {
+      const old = replay(radius)
+      expect(old.joins).toHaveLength(0)
+      expect(old.layout[1]).toEqual(pose)
+    }
   })
   it('重叠时点中镜头前的可见三角面，空白处留下环绕操作', () => {
     const camera = { center: [0, 0, 0] as Vec3, yaw: 0, pitch: 0.55, scale: 0.2 }

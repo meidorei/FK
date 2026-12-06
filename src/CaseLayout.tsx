@@ -4,8 +4,14 @@ import { routes, type Page } from './ui'
 import type { CaseId } from './caseCatalog'
 import { SiteBrand } from './SiteBrand'
 
-export type CasePage = Page | 'settlement'
+export type CasePage = Page | 'settlement' | 'dive'
 const dazuiziRoutes = { home: '遗址全景', lab: '文物观察', archive: '调查案卷' }
+const caseRoutes = {
+  dazuizi: dazuiziRoutes,
+  nanhai: { dive: '海底调查', archive: '潜水案卷' },
+  h690: routes,
+  majiayao: routes,
+}
 export function locationPage(): Page {
   const key = location.hash.slice(1)
   return Object.hasOwn(routes, key) ? (key as Page) : 'home'
@@ -42,7 +48,7 @@ export function CaseLayout({
         <div className="wrap nav-wrap">
           <SiteBrand />
           <nav className={menu ? 'nav open' : 'nav'} aria-label="主导航">
-            {Object.entries(id === 'dazuizi' ? dazuiziRoutes : routes).map(([p, name]) => (
+            {Object.entries(caseRoutes[id]).map(([p, name]) => (
               <a
                 key={p}
                 href={'#' + p}

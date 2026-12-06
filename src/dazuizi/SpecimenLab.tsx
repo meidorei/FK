@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../icons'
 import { Button } from '../ui'
 import { depthOf, emptyDig, revealed } from './digRecord'
@@ -33,6 +33,7 @@ function Research({ item, jar, survey, save }: { item: Specimen; jar: number; su
   const guide = guideFor(item.feature.key),
     text = draft ?? book.observations?.[item.id] ?? ''
   const isGrain = item.feature.key === 'grain'
+  const noteInput = useRef<HTMLTextAreaElement>(null)
   async function saveNote() {
     const result = await save({ kind: 'observe-find', id: item.id, text, mark: draftMark })
     if (result?.dig?.observations?.[item.id] === text.trim()) {
@@ -57,7 +58,10 @@ function Research({ item, jar, survey, save }: { item: Specimen; jar: number; su
       <div className="specimen-study-grid">
         <div className="specimen-visual">
           {isGrain ? (
-            <GrainStudy jar={jar} survey={survey} save={save} />
+            <GrainStudy
+              jar={jar} survey={survey} save={save}
+              writeObservation={filed ? () => noteInput.current?.focus() : undefined}
+            />
           ) : (
             <SpecimenViewer
               item={item}
@@ -140,6 +144,7 @@ function Research({ item, jar, survey, save }: { item: Specimen; jar: number; su
             我的器物观察
             <textarea
               rows={2}
+              ref={noteInput}
               maxLength={360}
               placeholder="写下亲眼看见的部位、形状或颜色。用途推测可以在案卷中另写。"
               value={text}
@@ -166,7 +171,7 @@ function Research({ item, jar, survey, save }: { item: Specimen; jar: number; su
       ) : (
         <p className="specimen-reference-note">
           {exposed
-            ? '在出土位置登记后，可以把这件文物的观察收入案卷。'
+            ? '标本已经出露。点「登记原位发现」记下出处，就能把自己的观察收入案卷。'
             : '这件参考标本可供练习。去现场清土并登记后，就能把自己的观察作为证据。'}
         </p>
       )}
@@ -174,12 +179,14 @@ function Research({ item, jar, survey, save }: { item: Specimen; jar: number; su
   )
 }
 export function SpecimenLab({
+  guide,
   id,
   container,
   collection,
   survey,
   save,
 }: {
+  guide: ReactNode
   id?: string
   container?: string
   collection?: 'finds' | 'reference'
@@ -218,6 +225,7 @@ export function SpecimenLab({
           <h1>文物观察</h1>
         </div>
       </header>
+      {guide}
       <div className="specimen-layout">
         <aside className="specimen-collection">
           <h2>标本目录</h2>

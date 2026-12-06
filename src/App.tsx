@@ -6,6 +6,7 @@ const scenes = {
   h690: lazy(() => import('./H690')),
   majiayao: lazy(() => import('./majiayao/Majiayao')),
   dazuizi: lazy(() => import('./dazuizi/Dazuizi')),
+  nanhai: lazy(() => import('./nanhai/Nanhai')),
 }
 
 export default function App({ cases, active }: { cases: CaseId[]; active?: CaseId }) {

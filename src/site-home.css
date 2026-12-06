@@ -77,6 +77,12 @@
 .portal-entry-arrow { margin-left: auto; flex: none; width: 34px; height: 34px; border-color: #5d5c4d; color: #ddc3a2; }
 .portal-entry:hover .portal-entry-arrow { border-color: #a68c6c; }
 .portal [hidden] { display: none; }
+@media (min-width: 761px) and (max-width: 1500px) {
+  .portal-links:has(> :nth-child(3)) { gap: 12px; }
+  .portal-links:has(> :nth-child(3)) .portal-entry { gap: 12px; padding-right: 12px; }
+  .portal-links:has(> :nth-child(3)) .portal-thumb { width: 67px; }
+  .portal-links:has(> :nth-child(3)) .portal-entry-summary { font-size: 13px; }
+}
 @media (max-width: 760px) {
   .portal { --header-height: 58px; }
   .portal-main { grid-template-rows: minmax(400px, 1fr) auto; }

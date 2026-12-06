@@ -49,6 +49,13 @@ export function radiusAt(t: number) {
     n = ((next[1] - r) / (next[0] - a)) * (b - a)
   return (2 * f3 - 3 * f2 + 1) * r + (f3 - 2 * f2 + f) * m + (-2 * f3 + 3 * f2) * s + (f3 - f2) * n
 }
+export function outerRadius(t: number, angle: number) {
+  return radiusAt(t) * (1 + 0.008 * Math.sin(3 * angle + t * 7))
+}
+// 底心在原照中不可见。取样始终落在下腹未施彩、远离台面投影的一小块陶胎上。
+export function footUV(x: number, z: number): [number, number] {
+  return [0.5 + x * 0.36, 0.12 + z * 0.24]
+}
 export function rotate(point: Vec3, yaw: number, pitch: number, roll = 0): Vec3 {
   const [x, y, z] = point,
     cy = Math.cos(yaw),
@@ -92,13 +99,15 @@ function node(col: number, row: number, inside: boolean) {
     0.036 * Math.sin(64 * t + base)
   const thickness = 0.032 + 0.004 * Math.sin(angle * 5 + t * 9)
   const y = 2 * t - 1 + (inside ? 0.042 * Math.max(0, 1 - t / 0.1) : 0)
-  const r = radiusAt(t) * (1 + 0.008 * Math.sin(angle * 3 + t * 7)) - (inside ? thickness : 0)
+  const r = outerRadius(t, angle) - (inside ? thickness : 0)
   const below = Math.max(0, t - 0.001), above = Math.min(1, t + 0.001)
   const slope = (radiusAt(above) - radiusAt(below)) / (2 * (above - below))
   const k = inside ? -1 : 1
+  // 底沿由平底转向侧壁，两面在公共顶点使用同一条平分法线。
+  const normalY = row === 0 ? -slope - Math.hypot(1, slope) : -slope
   return vertex(
     [r * Math.sin(angle), y, r * Math.cos(angle)],
-    [k * Math.sin(angle), -k * slope, k * Math.cos(angle)],
+    [k * Math.sin(angle), k * normalY, k * Math.cos(angle)],
     angle / turn,
     t,
     inside ? 1 : 0,
@@ -115,6 +124,18 @@ function makeVessel() {
   }
   const quad = (id: number, a: Vertex, b: Vertex, c: Vertex, d: Vertex) =>
     buffers[id].push(...a, ...b, ...c, ...a, ...c, ...d)
+  function closeFoot(id: number, a: Vertex, b: Vertex, inside: boolean) {
+    const flat: Vec3 = [0, inside ? 1 : -1, 0]
+    function point(v: Vertex, fraction: number) {
+      const p: Vec3 = [v[0] * fraction, v[1], v[2] * fraction]
+      const normal: Vec3 = fraction === 1 ? [v[3], v[4], v[5]] : flat
+      return vertex(p, normal, ...footUV(p[0], p[2]), inside ? 1 : 0)
+    }
+    // 仅底缘的一窄圈过渡受光，中心仍是共面的平底。
+    const innerA = point(a, 0.86), innerB = point(b, 0.86)
+    quad(id, point(a, 1), point(b, 1), innerB, innerA)
+    buffers[id].push(...innerA, ...innerB, ...point(a, 0))
+  }
   const owner = (col: number, row: number) =>
     row < lowerRow
       ? 0
@@ -160,11 +181,8 @@ function makeVessel() {
         quad(id, lip(d), lip(c), lip(ci), lip(di))
       }
       if (j === 0) {
-        // 底心未见于四面原照。教学底面平铺取自下腹的素胎纹理。
-        const foot = (p: Vec3) => vertex(p, [0, -1, 0], 0.5 + p[0] * 0.36, 0.11 + p[2] * 0.32, 0)
-        const floor = (p: Vec3) => vertex(p, [0, 1, 0], 0, 0, 1)
-        buffers[id].push(...foot(position(a)), ...foot(position(b)), ...foot([0, a[1], 0]))
-        buffers[id].push(...floor(position(bi)), ...floor(position(ai)), ...floor([0, ai[1], 0]))
+        closeFoot(id, a, b, false)
+        closeFoot(id, bi, ai, true)
       }
     }
   // Two applied loop handles meet the same belly fragments at both ends.

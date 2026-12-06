@@ -323,6 +323,7 @@ export function Field({ state, act }: Game) {
         <Modal title={piece.id + ' · ' + piece.name} onClose={() => setModal(null)}>
           <Inspection key={id} id={id}>
             <p>{piece.lesson}</p>
+            {!find.record && <p>看完回到探方，先登记这片陶片的出土位置，再提取。</p>}
           </Inspection>
           <Button onClick={() => setModal(null)}>返回探方</Button>
         </Modal>

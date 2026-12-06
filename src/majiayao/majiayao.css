@@ -595,6 +595,13 @@
   width: 100%;
   height: 100%;
 }
+.mj-fit-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .mj-piece-tag,
 .mj-table-scale {
   position: absolute;
@@ -615,9 +622,111 @@
   white-space: nowrap;
 }
 .mj-piece-tag.active {
-  background: #37392f;
-  border-color: #34362c;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  z-index: 2;
+  background: #292b23;
+  border-color: #393b30;
   color: #f8dbac;
+}
+.mj-piece-tag:has(.mj-rotate) {
+  padding: 0 0 0 8px;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px #30291e38;
+  font-size: 11px;
+}
+.mj-rotate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  height: 28px;
+  border-left: 1px solid #736348;
+  background: #494234;
+  font: 13px var(--sans);
+  pointer-events: auto;
+}
+.mj-rotate:hover,
+.mj-rotate[aria-expanded='true'] {
+  background: #f8dbac;
+  color: #292b23;
+}
+.mj-bench [data-axis='X'] {
+  --axis-color: #b83e32;
+}
+.mj-bench [data-axis='Y'] {
+  --axis-color: #176d51;
+}
+.mj-bench [data-axis='Z'] {
+  --axis-color: #245fa6;
+}
+.mj-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+}
+.mj-ring {
+  color: var(--axis-color);
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.68;
+  stroke-width: 2;
+  cursor: grab;
+}
+.mj-ring-outline {
+  stroke: #fff5dc;
+  stroke-width: 4;
+  opacity: 0.45;
+}
+.mj-ring-back {
+  stroke-dasharray: 4 4;
+  opacity: 0.75;
+}
+.mj-ring-hit {
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  touch-action: none;
+}
+.mj-axis-grip {
+  pointer-events: all;
+  stroke: none;
+  stroke-opacity: 1;
+  touch-action: none;
+}
+.mj-axis-grip text {
+  font: 700 12px var(--mono);
+  fill: white;
+}
+.mj-axis-grip:focus-visible {
+  outline: 2px solid #292b23;
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+.mj-ring:is(:hover, :focus-within, .active) {
+  stroke-width: 3;
+}
+.mj-ring:is(:hover, :focus-within),
+.mj-rings.dragging .mj-ring.active {
+  stroke-opacity: 0.95;
+}
+.mj-ring:is(:hover, :focus-within, .active) .mj-ring-outline {
+  stroke-width: 5;
+}
+.mj-rings.dragging,
+.mj-rings.dragging .mj-ring {
+  cursor: grabbing;
+}
+.mj-rings.dragging .mj-ring:not(.active) {
+  opacity: 0.32;
 }
 .mj-table-scale {
   display: flex;
@@ -626,6 +735,10 @@
   bottom: 12px;
   left: 16px;
   color: #403b31;
+}
+.mj-table-scale.right {
+  left: auto;
+  right: 16px;
 }
 .mj-table-scale i {
   height: 5px;
@@ -668,7 +781,7 @@
 .mj-tray-pieces button:hover {
   background: #484637;
 }
-.mj-table-toolbar button:last-child {
+.mj-table-view button:last-child {
   margin-left: 5px;
   border-left: 1px solid #605a48;
 }
@@ -687,6 +800,13 @@
 }
 .mj-fit-status.ready {
   color: #ffdb98;
+}
+.mj-return-field {
+  color: #ffdb98;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .mj-tray-pieces {
   display: grid;
@@ -716,6 +836,68 @@
 .mj-members {
   border-top: 1px solid var(--rule);
   padding-top: 7px;
+}
+.mj-turn-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mj-turn-axis {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 82px;
+  color: #f4e9d7;
+}
+.mj-turn-axis b {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  background: var(--axis-color);
+  border: 1px solid #ffffffa8;
+  border-radius: 50%;
+  color: white;
+  font: 700 12px var(--mono);
+}
+.mj-turn-axis output {
+  font-size: 14px;
+  color: #f8dbac;
+}
+.mj-turn-actions button {
+  white-space: nowrap;
+  min-height: 30px;
+}
+.mj-turn-actions button:nth-of-type(-n + 2) {
+  justify-content: center;
+  min-width: 45px;
+  font: 13px var(--mono);
+  border: 1px solid #716853;
+  color: #f8dbac;
+}
+@media (max-width: 570px) {
+  .mj-turn-actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .mj-turn-actions button {
+    padding-inline: 5px;
+  }
+  .mj-turn-actions button svg {
+    display: none;
+  }
+}
+@media (any-pointer: coarse) {
+  .mj-rotate::after {
+    content: '';
+    position: absolute;
+    inset: -8px -2px;
+  }
+  .mj-ring-hit {
+    stroke-width: 22;
+  }
+  .mj-turn-actions button {
+    min-height: 44px;
+  }
 }
 .mj-table-help {
   font-size: 12px;

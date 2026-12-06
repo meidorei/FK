@@ -128,18 +128,31 @@ export function moveOnTable(group: TableGroup, screenX: number, screenY: number,
   const [x, y, z] = group.pose.offset
   return { ...group.pose, offset: [x + dx, y, z + dz] }
 }
-export function turnOnTable(group: TableGroup, yaw: number, pitch: number, roll = 0): TablePose {
+export function orientOnTable(group: TableGroup, angles: Pick<TablePose, 'yaw' | 'pitch' | 'roll'>): TablePose {
   const c = centroid(group.ids),
     before = transform(c, group.pose)
-  const next = {
-    ...group.pose,
-    yaw: group.pose.yaw + yaw,
-    pitch: group.pose.pitch + pitch,
-    roll: group.pose.roll + roll,
+  const after = rotate(c, angles.yaw, angles.pitch, angles.roll)
+  return groundPose(group.ids, { ...angles, offset: [before[0] - after[0], 0, before[2] - after[2]] })
+}
+export function turnOnTable(group: TableGroup, view: ViewAngle, yaw: number, pitch: number, roll = 0): TablePose {
+  // 在屏幕坐标系中转动片组的三个基向量，再还原成案卷使用的 Z-X-Y 欧拉角。
+  const turnAxis = (axis: Vec3) => {
+    const world = rotate(axis, group.pose.yaw, group.pose.pitch, group.pose.roll)
+    const screen = rotate(world, view.yaw, view.pitch)
+    const turned = rotate(screen, yaw, pitch, roll)
+    return rotate(rotate(turned, 0, -view.pitch), -view.yaw, 0)
   }
-  const after = rotate(c, next.yaw, next.pitch, next.roll)
-  next.offset = [before[0] - after[0], 0, before[2] - after[2]]
-  return groundPose(group.ids, next)
+  const x = turnAxis([1, 0, 0]), y = turnAxis([0, 1, 0]), z = turnAxis([0, 0, 1])
+  const cosPitch = Math.hypot(x[2], z[2])
+  return orientOnTable(group, {
+    yaw: cosPitch > 1e-8 ? Math.atan2(-x[2], z[2]) : 0,
+    pitch: Math.atan2(y[2], cosPitch),
+    roll: cosPitch > 1e-8 ? Math.atan2(-y[0], y[1]) : Math.atan2(x[1], x[0]),
+  })
+}
+export function joinedGroup(anchor: TableGroup, movingIds: number[]): TableGroup {
+  const ids = [...anchor.ids, ...movingIds].sort((a, b) => a - b)
+  return { ids, pose: groundPose(ids, anchor.pose) }
 }
 export function raisedPose(pose: TablePose, view: ViewAngle): TablePose {
   // Lift along the viewing ray so that the point under the cursor stays under it.
@@ -162,8 +175,18 @@ function samples(seam: Seam) {
 }
 // Compare short stretches on both copies of this specific break. Depth still counts
 // when an orbit puts two unrelated ends on the same screen pixel.
-export const snapRadius = 0.34
-export function seamGap(seam: Seam, a: TablePose, b: TablePose, view: ViewAngle) {
+const legacyRadius = 0.34
+const maxSpatialGap = 1
+export function snapRadii(pixelsPerUnit: number, touch: boolean) {
+  const pixels = touch ? 48 : 40
+  return {
+    enter: Math.min(maxSpatialGap, pixels / pixelsPerUnit),
+    leave: Math.min(maxSpatialGap, (pixels + 8) / pixelsPerUnit),
+  }
+}
+export function fitDistance(seam: Seam, a: TablePose, b: TablePose, view: ViewAngle, tolerance?: number) {
+  const radius = tolerance === undefined ? legacyRadius : tolerance
+  if (!Number.isFinite(radius) || radius <= 0 || radius > maxSpatialGap) return Infinity
   const viewPoint = (p: Vec3, pose: TablePose) => rotate(transform(p, pose), view.yaw, view.pitch)
   const points = samples(seam),
     left = points.map((p) => viewPoint(p, a)),
@@ -172,7 +195,11 @@ export function seamGap(seam: Seam, a: TablePose, b: TablePose, view: ViewAngle)
     closestB = right.map(() => Infinity)
   left.forEach((p, i) =>
     right.forEach((q, j) => {
-      const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + ((p[2] - q[2]) * 0.22) ** 2
+      const plane = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2
+      const depth = p[2] - q[2]
+      if (tolerance !== undefined && plane + depth * depth > maxSpatialGap ** 2) return
+      // 旧记录按原有的加权深度重放。新记录先核验三维距离，再比较屏幕上两段断缘的距离。
+      const d = tolerance === undefined ? plane + (depth * 0.22) ** 2 : plane
       closestA[i] = Math.min(closestA[i], d)
       closestB[j] = Math.min(closestB[j], d)
     }),
@@ -182,10 +209,13 @@ export function seamGap(seam: Seam, a: TablePose, b: TablePose, view: ViewAngle)
     const n = Math.max(2, Math.ceil(distances.length / 4))
     return distances.slice(0, n).reduce((sum, d) => sum + d, 0) / n
   }
-  return Math.sqrt(Math.max(stretch(closestA), stretch(closestB)))
+  const gap = Math.sqrt(Math.max(stretch(closestA), stretch(closestB)))
+  return gap <= radius ? gap : Infinity
 }
-export type Fit = { seam: Seam; target: TableGroup; distance: number }
-export function nearestFit(moving: TableGroup, groups: TableGroup[], view: ViewAngle) {
+export type Fit = { seam: Seam; target: TableGroup; distance: number; tolerance: number }
+export function nearestFit(
+  moving: TableGroup, groups: TableGroup[], view: ViewAngle, radii: ReturnType<typeof snapRadii>, previous?: Fit,
+) {
   let best: Fit | undefined
   for (const seam of vessel().seams) {
     const a = moving.ids.includes(seam.a),
@@ -193,8 +223,13 @@ export function nearestFit(moving: TableGroup, groups: TableGroup[], view: ViewA
     if (a === b) continue
     const target = groups.find((g) => g.ids.includes(a ? seam.b : seam.a))
     if (!target) continue
-    const distance = seamGap(seam, moving.pose, target.pose, view)
-    if (distance <= snapRadius && (!best || distance < best.distance)) best = { seam, target, distance }
+    const held = previous?.seam === seam && sameGroup(target.ids, previous.target.ids)
+    const tolerance = held ? radii.leave : radii.enter
+    const distance = fitDistance(seam, moving.pose, target.pose, view, tolerance)
+    if (!Number.isFinite(distance)) continue
+    const fit = { seam, target, distance, tolerance }
+    if (held) return fit
+    if (!best || distance < best.distance) best = fit
   }
   return best
 }

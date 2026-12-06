@@ -1,0 +1,58 @@
+{
+  "id": "nanhai",
+  "title": "南海Ⅰ号沉船调查",
+  "provenance": "船货组合按研究所述的同一揭露层面呈现。清理位置、观察编号、器形、件数和摆位用于教学。钢钎可定位到左舷板，网坠的出土范围为海泥堆积。凝结物另据已发表的研究样品。",
+  "dive": {
+    "setting": "整体打捞前的原址调查。馆方记载船体覆有约 1–1.5 米泥沙，水下能见度很低。这里模拟局部调查窗，任务照明和能见度经过教学调整。",
+    "provenance": "基线、局部试掘、泥层、散片、样管位置及托取动作来自教学模型。水下记录由玩家实测、拍摄或绘制。左舷钢钎据后期发掘记录复原。",
+    "bedDepth": 25, "baselineLength": 4,
+    "fieldwork": {
+      "pin": {"east":1.13,"north":1.68,"height":0.124,"source":"formation","basis":"左舷板与现代钢钎的关系有发掘记录。这里的坐标、姿态和可见程度为教学复原。"},
+      "loose": {"east":-1.21,"north":3.18,"height":0.065,"source":"recovery","basis":"前期调查曾提取瓷器。这块散落瓷片的形态、位置和托取情景为教学设置。"},
+      "section": {"left":-1.09,"right":-0.49,"front":3.035,"back":3.51,"top":0.228,"depth":0.217,"cols":8,"rows":5,"source":"sampling","basis":"沉船海域取得过淤泥样本。方格中的层界、颗粒差异与样孔由教学模型生成。"}
+    },
+    "sites": [
+      {"id":"timber","code":"U01","name":"木质露头","point":"木材西端断面的上缘中点","east":0.7,"north":1.6,"height":0.10},
+      {"id":"rim","code":"U02","name":"瓷片露沿","point":"瓷片东端的口沿断口","east":-0.6,"north":3.3,"height":0.10}
+    ]
+  },
+  "sources": [
+    {"id":"survey","title":"馆方原址调查与局部试掘记录","detail":"2002—2004 年曾多次探摸与局部试掘。","url":"https://msrmuseum.com/News/Detailed/59"},
+    {"id":"sampling","title":"沉船海域淤泥取样记录","detail":"2003 年调查取得沉船海域淤泥样本。游戏样管位置是教学设置。","url":"https://www.msrmuseum.com/News/Detailed/1264"},
+    {"id":"recovery","title":"前期调查中的瓷器提取","detail":"馆方记录 2002 年提取瓷器并准备出水，本案托取一件已登记的教学散片。","url":"https://msrmuseum.com/News/Detailed/1223"},
+    {"id":"water","title":"广东海上丝绸之路博物馆 · 南海Ⅰ号整体打捞","detail":"原址能见度低、船体覆泥约 1–1.5 米。2007 年整体打捞后转入馆内保护发掘。","url":"https://www.msrmuseum.com/News/Detailed/1222"},
+    {"id":"depth","title":"孙键《帆过浪有痕——“南海一号”考古》","detail":"考古领队讲述原址约 24–26 米的水深、水下测量与回到水面绘图的过程。","url":"https://www.chinasilkmuseum.com/jz/info_15.aspx?itemid=27681"},
+    {"id":"offset","title":"Maritime Archaeology Trust · 现场测绘手册","detail":"第 3.3、3.8 节介绍基线垂距法与摄影比例尺。本案借用记录方法设计教学任务。","url":"https://maritimearchaeologytrust.org/wp-content/uploads/2022/11/Volunteers-Fieldwork-Guidance-Manual-updated.pdf#page=8"},
+    {"id":"formation","title":"陈靖云、肖达顺《“南海Ⅰ号”沉船遗址形成过程的考古学观察》","detail":"《故宫博物院院刊》2025 年第 3 期。左舷船板上所见的钢钎记录见刊内第 8 页。","url":"https://img.dpm.org.cn/Uploads/file/2025/06/19/1750318605QEZMgXdaY260.pdf#page=5"},
+    {"id":"cargo","title":"李佩凝《宋代南海地区的海上贸易模式探究》","detail":"《海交史研究》2022 年第 2 期。第 8 舱与第 11–13 舱同层所见瓷器组合及解释的限度。","url":"https://www.gdwsw.gov.cn/shsy/content/post_35684.html"},
+    {"id":"museum","title":"广东海上丝绸之路博物馆 · 南海Ⅰ号的发现与打捞","detail":"1987 年发现，2007 年连同周围泥沙整体起运，进入馆内水晶宫。","url":"https://www.msrmuseum.com/News/Detailed/20"},
+    {"id":"imaging","title":"Xueyu Wang、Dong Wang、Naisheng Li · 船出水陶瓷的灰色硅质凝结物研究","detail":"Minerals 16 (2026), 697。图 2 为发掘现场俯视，红点标注该研究取样处。图 3 为样品实物，图 4 为 CT 切面。","url":"https://doi.org/10.3390/min16070697"}
+  ],
+  "images": {
+    "author":"Xueyu Wang、Dong Wang、Naisheng Li",
+    "license":"CC BY 4.0",
+    "licenseUrl":"https://creativecommons.org/licenses/by/4.0/",
+    "source":"imaging",
+    "changes":"原图转为 WebP。首页封面裁自图 2。玩家水下照片来自现场渲染。",
+    "files":[
+      {"file":"hull.webp","figure":2,"sha256":"cfe300aba465cd96b55a2da169c3fcbf6c41304f343d01ff1d985553a8234637"},
+      {"file":"cover.webp","figure":2,"sha256":"1368fdd20ab94b9d409744db9a550293036b66c10df378b11a183b50d49aaf7f"},
+      {"file":"sample.webp","figure":3,"sha256":"30c4c9467ee92af986529a812c7e5e04e87c0eed547dfbf3bc596ea67f2a93f3"},
+      {"file":"ct.webp","figure":4,"sha256":"2aafafad7bae3f6cd6a4d4c843fc37d964e5b74578511eb1c50962a78cbb96ff"}
+    ]
+  },
+  "stations":[
+    {"id":"port","title":"左舷板","clue":"一段灰色金属斜插进船木。沿长边清理，找出它和木板接触的地方。"},
+    {"id":"silt","title":"上覆海泥","clue":"泥中露出一块带孔的石头。保留周围的海泥，观察它的出土环境。"},
+    {"id":"c8","title":"第 8 舱","clue":"同一揭露层面露出不同形状的口沿。分别登记它们，才能比较这舱装了什么。"},
+    {"id":"c11","title":"第 11 舱","clue":"一组器口嵌套得很齐。沿着边缘清开，留意同层所见的器形。"}
+  ],
+  "finds":[
+    {"id":"pin","code":"N01","station":"port","shape":"pin","title":"左舷钢钎","lead":"斜出的金属端","observation":"细长金属穿入左舷木板，杆身与板面相交。","source":"formation"},
+    {"id":"weight","code":"N02","station":"silt","shape":"weight","title":"石网坠","lead":"海泥里的穿孔","observation":"网坠处在沉船上方的海泥中。考古记录在不同时期堆积中均发现网坠，单件的使用年代仍待查。","source":"formation"},
+    {"id":"bowls8","code":"N03","station":"c8","shape":"bowls","title":"套叠瓷碗","lead":"相套的碗沿","observation":"第 8 舱在这一层可见碗，也有不同口径和高度的罐、瓶。","source":"cargo"},
+    {"id":"jar","code":"N04","station":"c8","shape":"jar","title":"瓷罐","lead":"宽腹的轮廓","observation":"短颈、鼓腹。第 8 舱的同层记录列有罐。","source":"cargo"},
+    {"id":"bottle","code":"N05","station":"c8","shape":"bottle","title":"瓷瓶","lead":"细长的颈部","observation":"颈长，口小。第 8 舱的同层记录也列有瓶。","source":"cargo"},
+    {"id":"bowls11","code":"N06","station":"c11","shape":"bowls","title":"成摞瓷碗","lead":"整齐的碗口","observation":"第 11 舱在所比较的这一层只见碗。其他层位的内容应另行查证。","source":"cargo"}
+  ]
+}

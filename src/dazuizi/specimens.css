@@ -463,6 +463,11 @@
 .grain-study .dz-text {
   color: #4c5844;
 }
+.grain-toolbar .site-text-action {
+  color: #f2d19c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .grain-toolbar label {
   font-size: 12px;
 }

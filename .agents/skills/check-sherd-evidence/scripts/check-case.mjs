@@ -226,3 +226,37 @@ for (const [id, record, acrossCm, heightCm] of [
   if (sample.pair) assert.ok(sampleById.has(sample.pair))
 }
 console.log('文物观察台 12 项参考标本的归属、图录编号及有据可查的测量轴通过校验。')
+
+const shipRoot = new URL('../nanhai/', base)
+const ship = JSON.parse(await readFile(new URL('case.json', shipRoot), 'utf8'))
+const shipSources = new Map(ship.sources.map(s => [s.id, s.url]))
+assert.equal(shipSources.get('water'), 'https://www.msrmuseum.com/News/Detailed/1222')
+assert.equal(shipSources.get('depth'), 'https://www.chinasilkmuseum.com/jz/info_15.aspx?itemid=27681')
+assert.equal(shipSources.get('offset'), 'https://maritimearchaeologytrust.org/wp-content/uploads/2022/11/Volunteers-Fieldwork-Guidance-Manual-updated.pdf#page=8')
+assert.match(ship.dive.provenance, /教学模型/)
+assert.ok(ship.dive.bedDepth >= 24 && ship.dive.bedDepth <= 26)
+assert.deepEqual(ship.dive.sites.map(s => s.code), ['U01', 'U02'])
+for (const [id, source] of [['pin','formation'],['loose','recovery'],['section','sampling']]) {
+  const observation = ship.dive.fieldwork[id]
+  assert.equal(observation.source, source)
+  assert.ok(shipSources.has(source) && observation.basis.includes('教学'))
+}
+assert.equal(shipSources.get('recovery'), 'https://msrmuseum.com/News/Detailed/1223')
+assert.equal(shipSources.get('formation'), 'https://img.dpm.org.cn/Uploads/file/2025/06/19/1750318605QEZMgXdaY260.pdf#page=5')
+assert.equal(shipSources.get('sampling'), 'https://www.msrmuseum.com/News/Detailed/1264')
+assert.ok(ship.dive.sites.every(s => s.north > 0 && s.north < ship.dive.baselineLength &&
+  Number.isFinite(s.east) && s.point?.length && !ship.finds.some(f => f.code === s.code)))
+assert.equal(shipSources.get('imaging'), 'https://doi.org/10.3390/min16070697')
+assert.equal(ship.images.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/')
+assert.deepEqual(ship.images.files.map(f => [f.file,f.figure]), [['hull.webp',2],['cover.webp',2],['sample.webp',3],['ct.webp',4]])
+for (const image of ship.images.files) {
+  const buffer = await readFile(new URL(image.file, shipRoot))
+  assert.equal(createHash('sha256').update(buffer).digest('hex'), image.sha256, image.file)
+}
+assert.deepEqual(ship.finds.map(f => [f.id,f.station,f.source]), [
+  ['pin','port','formation'],['weight','silt','formation'],['bowls8','c8','cargo'],
+  ['jar','c8','cargo'],['bottle','c8','cargo'],['bowls11','c11','cargo'],
+])
+assert.equal(new Set(ship.finds.map(f=>f.code)).size,6)
+assert.ok(ship.finds.every(f=>shipSources.has(f.source) && ship.stations.some(s=>s.id===f.station)))
+console.log('南海Ⅰ号的原址测绘、钢钎、泥样与瓷器提取出处、教学位置、旧档和图像授权通过校验。')

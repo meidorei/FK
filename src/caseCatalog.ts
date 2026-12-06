@@ -22,10 +22,17 @@ export const caseCards = {
     cover: './cases/dazuizi/cover.webp', alt: '大嘴子两个发掘区的房址、坑迹和石墙分布图',
     caption: '据《大嘴子》1987 年发掘分布图转绘',
   },
+  nanhai: {
+    site: '广东阳江', title: '南海Ⅰ号沉船调查', headline: '南海Ⅰ号沉船', context: '南宋商船 · 广东海上丝绸之路博物馆',
+    question: '一片瓷片离开海床后，怎样找回它出土的位置？',
+    summary: '沿导向绳下潜，在左舷找钢钎、给瓷沿定位。取一管有出处的海泥，再把记过位置的散落瓷片送入回收篮。',
+    cover: './cases/nanhai/cover.webp', alt: '南海Ⅰ号馆内发掘俯视照片，木隔板间仍有成组船货',
+    caption: '船体俯视 · Wang 等，图 2（裁切）· CC BY 4.0',
+  },
 }
 export type CaseId = keyof typeof caseCards
 export const OpenCases = createContext<readonly CaseId[]>([])
-export const caseLabels = ['第一探方', '第二探方', '第三探方']
+export const caseLabels = ['第一探方', '第二探方', '第三探方', '第四探方']
 export function useCaseLabel(id: CaseId) {
   return caseLabels[useContext(OpenCases).indexOf(id)]
 }

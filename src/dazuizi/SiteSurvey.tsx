@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { exposurePercent, guidedTrail, type Sample } from '../excavation/brush'
 import { Icon } from '../icons'
 import { Button, Modal } from '../ui'
@@ -87,11 +87,18 @@ export function DigNotes({
   book,
   save,
   initialScope = 'site',
+  focusTarget,
 }: {
   book: DigBook
   save: Save
   initialScope?: string
+  focusTarget?: 'entry' | 'write'
 }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const entry = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (focusTarget) (focusTarget === 'entry' ? entry.current : heading.current)?.focus()
+  }, [focusTarget])
   const [scope, setScope] = useState(initialScope),
     [message, setMessage] = useState('')
   const previous = book.hypotheses[scope],
@@ -108,7 +115,7 @@ export function DigNotes({
   }
   return (
     <section className="site-notes">
-      <h2>我的用途推测</h2>
+      <h2 ref={heading} tabIndex={-1}>我的用途推测</h2>
       {!book.discoveries.length ? (
         <p>在现场清理一处痕迹，登记发现后，就可以引用它写下第一条判断。</p>
       ) : (
@@ -180,7 +187,7 @@ export function DigNotes({
       {Object.entries(book.hypotheses).length > 0 && (
         <div className="site-previous">
           {Object.entries(book.hypotheses).map(([id, n]) => (
-            <article key={id}>
+            <article key={id} ref={id === 'F3' ? entry : undefined} tabIndex={-1}>
               <button onClick={() => changeScope(id)}>
                 {id === 'site' ? '整片遗址' : titleOf(byId.get(id)!)} · 修订
               </button>
@@ -196,6 +203,7 @@ export function DigNotes({
   )
 }
 export function SiteSurvey({
+  guide,
   requested,
   initialClue,
   buildingClue,
@@ -205,6 +213,7 @@ export function SiteSurvey({
   save,
   sources,
 }: {
+  guide: ReactNode
   requested?: Locus
   initialClue?: string
   buildingClue?: string
@@ -307,6 +316,7 @@ export function SiteSurvey({
           地点索引 <strong>39 座房址</strong>
         </button>
       </header>
+      {guide}
       {focus?.id === 'F3' && <RoomViews active="field" />}
       <div className="site-work">
         <div className="site-viewport">

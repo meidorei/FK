@@ -57,10 +57,12 @@ export function GrainStudy({
   jar,
   survey,
   save,
+  writeObservation,
 }: {
   jar: number
   survey: Survey
   save: (action: Observation) => Promise<Survey | undefined>
+  writeObservation?: () => void
 }) {
   const [grain, setGrain] = useState(false),
     [draft, setDraft] = useState('')
@@ -83,6 +85,9 @@ export function GrainStudy({
             放大谷粒
           </button>
         </div>
+        {grain && writeObservation && (
+          <button className="site-text-action" onClick={writeObservation}>写下谷粒观察 →</button>
+        )}
         <label>
           当前观察容器{' '}
           <select

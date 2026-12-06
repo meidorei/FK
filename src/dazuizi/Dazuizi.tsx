@@ -15,6 +15,7 @@ import { RoomViews } from './RoomViews'
 import { SiteSurvey, DigNotes } from './SiteSurvey'
 import { byId } from './landscape'
 import { emptyDig } from './digRecord'
+import { FirstSurveyGuide, firstSurveyKey } from './FirstSurveyGuide'
 import './dazuizi.css'
 
 function Sources() {
@@ -74,6 +75,16 @@ export default function Dazuizi() {
   const [jar, setJar] = useState(0),
     [restore, setRestore] = useState(68)
   const [practice, setPractice] = useState(false)
+  const [firstSurvey, setFirstSurvey] = useState(() => {
+    try { return sessionStorage.getItem(firstSurveyKey) === 'active' } catch { return false }
+  })
+  function toggleFirstSurvey(enabled: boolean) {
+    setFirstSurvey(enabled)
+    try {
+      if (enabled) sessionStorage.setItem(firstSurveyKey, 'active')
+      else sessionStorage.removeItem(firstSurveyKey)
+    } catch { /* The route stays available in memory. */ }
+  }
   const [answer, setAnswer] = useState(''),
     [note, setNote] = useState(''),
     [feedback, setFeedback] = useState('')
@@ -146,6 +157,19 @@ export default function Dazuizi() {
   function observeJar(index = jar) {
     location.hash = 'lab/F3/grain/' + (index + 1)
   }
+  const fieldSurvey = page === 'home' || (page === 'settlement' && !detailed && !study)
+  const overview = fieldSurvey && (page === 'home' || !place || place === 'II')
+  const guide = survey && (
+    <FirstSurveyGuide
+      book={survey.dig ?? emptyDig}
+      active={firstSurvey}
+      onActive={toggleFirstSurvey}
+      view={overview ? 'overview'
+        : page === 'archive' ? 'archive'
+        : page === 'lab' && place === 'F3' && panel === 'grain' ? 'lab'
+        : fieldSurvey && place === 'F3' && panel !== 'building' ? 'field' : 'other'}
+    />
+  )
   const restoration = (
     <label className="dz-slider">
       建筑复原{' '}
@@ -176,8 +200,9 @@ export default function Dazuizi() {
         <main className="wrap loading">正在调取大嘴子调查记录…</main>
       ) : (
         <main className="dz-main wrap">
-          {(page === 'home' || (page === 'settlement' && !detailed && !study)) && (
+          {fieldSurvey && (
             <SiteSurvey
+              guide={guide}
               requested={place ? byId.get(place) : undefined}
               initialClue={panel}
               buildingClue={panel === 'building' ? arg : undefined}
@@ -188,9 +213,11 @@ export default function Dazuizi() {
               sources={() => setDialog('sources')}
             />
           )}
+          {(detailed || study) && guide}
           {page === 'settlement' && study && <Settlement study={study} survey={survey} save={act} />}
           {page === 'lab' && (
             <SpecimenLab
+              guide={guide}
               id={place && panel ? place + '/' + panel : undefined}
               container={arg}
               collection={collection}
@@ -459,8 +486,14 @@ export default function Dazuizi() {
                   研究出处
                 </Button>
               </div>
+              {guide}
               <EvidenceLog survey={survey} />
-              {!!survey.dig?.discoveries.length && <DigNotes book={survey.dig ?? emptyDig} save={act} />}
+              {!!survey.dig?.discoveries.length && <DigNotes
+                key={place === 'F3' ? 'F3' : 'archive'}
+                book={survey.dig} save={act}
+                initialScope={place === 'F3' || (firstSurvey && survey.dig.discoveries.includes('F3/grain')) ? 'F3' : 'site'}
+                focusTarget={place === 'F3' && (panel === 'entry' || panel === 'write') ? panel : undefined}
+              />}
               <PreviousNotes survey={survey} />
             </section>
           )}

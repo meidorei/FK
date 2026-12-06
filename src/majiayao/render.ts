@@ -1,5 +1,5 @@
 import { museum, photo } from './catalog'
-import { radiusAt, stride, vessel, type MeshCollection, type Seam, type Vec3 } from './vessel'
+import { footUV, outerRadius, radiusAt, stride, vessel, type MeshCollection, type Seam, type Vec3 } from './vessel'
 import { basis, clamp, identity, type TablePose } from './table'
 import { softwarePottery } from './softwarePottery'
 
@@ -49,14 +49,30 @@ function measureExposure(images: ImageData[], low: number, high: number) {
     return clamp(reference / Math.max(1, average), 0.65, 1.8)
   })
 }
-function addPhotoSample(img: ImageData, x: number, y: number, weight: number, rgb: number[]) {
-  const fx = x * img.width / 468, fy = y * img.height / 624
+function addBilinearSample(img: ImageData, fx: number, fy: number, weight: number, rgb: number[]) {
   const ix = Math.floor(fx), iy = Math.floor(fy), dx = fx - ix, dy = fy - iy
   const top = 4 * (iy * img.width + ix), bottom = top + 4 * img.width
   for (let ch = 0; ch < 3; ch++) {
     const a = mix(img.data[top + ch], img.data[top + 4 + ch], dx)
     const b = mix(img.data[bottom + ch], img.data[bottom + 4 + ch], dx)
     rgb[ch] += weight * mix(a, b, dy)
+  }
+}
+function blendFootTexture(atlas: ImageData) {
+  const { width, height, data } = atlas
+  const band = 0.035, color = [0, 0, 0]
+  // 平底用平面坐标，侧壁用环向坐标。在最低约 1.2 cm 将两者接起来。
+  // 平面取样区始终位于过渡带之上，因此读到的都是原来的素胎纹理。
+  for (let y = Math.floor(height * (1 - band)); y < height; y++) {
+    const t = 1 - (y + 0.5) / height, side = smoothStep(0, band, t)
+    for (let x = 0; x < width; x++) {
+      const angle = (x + 0.5) / width * turn, radius = outerRadius(t, angle)
+      const [u, v] = footUV(radius * Math.sin(angle), radius * Math.cos(angle))
+      color.fill(0)
+      addBilinearSample(atlas, u * width - 0.5, (1 - v) * height - 0.5, 1, color)
+      const at = 4 * (y * width + x)
+      for (let ch = 0; ch < 3; ch++) data[at + ch] = mix(color[ch], data[at + ch], side)
+    }
   }
 }
 let atlasPromise: Promise<HTMLCanvasElement> | undefined
@@ -120,7 +136,8 @@ export function paintedAtlas(): Promise<HTMLCanvasElement> {
           const sample = (x: number, amount: number) => {
             const col = clamp((x - centers[k]) / (radius * 174 * exposureStep) + 4, 0, gain.length - 1)
             const index = Math.min(Math.floor(col), gain.length - 2)
-            addPhotoSample(img, x, py, w * amount * mix(gain[index], gain[index + 1], col - index), rgb)
+            addBilinearSample(img, x * img.width / 468, py * img.height / 624,
+              w * amount * mix(gain[index], gain[index + 1], col - index), rgb)
           }
           // 正对镜头的环耳挡住一小块器腹，用两侧仍可见的陶面平滑过渡。
           const shift = k % 2 === 1
@@ -143,6 +160,7 @@ export function paintedAtlas(): Promise<HTMLCanvasElement> {
         dst.data[n + 3] = 255
       }
     }
+    blendFootTexture(dst)
     ctx.putImageData(dst, 0, 0)
     return c
   })().catch((error) => {
