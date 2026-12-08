@@ -295,7 +295,7 @@ export function Field({ state, act }: Game) {
               </Button>
             )}
             {find.record && !find.lifted && (
-              <Button icon="box" onClick={() => void act({ type: 'lift', id })}>
+              <Button icon="box" onClick={() => void act({ type: 'lift', id, toTray: true })}>
                 提取陶片
               </Button>
             )}

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { approachSeam, excavatedJournal, savedJournal, seedTable, visibleTable } from './majiayao-table'
+import { approachSeam, dragJoin, excavatedJournal, savedJournal, seedTable, visibleTable } from './majiayao-table'
 import { defaultPose, homeView, outline, pickPiece, transform, type TablePose, type ViewAngle } from '../../src/majiayao/table'
-import { centroid, rotate, type Vec3 } from '../../src/majiayao/vessel'
+import { allPieces, centroid, rotate, type Vec3 } from '../../src/majiayao/vessel'
 
 test.use({ hasTouch: true })
 const axes: Vec3[] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
@@ -58,14 +58,135 @@ async function readPreview(page: Page) {
   })
 }
 
+test('尚未提取时可查看空台并返回发掘', async ({ page }) => {
+  await page.goto('/?case=majiayao#lab')
+  await expect(page.locator('.mj-empty-mat')).toHaveText('拼合台等待标本')
+  await expect(page.getByRole('region', { name: '标本盘' })).toContainText('盘中 0 组 · 台上 0 组')
+  await expect(page.locator('.mj-piece-tag')).toHaveCount(0)
+  await page.getByRole('link', { name: '返回发掘现场' }).click()
+  await expect(page.locator('.mj-coordinate')).toContainText('BS05')
+})
+
+test('窄屏下工作垫和标本盘同屏，可以触摸取放', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await seedTable(page, excavatedJournal(allPieces), true)
+  await page.goto('/?case=majiayao#lab')
+  const tray = page.getByRole('region', { name: '标本盘' })
+  const first = tray.getByRole('button', { name: /^取出 BS01/ })
+  await expect(page.getByLabel('三维断口拼合工作台')).toBeInViewport({ ratio: 1 })
+  await expect(first).toBeInViewport({ ratio: 1 })
+  await expect(tray.getByRole('button', { name: /^取出 BS08/ })).toBeInViewport({ ratio: 1 })
+  await first.tap()
+  await expect(page.locator('.mj-piece-tag')).toHaveCount(1)
+  await page.getByRole('button', { name: '放回标本盘' }).tap()
+  await expect(page.locator('.mj-empty-mat')).toBeVisible()
+  await expect(first).toBeEnabled()
+})
+
 for (const width of [1366, 1440]) for (const software of [false, true]) {
   const renderer = software ? 'software' : 'webgl'
+  test(`空台逐片取放、拖放取消与片组收纳 ${width} ${renderer}`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 })
+    const record = excavatedJournal(allPieces)
+    await seedTable(page, record, software)
+    await page.goto('/?case=majiayao#lab')
+    const stage = page.getByLabel('三维断口拼合工作台')
+    const tray = page.getByRole('region', { name: '标本盘' })
+    const tags = page.locator('.mj-piece-tag')
+    const putBack = page.getByRole('button', { name: '放回标本盘' })
+    const takeBase = tray.getByRole('button', { name: /^取出 BS01/ })
+    const takeEar = tray.getByRole('button', { name: /^取出 BS02/ })
+    await expect(stage).toHaveAttribute('data-renderer', renderer)
+    await expect(tray).toContainText('盘中 8 组 · 台上 0 组')
+    await expect(tray.locator('img')).toHaveCount(8)
+    await expect(tags).toHaveCount(0)
+    await expect(putBack).toHaveCount(0)
+    await expect(page.locator('.mj-empty-mat')).toBeVisible()
+    if (!software && width === 1366)
+      await page.screenshot({ path: 'specs/majiayao/evidence/bench-empty.png', animations: 'disabled' })
+    await stage.press('ArrowLeft')
+    await stage.press('Enter')
+    await takeBase.press('Enter')
+    await expect(tags).toHaveCount(1)
+    await expect(page.locator('.mj-empty-mat')).toHaveCount(0)
+    await tray.getByRole('button', { name: /^选中 BS01/ }).tap()
+    const first = await visibleTable(page)
+    expect(first.state.onTable).toEqual([0])
+    expect((await savedJournal(page)).entries).toHaveLength(record.entries.length + 1)
+    const b = (await takeEar.boundingBox())!, box = first.box
+    const from = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    const to = { x: Math.round(box.x + box.width * 0.73), y: Math.round(box.y + box.height * 0.47) }
+    const cdp = await context.newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchCancel' | 'touchEnd', p?: typeof from) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ ...p, id: 1 }] : [] })
+    const drag = async () => {
+      if (software) {
+        await touch('touchStart', from)
+        await touch('touchMove', to)
+      } else {
+        await page.mouse.move(from.x, from.y)
+        await page.mouse.down()
+        await page.mouse.move(to.x, to.y, { steps: 4 })
+      }
+      await expect(page.locator('.mj-carry')).toBeVisible()
+      await expect(tags).toHaveCount(1)
+      await expect(page.locator('.mj-fit-preview')).toHaveCount(0)
+    }
+    await drag()
+    if (software) await touch('touchCancel')
+    else {
+      await page.keyboard.press('Escape')
+      await page.mouse.up()
+    }
+    await expect(page.locator('.mj-carry')).toHaveCount(0)
+    await page.mouse.move(from.x, from.y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width + 8, box.y + 25, { steps: 4 })
+    await page.mouse.up()
+    await expect(tags).toHaveCount(1)
+    expect((await savedJournal(page)).entries).toHaveLength(record.entries.length + 1)
+    await drag()
+    if (software) await touch('touchEnd')
+    else await page.mouse.up()
+    await expect(tags).toHaveCount(2)
+    const desk = await visibleTable(page)
+    expect(desk.state.joins).toHaveLength(0)
+    expect(desk.groups[0]).toEqual(first.groups[0])
+    const [x, y] = desk.project(transform(centroid([1]), desk.state.layout[1]))
+    expect(Math.abs(x + box.x - to.x)).toBeLessThan(1.5)
+    expect(Math.abs(y + box.y - to.y)).toBeLessThan(1.5)
+    await dragJoin(page, 1, 0)
+    await expect(tags).toHaveCount(1)
+    await stage.press('a')
+    await expect.poll(async () => (await savedJournal(page)).entries.length).toBe(record.entries.length + 4)
+    const joined = (await visibleTable(page)).groups[0]
+    expect(joined.ids).toEqual([0, 1])
+    await putBack.tap()
+    await expect(tags).toHaveCount(0)
+    await expect(tray).toContainText('盘中 7 组 · 台上 0 组')
+    await page.reload()
+    await expect(page.locator('.mj-empty-mat')).toBeVisible()
+    await expect(takeEar).toHaveCount(0)
+    await takeBase.tap()
+    await expect(tags).toHaveCount(1)
+    await expect(tags).toContainText('BS01 +1')
+    await page.reload()
+    const recovered = await visibleTable(page)
+    expect(recovered.state.joins).toHaveLength(1)
+    expect(recovered.groups).toHaveLength(1)
+    expect(recovered.groups[0].ids).toEqual(joined.ids)
+    expectTurn(joined.pose, recovered.groups[0].pose, homeView, [0, 0, 0])
+  })
+
   test(`陶片下方三轴环拖动、取消与重载 ${width} ${renderer}`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 })
     const ids = [0, 1], joined = { x: 0, y: 0, yaw: 0, pitch: 0, roll: 0 }
     const record = excavatedJournal([2, 4, 0, 1], [
       { type: 'join', anchor: 1, moving: 0, pose: joined },
       { type: 'table-drop', ids, pose: defaultPose(ids) },
+      { type: 'table-take', ids: [2], pose: defaultPose([2]) },
+      { type: 'table-take', ids: [4], pose: defaultPose([4]) },
+      { type: 'table-take', ids, pose: defaultPose(ids) },
     ])
     await seedTable(page, record, software)
     await page.goto('/?case=majiayao#lab')
@@ -170,6 +291,8 @@ for (const width of [1366, 1440]) for (const software of [false, true]) {
       { type: 'join', anchor: 2, moving: 3, pose: joined },
       { type: 'table-drop', ids, pose: defaultPose(ids) },
       { type: 'table-drop', ids: targetIds, pose: defaultPose(targetIds) },
+      { type: 'table-take', ids, pose: defaultPose(ids) },
+      { type: 'table-take', ids: targetIds, pose: defaultPose(targetIds) },
     ])
     await seedTable(page, record, software)
     await page.goto('/?case=majiayao#lab')

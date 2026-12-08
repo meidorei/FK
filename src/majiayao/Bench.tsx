@@ -5,10 +5,11 @@ import { pieces } from './catalog'
 import type { Game } from './Field'
 import { FitPreview } from './FitPreview'
 import { Restored } from './Gallery'
-import { complete, type Action } from './journal'
+import { complete, visibleGroups, type Action } from './journal'
 import { ModelCanvas } from './ModelView'
 import type { Camera, Frame } from './render'
 import { RotationRings } from './RotationRings'
+import { SpecimenTray, type TrayPoint } from './SpecimenTray'
 import { axisNames, keepRingsInView, turnAround, type Axis } from './rotation'
 import {
   clamp,
@@ -17,11 +18,12 @@ import {
   nearestFit,
   orientOnTable,
   pickPiece,
+  placeAtPointer,
+  placementPose,
   projectPoint,
   raisedPose,
   sameGroup,
   snapRadii,
-  tableGroups,
   transform,
   turnOnTable,
   type Fit,
@@ -53,14 +55,15 @@ const turnKeys: Record<string, [Axis, number]> = {
 const groupLabel = (ids: number[]) =>
   ids.length === 1 ? pieces[ids[0]].id : pieces[ids[0]].id + ' +' + (ids.length - 1)
 
-function Worktable({ state, act, single }: Game & { single: boolean }) {
+function Worktable({ state, act }: Game) {
   const box = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null)
   const { w, h } = usePanelSize(box)
   const [view, setView] = useState(homeView),
     [zoom, setZoom] = useState(1),
     [lastPivot, setLastPivot] = useState<Vec3>()
-  const [chosen, choose] = useState(state.comparison?.moving ?? state.groups[0][0])
+  const [chosen, choose] = useState(state.onTable?.at(-1))
+  const [transferring, setTransferring] = useState(false)
   const [handlingTable, setHandlingTable] = useState(false),
     [draft, setDraft] = useState<TableGroup>(),
     [lifting, setLifting] = useState(false)
@@ -84,7 +87,7 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
     return () => window.clearTimeout(timer)
   }, [state.joins.length, recent?.a, recent?.b])
   const gesture = useRef<Gesture | null>(null)
-  const base = useMemo(() => tableGroups(state.groups, state.layout), [state])
+  const base = useMemo(() => visibleGroups(state), [state])
   const groups = useMemo(
     () =>
       base.map((group) => {
@@ -94,9 +97,10 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
       }),
     [base, draft, pending],
   )
-  const selectedGroup = groups.find((g) => g.ids.includes(chosen)) ?? groups[0]
-  const selected = selectedGroup.ids.includes(chosen) ? chosen : selectedGroup.ids[0]
-  const pivot = useMemo(() => transform(centroid(selectedGroup.ids), selectedGroup.pose), [selectedGroup])
+  const selectedGroup = groups.find((g) => chosen !== undefined && g.ids.includes(chosen)) ?? groups[0]
+  const selected = chosen !== undefined && selectedGroup?.ids.includes(chosen) ? chosen : selectedGroup?.ids[0]
+  const pivot = useMemo(() => selectedGroup
+    ? transform(centroid(selectedGroup.ids), selectedGroup.pose) : tableCenter, [selectedGroup])
   const focus = rotating ? pivot : lastPivot
   const camera = useMemo(() => {
     const base: Camera = {
@@ -108,7 +112,7 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
   }, [view, zoom, w, h, focus])
   const unit = camera.scale * h
   const fit = useMemo(
-    () => aim ? nearestFit(selectedGroup, groups, view, snapRadii(unit, aim === 'touch'), shownFit.current) : undefined,
+    () => aim && selectedGroup ? nearestFit(selectedGroup, groups, view, snapRadii(unit, aim === 'touch'), shownFit.current) : undefined,
     [aim, selectedGroup, groups, view, unit],
   )
   useLayoutEffect(() => {
@@ -127,7 +131,7 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
   )
   // 旋转预览时以按下时的投影为准，陶片贴桌高度的变化不会把手柄从指针下移走。
   const labels = useMemo(() => groups.map((g) => ({ g, b: tableBounds(g, camera, w, h) })), [groups, camera, w, h])
-  const bounds = labels.find(({ g }) => g === selectedGroup)!.b
+  const bounds = labels.find(({ g }) => g === selectedGroup)?.b ?? { left: 0, right: 0, top: 0, bottom: 0 }
   const [cx, cy] = projectPoint(pivot, camera, w, h)
   const extent = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top)
   // 下缘尽量留出编号和按钮的位置，尤其是 1366×768 的第二排陶片。
@@ -138,7 +142,6 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
   const tagTop = rotating ? Math.min(bounds.top, cy - radius) : bounds.top
   const tagY = tagBottom + 40 <= h ? tagBottom + 6 : tagTop - 36
   const tagX = clamp((bounds.left + bounds.right) / 2, 66, w - 66)
-  const moveRuler = tagY > h - 62 && tagX < unit * 10 / 17 + 120
   useEffect(() => {
     const el = box.current!
     const wheel = (e: WheelEvent) => {
@@ -181,7 +184,7 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
     )
   }
   function start(e: PointerEvent<HTMLCanvasElement>) {
-    if (spinning) return false
+    if (spinning || transferring) return false
     const r = e.currentTarget.getBoundingClientRect()
     const hit = pickPiece(groups, camera, w, h, e.clientX - r.left, e.clientY - r.top)
     if (hit === undefined && e.button === 2) return false
@@ -260,6 +263,43 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
     setJoinedEdge(undefined)
     setAim(null)
     setNotice('')
+    const group = groups.find((g) => g.ids.includes(id))
+    if (group) reveal(group)
+    canvas.current?.focus({ preventScroll: true })
+  }
+  function reveal(group: TableGroup) {
+    const center = transform(centroid(group.ids), group.pose)
+    const [x, y] = projectPoint(center, camera, w, h)
+    if (Math.min(x, w - x, y, h - y) < 52) setLastPivot(center)
+  }
+  function transfer(action: Extract<Action, { type: 'table-take' | 'table-return' }>) {
+    setTransferring(true)
+    void act(action).finally(() => setTransferring(false))
+  }
+  function take(ids: number[], point?: TrayPoint) {
+    if (gesture.current || spinning || transferring || state.onTable?.includes(ids[0])) return
+    const rect = canvas.current!.getBoundingClientRect()
+    if (point && (point.x < rect.left || point.x >= rect.right || point.y < rect.top || point.y >= rect.bottom)) return
+    const group = { ids, pose: state.layout[ids[0]] }
+    const pose = point
+      ? placeAtPointer(group, camera, w, h, point.x - rect.left, point.y - rect.top)
+      : placementPose(group, groups)
+    select(ids[0])
+    // 点取时可平移取景以看见新片，拖入时保持指针下的投影不动。
+    if (!point) reveal({ ids, pose })
+    transfer({ type: 'table-take', ids, pose })
+  }
+  function putBack() {
+    if (!selectedGroup || gesture.current || spinning || transferring) return
+    closeRotation()
+    setAim(null)
+    setJoinedEdge(undefined)
+    setNotice('')
+    const next = groups.find((g) => g !== selectedGroup)
+    choose(next?.ids[0])
+    if (next) reveal(next)
+    else setLastPivot(undefined)
+    transfer({ type: 'table-return', ids: selectedGroup.ids })
     canvas.current?.focus({ preventScroll: true })
   }
   function saveTurn(pose: TableGroup['pose']) {
@@ -303,7 +343,7 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
       else setAim(null)
       return
     }
-    if (gesture.current || spinning || e.altKey || e.ctrlKey || e.metaKey) return
+    if (!selectedGroup || transferring || gesture.current || spinning || e.altKey || e.ctrlKey || e.metaKey) return
     const directions: Record<string, [number, number]> = {
       ArrowLeft: [-0.12, 0],
       ArrowRight: [0.12, 0],
@@ -333,6 +373,21 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
     }
   }
   const activePiece = pieces[selected]
+  const groupCount = state.groups.length
+  const empty = !groups.length
+  function guidance() {
+    if (rotating) return '拖动彩环旋转，点轴标切换微调方向。点空白处或按 Esc 收起。'
+    if (!groupCount) return '登记出土位置并提取陶片后，就能在这里试拼。'
+    if (empty) return groupCount === 1 ? '点取标本即可翻看。' : '先挑一片容易辨认的陶片，观察它的纹饰和断口。'
+    if (fit) return pieces[fit.seam.a].id + ' 与 ' + pieces[fit.seam.b].id + ' 的断口吻合，' +
+      (lifting ? '松手拼合。' : '按回车拼合。')
+    if (notice) return notice
+    if (joinedEdge && recent)
+      return pieces[recent.a].id + ' 与 ' + pieces[recent.b].id + ' 已拼合，可以拿起整个片组继续。'
+    if (groupCount === 1) return selectedGroup.ids.length > 1 ? '台上的陶片已经拼成一组。' : '这片已入室，可以先翻看。'
+    if (groups.length === 1) return '再从标本盘取一组，沿黑彩找邻片。'
+    return '沿黑彩找邻片，把断缘拖近。两条金线亮起时，半透明轮廓会标出松手后的落位。'
+  }
   // The field chooses the next unfinished findspot when there is no requested map pin.
   const fieldUrl = new URL(location.href)
   fieldUrl.searchParams.delete('spot')
@@ -340,58 +395,63 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
   return (
     <div className="mj-columns mj-bench">
       <section className="mj-table-panel" onKeyDown={keyboard}>
-        <div className="mj-board" ref={box}>
-          <TableSurface groups={display} camera={camera} w={w} h={h} />
-          <ModelCanvas
-            label="三维断口拼合工作台"
-            frame={frame}
-            canvasRef={canvas}
-            drag={{ start, move, end, secondary: true }}
-          />
-          {fit && <FitPreview fit={fit} moving={selectedGroup} camera={camera} w={w} h={h} />}
-          {labels.map(({ g, b }) => {
-            const active = g === selectedGroup
-            const x = (b.left + b.right) / 2
-            return (
-              <span
-                key={g.ids[0]}
-                className={'mj-piece-tag' + (active ? ' active' : '')}
-                style={active && !handlingTable
-                  ? { left: tagX, top: clamp(tagY, 6, h - 36) }
-                  : { left: x, top: b.bottom + 5 }}
-              >
-                <span aria-hidden="true">{groupLabel(g.ids)}</span>
-                {active && !handlingTable && (
-                  <button
-                    className="mj-rotate"
-                    aria-label={rotating ? '收起旋转' : '旋转'}
-                    aria-expanded={rotating}
-                    onClick={toggleRotation}
-                  >
-                    <Icon name={rotating ? 'close' : 'rotate'} size={14} />
-                    {rotating ? '收起' : '旋转'}
-                  </button>
-                )}
-              </span>
-            )
-          })}
-          {rotating && (
-            <RotationRings
-              frame={{ cx, cy, radius }}
-              axis={axis}
-              dragging={spinning}
-              select={setAxis}
-              preview={setAngle}
-              commit={turn}
+        <div className="mj-table-frame">
+          <div className="mj-board" ref={box} data-camera-scale={camera.scale}>
+            <TableSurface groups={display} camera={camera} w={w} h={h} />
+            <ModelCanvas
+              label="三维断口拼合工作台"
+              frame={frame}
+              canvasRef={canvas}
+              drag={{ start, move, end, secondary: true }}
             />
-          )}
-          <div className={'mj-table-scale' + (moveRuler ? ' right' : '')} aria-hidden="true">
-            <i style={{ width: (camera.scale * h * 10) / 17 }} />
-            10 cm
+            {empty && (
+              <div className="mj-empty-mat">
+                {groupCount ? (
+                  <span>从<span className="mj-tray-side">右侧</span>标本盘取一片陶片，开始复原</span>
+                ) : <span>拼合台等待标本</span>}
+              </div>
+            )}
+            {fit && <FitPreview fit={fit} moving={selectedGroup} camera={camera} w={w} h={h} />}
+            {labels.map(({ g, b }) => {
+              const active = g === selectedGroup
+              const x = (b.left + b.right) / 2
+              return (
+                <span
+                  key={g.ids[0]}
+                  className={'mj-piece-tag' + (active ? ' active' : '')}
+                  style={active && !handlingTable
+                    ? { left: tagX, top: clamp(tagY, 6, h - 36) }
+                    : { left: x, top: b.bottom + 5 }}
+                >
+                  <span aria-hidden="true">{groupLabel(g.ids)}</span>
+                  {active && !handlingTable && (
+                    <button
+                      className="mj-rotate"
+                      aria-label={rotating ? '收起旋转' : '旋转'}
+                      aria-expanded={rotating}
+                      onClick={toggleRotation}
+                    >
+                      <Icon name={rotating ? 'close' : 'rotate'} size={14} />
+                      {rotating ? '收起' : '旋转'}
+                    </button>
+                  )}
+                </span>
+              )
+            })}
+            {rotating && selectedGroup && (
+              <RotationRings
+                frame={{ cx, cy, radius }}
+                axis={axis}
+                dragging={spinning}
+                select={setAxis}
+                preview={setAngle}
+                commit={turn}
+              />
+            )}
           </div>
         </div>
         <div className="mj-table-toolbar">
-          {rotating ? (
+          {rotating && selectedGroup ? (
             <div className="mj-turn-actions" role="group" aria-label="旋转微调">
               <span className="mj-turn-axis" data-axis={axis}>
                 <b>{axis}</b>
@@ -406,7 +466,10 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
             </div>
           ) : (
             <span>
-              <Icon name="compare" size={16} /> {single ? '拖动陶片查看' : '拖动陶片试拼'} <i>·</i> 右拖转动
+              <Icon name={empty ? 'box' : 'compare'} size={16} />
+              {empty ? (groupCount ? '点击取片 · 拖入指定位置' : '等待陶片入室') : (
+                <>{groups.length === 1 ? '拖动陶片查看' : '拖动陶片试拼'} <i>·</i> 右拖转动</>
+              )}
             </span>
           )}
           <div className="mj-table-view">
@@ -441,60 +504,45 @@ function Worktable({ state, act, single }: Game & { single: boolean }) {
           </div>
         </div>
         <div className={'mj-feedback mj-fit-status' + (fit ? ' ready' : '')} role="status">
-          <Icon name={fit ? 'compare' : recent ? 'check' : 'info'} size={17} />
-          {rotating || single ? (
-            <span>
-              {rotating ? '拖动彩环旋转，点轴标切换微调方向。点空白处或按 Esc 收起。' : '这片已入室，可以先翻看。'}
-              {single && <a className="mj-return-field" href={fieldUrl.href}>返回发掘现场，再取一片来比对 <Icon name="chevron" size={14} /></a>}
-            </span>
-          ) : fit
-            ? pieces[fit.seam.a].id +
-              ' 与 ' +
-              pieces[fit.seam.b].id +
-              ' 的断口吻合，' +
-              (lifting ? '松手拼合。' : '按回车拼合。')
-            : notice ||
-              (recent
-                ? pieces[recent.a].id + ' 与 ' + pieces[recent.b].id + ' 已拼合，可以拿起整个片组继续。'
-                : '沿黑彩找邻片，把断缘拖近。两条金线亮起时，半透明轮廓会标出松手后的落位。')}
+          <Icon name={fit ? 'compare' : joinedEdge ? 'check' : 'info'} size={17} />
+          <span>
+            {guidance()}
+            {groupCount < 2 && <a className="mj-return-field" href={fieldUrl.href}>
+              {groupCount ? '返回发掘现场，再取一片来比对' : '返回发掘现场'} <Icon name="chevron" size={14} />
+            </a>}
+          </span>
         </div>
       </section>
       <aside className="mj-aside">
-        <section className="mj-panel mj-tray">
-          <div className="mj-panel-head">
-            <h2>台上标本</h2>
-            <span>{groups.length} 组</span>
-          </div>
-          <div className="mj-tray-pieces">
-            {pieces.map(
-              (piece, id) =>
-                state.finds[id].lifted && (
-                  <button
-                    key={piece.id}
-                    aria-label={'选中 ' + piece.id + ' ' + piece.name}
-                    aria-pressed={selected === id}
-                    onClick={() => select(id)}
-                  >
-                    {piece.id}
-                    <small>{piece.name}</small>
-                  </button>
-                ),
+        <SpecimenTray
+          groups={state.groups} onTable={state.onTable ?? []} selected={selected}
+          disabled={handlingTable || spinning || transferring} take={take} select={select}
+        />
+        {selectedGroup && (
+          <section className="mj-panel mj-piece-note">
+            <div className="mj-panel-head">
+              <div>
+                <small className="mj-kicker">{activePiece.id} · {state.finds[selected].record?.grid}</small>
+                <h2>{activePiece.name}</h2>
+              </div>
+              <button className="mj-outline" disabled={handlingTable || spinning || transferring} onClick={putBack}>
+                <Icon name="box" size={15} />放回标本盘
+              </button>
+            </div>
+            <p>{activePiece.lesson}</p>
+            {selectedGroup.ids.length > 1 && (
+              <div className="mj-members">已拼片组
+                {selectedGroup.ids.map((id) => (
+                  <button key={id} aria-pressed={id === selected} onClick={() => select(id)}>{pieces[id].id}</button>
+                ))}
+              </div>
             )}
-          </div>
-        </section>
-        <section className="mj-panel mj-piece-note">
-          <small className="mj-kicker">
-            {activePiece.id} · {state.finds[selected].record?.grid}
-          </small>
-          <h2>{activePiece.name}</h2>
-          <p>{activePiece.lesson}</p>
-          {selectedGroup.ids.length > 1 && (
-            <p className="mj-members">已拼片组　{selectedGroup.ids.map((id) => pieces[id].id).join(' / ')}</p>
-          )}
-        </section>
+          </section>
+        )}
         <details className="mj-table-help">
           <summary>桌面操作</summary>
           <p>
+            从标本盘点取或拖入一片，点「在台」标本切换选中对象。点击「放回标本盘」可整组收好。
             点陶片编号旁的「旋转」，拖红环前后翻、绿环左右转、蓝环面内旋转。点轴标后可在下方微调 15°，也可翻面或摆正。
             拖空白处环绕，滚轮缩放。右拖陶片，横向左右转、纵向前后翻。
             选中台上标本后，方向键移动，A / D 左右转，W / S 前后翻，Q / E 面内旋转，回车拼合，Esc 取消试拼。
@@ -527,17 +575,8 @@ export function Bench(game: Game) {
             阅读本次复原案卷 <Icon name="chevron" size={15} />
           </a>
         </>
-      ) : count ? (
-        <Worktable {...game} single={count === 1} />
       ) : (
-        <section className="mj-empty">
-          <Icon name="compare" size={32} />
-          <h2>拼合台等待标本</h2>
-          <p>在探点清土、登记并提取陶片，第一片入室后就能拿起来翻看。</p>
-          <a className="btn primary" href="#field">
-            返回发掘现场
-          </a>
-        </section>
+        <Worktable {...game} />
       )}
       {!done && (
         <section className="mj-method">

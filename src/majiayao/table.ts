@@ -118,6 +118,38 @@ export function arrivalPose(id: number, onTable: TableGroup[]) {
   const [x, y, z] = normal.offset
   return { ...normal, offset: [x + free[0] - preferred[0], y, z + free[1] - preferred[1]] as Vec3 }
 }
+// 从盘中点取时由中央向两侧错开。只平移新取出的片组，保留上次观察的朝向。
+const seats = [
+  [0, 0], [1.95, 0], [-1.95, 0],
+  [0.98, -1.42], [-0.98, -1.42], [0.98, 1.38], [-0.98, 1.38],
+  [2.94, -1.42], [-2.94, -1.42], [2.94, 1.38], [-2.94, 1.38],
+]
+export function placementPose(group: TableGroup, onTable: TableGroup[]): TablePose {
+  const center = transform(centroid(group.ids), group.pose)
+  const occupied = onTable.flatMap((g) =>
+    g.ids.map((id) => transform(vessel().meshes[id].center, g.pose)),
+  )
+  const points = group.ids.map((id) => transform(vessel().meshes[id].center, group.pose))
+  let best = seats[0], clearance = -Infinity
+  for (const seat of seats) {
+    let gap = Infinity
+    for (const p of points)
+      for (const q of occupied)
+        gap = Math.min(gap, Math.hypot(seat[0] + p[0] - center[0] - q[0], seat[1] + p[2] - center[2] - q[2]))
+    if (gap > clearance) {
+      best = seat
+      clearance = gap
+    }
+    if (gap >= 1.65) break
+  }
+  const [x, y, z] = group.pose.offset
+  return { ...group.pose, offset: [x + best[0] - center[0], y, z + best[1] - center[2]] }
+}
+export function placeAtPointer(group: TableGroup, camera: Camera, w: number, h: number, x: number, y: number) {
+  const [cx, cy] = projectPoint(transform(centroid(group.ids), group.pose), camera, w, h)
+  const unit = camera.scale * h
+  return moveOnTable(group, (x - cx) / unit, (y - cy) / unit, camera)
+}
 export function moveOnTable(group: TableGroup, screenX: number, screenY: number, view: ViewAngle): TablePose {
   const c = transform(centroid(group.ids), group.pose),
     sin = Math.sin(view.yaw),

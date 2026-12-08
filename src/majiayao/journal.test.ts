@@ -9,17 +9,18 @@ import {
   groupFor,
   interpretJournal,
   mergeEntries,
+  visibleGroups,
   type Action,
   type Entry,
   type State,
 } from './journal'
 import { pieces, museum } from './catalog'
-import { defaultPose, homeView, identity, pickPiece, transform, type TablePose } from './table'
+import { defaultPose, homeView, identity, pickPiece, placementPose, transform, type TablePose } from './table'
 import type { Vec3 } from './vessel'
 
 const fitted = { x: 0, y: 0, yaw: 0, pitch: 0, roll: 0 }
 const send = (s: State, action: Action) => applyEntry(s, { time: 42, action })
-function lift(s: State, id: number, entries: Entry[] = []) {
+function lift(s: State, id: number, entries: Entry[] = [], toTray?: true) {
   const surface = fieldView(id).surface
   function issue(action: Action) {
     const entry = { time: 100 + entries.length, action }
@@ -30,10 +31,51 @@ function lift(s: State, id: number, entries: Entry[] = []) {
     issue({ type: 'sweep', id, paths: [guidedTrail(s.finds[id].depth ?? initialDepth(surface), surface)] })
   expect(s.finds[id].exposed).toBe(100)
   issue({ type: 'record', id })
-  issue({ type: 'lift', id })
+  issue({ type: 'lift', id, toTray })
 }
 describe('半山彩陶教学探方', () => {
-  it('新增入室陶片避开已占用的摆位，先前移动的陶片留在原处', () => {
+  it('提取只进标本盘，手动逐片取放，盘中陶片不能移动或参与吸附', () => {
+    const s = blankState(), entries: Entry[] = []
+    const save = (action: Action) => {
+      const entry = { time: entries.length, action }
+      expect(applyEntry(s, entry)).toBe(true)
+      entries.push(entry)
+    }
+    lift(s, 0, entries, true)
+    lift(s, 1, entries, true)
+    expect(visibleGroups(s)).toEqual([])
+    const pose = placementPose({ ids: [0], pose: s.layout[0] }, [])
+    const take: Action = { type: 'table-take', ids: [0], pose }
+    expect(send(s, { ...take, ids: [2] })).toBe(false)
+    expect(send(s, { ...take, ids: [0, 1] })).toBe(false)
+    expect(send(s, { type: 'table-drop', ids: [0], pose })).toBe(false)
+    save(take)
+    expect(send(s, take)).toBe(false)
+    const fit = { moving: 0, anchor: 1, target: [1], view: homeView }
+    save({ type: 'table-drop', ids: [0], pose: s.layout[1], fit })
+    expect(s.joins).toHaveLength(0)
+    expect(visibleGroups(s)).toHaveLength(1)
+    save({ type: 'table-take', ids: [1], pose: s.layout[1] })
+    expect(s.joins).toHaveLength(0)
+    save({ type: 'table-drop', ids: [0], pose: s.layout[1], fit })
+    expect(visibleGroups(s).map((g) => g.ids)).toEqual([[0, 1]])
+    expect(send(s, { type: 'table-return', ids: [1] })).toBe(false)
+    const rotated = { ...s.layout[0], yaw: 1.38 }
+    save({ type: 'table-drop', ids: [0, 1], pose: rotated })
+    save({ type: 'table-return', ids: [0, 1] })
+    expect(visibleGroups(s)).toEqual([])
+    expect(send(s, { type: 'table-return', ids: [0, 1] })).toBe(false)
+    expect(send(s, { type: 'table-drop', ids: [0, 1], pose })).toBe(false)
+    expect(interpretJournal({ entries })).toEqual(s)
+    const returned = placementPose({ ids: [0, 1], pose: s.layout[0] }, [])
+    expect(returned.yaw).toBe(rotated.yaw)
+    save({ type: 'table-take', ids: [0, 1], pose: returned })
+    lift(s, 2, entries, true)
+    expect(visibleGroups(s)).toEqual([{ ids: [0, 1], pose: returned }])
+    expect(s.joins).toHaveLength(1)
+    expect(interpretJournal({ entries })).toEqual(s)
+  })
+  it('旧版新增入室陶片避开已占用的摆位，先前移动的陶片留在原处', () => {
     const state = blankState()
     lift(state, 0)
     const pose = state.layout[0],
@@ -61,6 +103,7 @@ describe('半山彩陶教学探方', () => {
     save({ type: 'join', anchor: 1, moving: 0, pose: fitted })
     const old = interpretJournal({ entries })
     expect(groupFor(old, 0)).toEqual([0, 1])
+    expect(visibleGroups(old)).toEqual([])
     const pose = { ...defaultPose([2]), offset: [0, 0.8, -1.2] as Vec3 }
     save({ type: 'table-drop', ids: [2], pose })
     save({

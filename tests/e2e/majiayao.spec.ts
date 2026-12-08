@@ -8,6 +8,12 @@ import { projectPoint } from '../../src/majiayao/table'
 import { allPieces, fieldView, outerRadius } from '../../src/majiayao/vessel'
 
 const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+async function takePiece(page: Page, id: string) {
+  const tags = page.locator('.mj-piece-tag'), before = await tags.count()
+  await page.getByRole('button', { name: new RegExp('^取出 ' + id + ' ') }).click()
+  await expect(tags).toHaveCount(before + 1)
+  await expect(page.locator('.mj-piece-tag.active')).toContainText(id)
+}
 test.use({ actionTimeout: 10000 })
 
 test('软件绘制时可用鼠标独立扫完整片，两个探方的存档互不串写', async ({ page }) => {
@@ -64,6 +70,8 @@ test('软件绘制时可用鼠标独立扫完整片，两个探方的存档互�
   await expect(page.getByRole('cell', { name: '尚未登记', exact: true })).toHaveCount(7)
   await page.getByRole('link', { name: '拼合实验台', exact: true }).click()
   await expect(page.getByLabel('三维断口拼合工作台')).toHaveAttribute('data-renderer', 'software')
+  await expect(page.locator('.mj-piece-tag')).toHaveCount(0)
+  await takePiece(page, 'BS05')
   await expect(page.locator('.mj-piece-tag')).toHaveCount(1)
   await btn(page, '旋转').click()
   await btn(page, '翻面 180°').click()
@@ -198,6 +206,10 @@ test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶'
   await expect(page.locator('.mj-coordinate')).toContainText('BS07')
   await page.getByRole('link', { name: '前往拼合台' }).click()
   await expect(page.getByLabel('三维断口拼合工作台')).toHaveAttribute('data-renderer', 'software')
+  await expect(page.locator('.mj-piece-tag')).toHaveCount(0)
+  await expect(page.locator('.mj-tray')).toContainText('盘中 7 组 · 台上 0 组')
+  await expect(page.getByRole('button', { name: /取出 BS01 .*BS02/ })).toBeVisible()
+  for (const id of ['BS03', 'BS04', 'BS01', 'BS05', 'BS06', 'BS07', 'BS08']) await takePiece(page, id)
   await expect(page.locator('.mj-piece-tag')).toHaveCount(7)
   await expect(page.locator('.mj-count')).toContainText('8/8 件入室 · 1 次拼合')
   // Release over a non-neighbour in an isolated area. No gold preview or join should occur.
@@ -212,7 +224,7 @@ test('旧版八片案卷在无 WebGL 的教室电脑继续拼合并复原整壶'
   await expect(page.locator('.mj-fit-preview')).toHaveCount(0)
   await page.mouse.up()
   await expect(page.locator('.mj-fit-status')).toContainText('没有共享断口')
-  await expect.poll(async () => (await savedJournal(page)).entries.length).toBe(record.entries.length + 1)
+  await expect.poll(async () => (await savedJournal(page)).entries.length).toBe(record.entries.length + 7 + 1)
   await expect(page.locator('.mj-count')).toContainText('1 次拼合')
   await page.reload()
   for (const [moving, target] of [
@@ -334,6 +346,11 @@ for (const width of [1366, 1440]) {
         if (i === 0) {
           await page.reload()
           await expect(page.getByRole('heading', { name: '翻看第一片陶片' })).toBeVisible()
+          await expect(page.locator('.mj-empty-mat')).toContainText('从右侧标本盘取一片陶片')
+          await expect(page.locator('.mj-piece-tag')).toHaveCount(0)
+          await takePiece(page, p.id)
+          await page.reload()
+          await expect(page.locator('.mj-piece-tag')).toHaveCount(1)
           await expect(page.locator('.mj-fit-status')).toContainText('这片已入室，可以先翻看')
           await expect(page.getByText('拖动陶片试拼', { exact: false })).toHaveCount(0)
           await btn(page, '旋转').click()
@@ -344,6 +361,8 @@ for (const width of [1366, 1440]) {
           await back.click()
         } else {
           await expect(back).toHaveCount(0)
+          await expect(page.locator('.mj-tray')).toContainText('盘中 1 组 · 台上 1 组')
+          await takePiece(page, p.id)
           await expect(page.locator('.mj-fit-status')).toContainText('沿黑彩找邻片')
           await page.getByRole('link', { name: '发掘现场', exact: true }).click()
         }
@@ -354,6 +373,10 @@ for (const width of [1366, 1440]) {
     const stage = page.getByLabel('三维断口拼合工作台')
     await expect(page.getByText(/再侧过来看器壁/)).toBeVisible()
     await expect(stage).toHaveAttribute('data-renderer', /webgl|software/)
+    await expect(page.locator('.mj-piece-tag')).toHaveCount(2)
+    await expect(page.locator('.mj-tray-well img')).toHaveCount(8)
+    if (width === 1366) await shot(page, 'bench-two-pieces')
+    for (const p of route.slice(2)) await takePiece(page, p.id)
     await expect(page.locator('.mj-piece-tag')).toHaveCount(8)
     await expect(page.getByRole('combobox')).toHaveCount(0)
     if (width === 1366) {

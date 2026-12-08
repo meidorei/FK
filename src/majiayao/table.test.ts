@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   defaultPose, fitDistance, homeView, identity, moveOnTable, nearestFit, orientOnTable,
-  snapRadii, transform, turnOnTable, type TableGroup, type TablePose,
+  placeAtPointer, placementPose, projectPoint, snapRadii, transform, turnOnTable, type TableGroup, type TablePose,
 } from './table'
 import { centroid, rotate, sharedSeam, type Seam, type Vec3 } from './vessel'
 
@@ -18,6 +18,33 @@ function expectTableCenter(group: TableGroup, pose: TablePose) {
   expect(after[0]).toBeCloseTo(before[0], 8)
   expect(after[2]).toBeCloseTo(before[2], 8)
 }
+
+describe('从标本盘上桌', () => {
+  it('第一片居中，其余七片依次避开占用位置，收回后可以复用空位', () => {
+    const groups: TableGroup[] = []
+    for (const id of [4, 1, 0, 2, 3, 5, 6, 7]) {
+      const ids = [id], pose = placementPose({ ids, pose: defaultPose(ids) }, groups)
+      const center = transform(centroid(ids), pose)
+      if (!groups.length) expect(Math.hypot(center[0], center[2])).toBeCloseTo(0)
+      for (const g of groups) {
+        const other = transform(centroid(g.ids), g.pose)
+        expect(Math.hypot(other[0] - center[0], other[2] - center[2])).toBeGreaterThan(1.6)
+      }
+      groups.push({ ids, pose })
+    }
+    const [removed] = groups.splice(2, 1)
+    expect(placementPose(removed, groups)).toEqual(removed.pose)
+  })
+  it.each([homeView, { yaw: 2.12, pitch: 0.65 }])('随视角在松手位置放下片组 $yaw', (view) => {
+    const ids = [1, 2], group = { ids, pose: defaultPose(ids) }
+    const camera = { ...view, center: [0.2, 0.42, -0.15] as Vec3, scale: 0.33 }
+    const pose = placeAtPointer(group, camera, 840, 440, 490, 181)
+    const [x, y] = projectPoint(transform(centroid(ids), pose), camera, 840, 440)
+    expect(x).toBeCloseTo(490)
+    expect(y).toBeCloseTo(181)
+    expectOrientation(pose, group.pose)
+  })
+})
 
 describe('拼合台的旋转和摆正', () => {
   it.each([homeView, { yaw: Math.PI + 0.21, pitch: 1.27 }])('在镜头 $yaw / $pitch 下按屏幕轴转动', (view) => {

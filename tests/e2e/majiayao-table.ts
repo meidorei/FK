@@ -1,11 +1,10 @@
 import { expect, type Page } from '@playwright/test'
 import { guidedTrail, initialDepth } from '../../src/excavation/brush'
-import { applyEntry, blankState, interpretJournal, type Action, type Journal } from '../../src/majiayao/journal'
+import { applyEntry, blankState, interpretJournal, visibleGroups, type Action, type Journal } from '../../src/majiayao/journal'
 import {
   homeView,
   pickPiece,
   projectPoint,
-  tableGroups,
   transform,
   type TableGroup,
   type ViewAngle,
@@ -73,11 +72,12 @@ export async function visibleTable(page: Page, view: ViewAngle = homeView) {
   const pixels = await stage.evaluate((canvas) => ({
     w: canvas.parentElement!.clientWidth,
     h: canvas.parentElement!.clientHeight,
-    ruler: parseFloat(canvas.parentElement!.querySelector<HTMLElement>('.mj-table-scale i')!.style.width),
+    scale: Number(canvas.parentElement!.dataset.cameraScale),
   }))
-  const camera = { center: [0, 0.42, 0] as Vec3, ...view, scale: (pixels.ruler * 1.7) / pixels.h }
+  expect(pixels.scale).toBeGreaterThan(0)
+  const camera = { center: [0, 0.42, 0] as Vec3, ...view, scale: pixels.scale }
   const state = interpretJournal(await savedJournal(page)),
-    groups = tableGroups(state.groups, state.layout)
+    groups = visibleGroups(state)
   const project = (v: Vec3) => projectPoint(v, camera, pixels.w, pixels.h)
   function grab(group: TableGroup) {
     const mid = project(transform(centroid(group.ids), group.pose))

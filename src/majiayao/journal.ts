@@ -19,7 +19,9 @@ export type Comparison = { anchor: number; moving: number; pose: Pose }
 export type Action =
   | { type: 'sweep'; id: number; paths: Sample[][] }
   | { type: 'record'; id: number; spot?: { grid: string; depth: number } }
-  | { type: 'lift'; id: number }
+  | { type: 'lift'; id: number; toTray?: true }
+  | { type: 'table-take'; ids: number[]; pose: TablePose }
+  | { type: 'table-return'; ids: number[] }
   | ({ type: 'place' | 'join' } & Comparison)
   | {
       type: 'table-drop'
@@ -38,6 +40,8 @@ type Find = {
 export type State = {
   finds: Find[]
   groups: number[][]
+  // 旧案卷没有取放记录，仍按原规则回放，打开新版工作台时从空台开始。
+  onTable?: number[]
   layout: Record<number, TablePose>
   initialPoses: Record<number, TablePose>
   joins: { a: number; b: number; time: number }[]
@@ -48,6 +52,8 @@ export const changeJournal = createNotebook<Journal>(key, () => ({ entries: [] }
 const validId = (id: number) => Number.isInteger(id) && id >= 0 && id < pieces.length
 const validPose = (p: Pose) => p && [p.x, p.y, p.yaw, p.pitch, p.roll].every(Number.isFinite)
 export const groupFor = (s: State, id: number) => s.groups.find((g) => g.includes(id)) ?? []
+export const visibleGroups = (s: State) =>
+  tableGroups(s.groups.filter((ids) => s.onTable?.includes(ids[0])), s.layout)
 export const complete = (s: State) => s.groups.some((g) => g.length === pieces.length)
 export const degrees = (a: number) => (((a % 360) + 540) % 360) - 180
 export const blankState = (): State => ({
@@ -85,12 +91,19 @@ function mergeGroups(s: State, first: number[], second: number[], match: Seam, t
 }
 export function applyEntry(s: State, entry: Entry): boolean {
   const a = entry.action
-  if (a.type === 'table-drop') {
+  if (a.type === 'table-take' || a.type === 'table-return' || a.type === 'table-drop') {
     if (!Array.isArray(a.ids) || !a.ids.length || !validId(a.ids[0])) return false
-    const group = groupFor(s, a.ids[0]),
-      p = a.pose
+    const group = groupFor(s, a.ids[0])
+    if (!sameGroup(group, a.ids)) return false
+    const key = group[0]
+    if (a.type === 'table-return') {
+      if (!s.onTable?.includes(key)) return false
+      s.onTable = s.onTable.filter((id) => !group.includes(id))
+      return true
+    }
+    if (a.type === 'table-drop' && s.onTable && !s.onTable.includes(key)) return false
+    const p = a.pose
     if (
-      !sameGroup(group, a.ids) ||
       !p ||
       !Array.isArray(p.offset) ||
       p.offset.length !== 3 ||
@@ -98,12 +111,19 @@ export function applyEntry(s: State, entry: Entry): boolean {
       ![p.yaw, p.pitch, p.roll].every(Number.isFinite)
     )
       return false
+    if (a.type === 'table-take') {
+      if (s.onTable?.includes(key)) return false
+      s.onTable = [...(s.onTable ?? []), ...group]
+      s.layout[key] = p
+      return true
+    }
     const fit = a.fit
     if (fit && group.includes(fit.moving) && validId(fit.anchor) && !group.includes(fit.anchor)) {
       const target = groupFor(s, fit.anchor)
       const seam = sharedSeam([fit.anchor], [fit.moving])
       if (
         target.length &&
+        (!s.onTable || s.onTable.includes(fit.anchor)) &&
         sameGroup(target, fit.target) &&
         seam &&
         Number.isFinite(fit.view?.yaw) &&
@@ -118,6 +138,7 @@ export function applyEntry(s: State, entry: Entry): boolean {
     return true
   }
   if (a.type === 'place' || a.type === 'join') {
+    if (s.onTable) return false
     if (!validId(a.anchor) || !validId(a.moving) || !s.finds[a.anchor].lifted || !s.finds[a.moving].lifted)
       return false
     const first = groupFor(s, a.anchor),
@@ -149,13 +170,14 @@ export function applyEntry(s: State, entry: Entry): boolean {
     if (f.record) return false
     const spot = a.spot ?? pieces[a.id]
     f.record = { grid: spot.grid, depth: spot.depth, time: entry.time }
-  } else {
+  } else if (a.type === 'lift') {
     if (!f.record) return false
     f.lifted = true
-    s.layout[a.id] = arrivalPose(a.id, tableGroups(s.groups, s.layout))
+    if (a.toTray) s.onTable ??= []
+    s.layout[a.id] = s.onTable ? defaultPose([a.id]) : arrivalPose(a.id, tableGroups(s.groups, s.layout))
     s.initialPoses[a.id] = s.layout[a.id]
     s.groups.push([a.id])
-  }
+  } else return false
   return true
 }
 export function interpretJournal(journal: Journal) {
