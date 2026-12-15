@@ -82,11 +82,19 @@ export function placementHeight(tool: Placement) {
 export const endLateralLimit = 0.4,
   endSlack = 0.2
 export function placementIssue(tool: Placement, point: BedPoint, w: Work, pose: Pose): string {
+  return checkPlacement(tool, point, w, pose).issue
+}
+export function checkPlacement(tool: Placement, point: BedPoint, w: Work, pose: Pose) {
   if (!point || !Number.isFinite(point.east) || !Number.isFinite(point.north))
-    return '向下看，选海床上的落点。'
-  if (!reachable(pose, at([point.east, placementHeight(tool), point.north])))
-    return '游近选好的落点，让它留在眼前。'
-  if (!pose.lamp) return '打开潜水灯，看清要放工具的泥面。'
+    return { issue: '向下看，选海床上的落点。', near: false, target: null }
+  const site = station('drop', '选好的落点', point.east, placementHeight(tool), point.north)
+  const near = reachable(pose, site)
+  const areaIssue = placementAreaIssue(tool, point, w)
+  if (areaIssue) return { issue: areaIssue, near, target: null }
+  if (!near) return { issue: '游近选好的落点，让它留在眼前。', near, target: site }
+  return { issue: pose.lamp ? '' : '打开潜水灯，看清要放工具的泥面。', near, target: site }
+}
+function placementAreaIssue(tool: Placement, point: BedPoint, w: Work): string {
   if (w.relaying && (tool === 'zero' || tool === 'orient')) {
     const mark = tool === 'zero' ? w.baseline?.a : w.baseline?.b
     return mark && bedDistance(point, mark) <= 0.13 ? '' : '把尺端移到原测点的虚线圈里，让前次读数还能复核。'
@@ -122,8 +130,8 @@ export function placementIssue(tool: Placement, point: BedPoint, w: Work, pose: 
   return ''
 }
 export const sectionZ = patch.front + ((patch.back - patch.front) * 4) / 5
-const behindSection = (p: Pose) => p.z >= sectionZ - 0.035
-const faceSection = '游到比例尺一侧，让保留的泥壁正面朝向你。'
+export const behindSection = (p: Pose) => p.z >= sectionZ - 0.035
+export const faceSection = '游到比例尺一侧，让保留的泥壁正面朝向你。'
 export const wall = station('wall', '保留的泥壁', -0.79, 0.115, sectionZ)
 export type UV = { u: number; v: number }
 export type Layer = '上层' | '下层'
@@ -181,8 +189,9 @@ export function gapInstruction(cell: number) {
     ? '瓷沿' + side + '还有浮泥。沿弧线轻扫圈出的一小段。'
     : '瓷沿' + side + '靠北侧泥壁的壁脚还有浮泥。贴着泥壁轻扫圈内泥面，保留壁面。'
 }
-const exposed = (w: Work, u: number) =>
+export const exposed = (w: Work, u: number) =>
   w.cells.includes((patch.rows - 2) * patch.cols + Math.min(patch.cols - 1, Math.floor(u * patch.cols)))
+export const sampleMargin = 0.13
 // The far end of the section is indistinct. Keep the same visibility and span rules as earlier dives.
 const traceLimit = 0.88
 const minTraceSpan = 0.22
@@ -287,11 +296,12 @@ export function intersect(p: Pose, uv: UV, aspect: number, axis: 1 | 2, value: n
   if (!Number.isFinite(dist) || dist < 0.065) return null
   return [p.x + dist * ray[0], p.h + dist * ray[1], p.z + dist * ray[2]]
 }
+export const reachLimit = (p: Pose) => p.turbid ? 1.35 : 1.85
 export function reachable(p: Pose, s: Station) {
   const v = camera(p)(xyz(s))
   return (
     validPose(p) &&
-    sight(p, s).range <= (p.turbid ? 1.35 : 1.85) &&
+    sight(p, s).range <= reachLimit(p) &&
     v.depth > 0.07 &&
     Math.abs(v.across / v.depth) < 1.7 &&
     Math.abs(v.up / v.depth) < 0.67
@@ -375,15 +385,15 @@ export const newWork = (): Work => ({
 })
 export const tasks = [
   { id: 'base', name: '布设基线', steps: ['zero', 'orient'] },
-  { id: 'wood', name: '断木定位', steps: ['woodHook', 'woodTape'] },
-  { id: 'steel', name: '钢钎观察', steps: ['pin'] },
   { id: 'finds', name: '瓷片定位', steps: ['rimHook', 'rimTape', 'loose'] },
   { id: 'original', name: '原状记录', steps: ['frame', 'scale', 'before'] },
   { id: 'section', name: '清理与剖面', steps: ['clean', 'trace', 'after'] },
   { id: 'samples', name: '泥样出处', steps: ['sample', 'label'] },
   { id: 'measure', name: '断口复测', steps: ['atB', 'end', 'repeatTape'] },
   { id: 'recover', name: '散片托取', steps: ['review', 'tray', 'lift', 'pack'] },
+  { id: 'wood', name: '断木定位', steps: ['woodHook', 'woodTape'] },
   { id: 'basket', name: '回收交接', steps: ['basket', 'send', 'finish', 'done'] },
+  { id: 'steel', name: '钢钎观察', steps: ['pin'] },
 ] as const
 // The recorded reference survives taking the tape up and laying it against the same two marks again.
 export function visibleBaseline(w: Work): Baseline | null {
@@ -434,11 +444,17 @@ export function taskStep(id: TaskId, w: Work, old: DiveLog): Step | null {
       return w.recovery === 'inBasket' ? 'send' : 'basket'
   }
 }
-// A suggested route for teaching. Actions are validated against their own evidence, independently of this order.
+// The second tube is optional. Once taken, it must still be labelled before going into the basket.
+export function taskComplete(id: TaskId, w: Work, old: DiveLog) {
+  return id === 'samples' ? !!w.tubes[0]?.label : !taskStep(id, w, old)
+}
+// Finish work at the four-metre end first. Measure the timber on the way back to the basket.
 export function stepFor(w: Work, old: DiveLog): Step {
   if (w.handover) return 'done'
+  // Keep an unfinished timber measurement from an earlier route attached to the slate.
+  if (w.baseline?.b && !w.relaying && taskStep('wood', w, old) === 'woodTape') return 'woodTape'
   for (const t of tasks) {
-    if (t.id === 'steel' && w.recovery === 'sent') continue
+    if (t.id === 'steel' || (t.id === 'samples' && w.compare)) continue
     const step = taskStep(t.id, w, old)
     if (step) return step
   }
@@ -490,6 +506,16 @@ export function availableTask(id: TaskId, w: Work, old: DiveLog): TaskId {
 }
 export const tapeSite = (w: Work) =>
   w.tape?.site === 'timber' ? timber : w.tape?.site === 'repeat' && w.end === 'other' ? farBreak : rim
+export function tapeSpan(w: Work) {
+  const { along, across } = onLine(w.baseline, tapeSite(w))
+  return { min: Math.max(0, along - 0.65), max: Math.min(lineLength, along + 0.65), across }
+}
+// Use the unrounded projection for both the on-screen cue and the initial reading.
+export function tapeAlignment(w: Work, foot: number) {
+  const delta = onLine(w.baseline, tapeSite(w)).along - foot
+  if (Math.abs(delta) <= 0.051) return 'aligned'
+  return delta > 0 ? 'towardsEnd' : 'towardsZero'
+}
 export const footSite = (foot: number, line: Baseline | null) => ({
   ...station('foot', '第二把尺的尺端', 0, 0.09, 0),
   ...fromLine(line, foot),
@@ -497,11 +523,11 @@ export const footSite = (foot: number, line: Baseline | null) => ({
 export function targetFor(step: Step, w: Work): Station {
   switch (step) {
     case 'zero':
-      return w.relaying && w.baseline ? { ...datum, ...w.baseline.a } : datum
+      return { ...datum, ...(w.relaying && w.baseline?.a), height: placementHeight(step) }
     case 'orient':
-      return { ...farEnd, ...fromLine(w.baseline, lineLength) }
+      return { ...farEnd, ...fromLine(w.baseline, lineLength), height: placementHeight(step) }
     case 'woodHook':
-      return timber
+      return { ...timber, name: '断木' }
     case 'woodTape':
     case 'rimTape':
     case 'repeatTape':
@@ -533,9 +559,9 @@ export function targetFor(step: Step, w: Work): Station {
       return basket
     case 'before':
     case 'after':
-      return at([-0.88, 0.105, 3.26])
+      return station('record', '方格框', -0.88, 0.105, 3.26)
     default:
-      return rim
+      return { ...rim, name: '瓷沿断口' }
   }
 }
 export function traceIssue(p: Pose) {
@@ -606,7 +632,7 @@ type Edit =
   | { op: 'observe'; evidence: string }
   | { op: 'sample'; point: UV; layer: Layer }
   | { op: 'label'; point: UV; label: string }
-  | { op: 'compare' }
+  | { op: 'compare'; cancel?: boolean }
   | { op: 'end'; end: 'rim' | 'other' }
   | { op: 'finish'; known: string; open: string }
 export type WorkAction = Edit & { type: 'fieldwork'; pose: Pose; version?: 2 }
@@ -662,6 +688,7 @@ export function applyWork(w: Work, old: DiveLog, a: WorkAction): { work: Work; h
     return w.relaying ? stale() : save({ relaying: 'zero' })
   }
   if (a.op === 'compare') {
+    if (a.cancel) return w.compare ? save({ compare: false }) : stale()
     if (w.compare || w.tubes.length !== 1 || !w.tubes[0].label || ['inBasket', 'sent'].includes(w.recovery))
       return stale()
     return reachable(p, wall) ? save({ compare: true }) : fail('游回取样泥壁，再取另一层的对照样。')
@@ -755,7 +782,7 @@ export function applyWork(w: Work, old: DiveLog, a: WorkAction): { work: Work; h
     const local = onLine(w.baseline, s)
     const offset = tenth(bedDistance(s, fromLine(w.baseline, foot)))
     if (step !== 'repeatTape') {
-      if (Math.abs(foot - local.along) > 0.051) return fail('尺带还斜着，沿黄尺往尺带变短的一边移。')
+      if (tapeAlignment(w, foot) !== 'aligned') return fail('尺带还斜着，沿黄尺往尺带变短的一边移。')
       const reading: Reading = { chainage: foot, offset, side: local.across > 0 ? '东' : '西' }
       return save({ tape: null, readings: { ...w.readings, [s.id]: reading } })
     }
@@ -840,7 +867,7 @@ export function applyWork(w: Work, old: DiveLog, a: WorkAction): { work: Work; h
     if (!inUnit(a.point)) return fail('这里是拨出的散泥，请把取样管移回保留的泥壁。')
     if (!exposed(w, a.point.u)) return fail('这段泥壁还被遮住，把管口移到刚才清出的剖面。')
     const gap = a.point.v - boundary(a.point.u)
-    if (Math.abs(gap) < 0.13) return fail('管口跨过两层的交界，会混入另一层的泥。向层内移一点。')
+    if (Math.abs(gap) < sampleMargin) return fail('管口跨过两层的交界，会混入另一层的泥。向层内移一点。')
     const layer = gap < 0 ? '上层' : '下层'
     if (layer !== a.layer) return fail('管口在另一层，移回你要了解的' + a.layer + '。')
     if (w.tubes.some((t) => t.layer === layer)) return fail('这层已有样管，对照样应取自另一层。')

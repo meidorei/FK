@@ -15,6 +15,7 @@ import {
   intersect,
   newWork,
   patch,
+  prerequisite,
   project,
   pin,
   rim,
@@ -23,8 +24,11 @@ import {
   sectionZ,
   shotIssue,
   stepFor,
+  tapeAlignment,
+  taskComplete,
   taskStep,
   targetFor,
+  timber,
   traceMarkers,
   traceProgress,
   traceSegment,
@@ -55,6 +59,40 @@ function apply(w: Work, op: Operation, p = face(cameraPose, targetFor(stepFor(w,
   return applyWork(w, old, { ...op, pose: p, type: 'fieldwork' })
 }
 describe('一潜的原位证据与交接', () => {
+  it('默认在四米端调查，装盒后回程测木，选做钢钎不抢占交接入口', () => {
+    expect(stepFor({ ...newWork(), baseline: referenceLine }, old)).toBe('rimHook')
+    const work: Work = {
+      ...prepared(),
+      pin: false,
+      records: { before, after: before },
+      stopped: true,
+      evidence: sectionEvidence,
+      tubes: [{ layer: '上层', point: { u: 0.4, v: 0.2 }, depth: 4.3, label: sampleLabel('上层') }],
+      atB: true,
+      repeats: [{ b: 0.7, a: 3.3, offset: 0.6, delta: 0, end: 'rim' }],
+      checked: true,
+      recovery: 'packed',
+    }
+    const onReturn = { ...work, readings: { rim: work.readings.rim } }
+    expect(stepFor(onReturn, old)).toBe('woodHook')
+    expect(prerequisite('finish', { ...onReturn, recovery: 'sent' }, old)?.task).toBe('wood')
+    expect(stepFor(work, old)).toBe('basket')
+    expect(taskStep('steel', work, old)).toBe('pin')
+    expect(stepFor({ ...work, recovery: 'sent' }, old)).toBe('finish')
+  })
+  it('相邻两格都显示 0.70 m 时，按真实垂足指向可登记的那一格', () => {
+    const baseline = { a: { east: 0, north: 0.04 }, b: { east: 0, north: 4.04 } }
+    const w: Work = { ...newWork(), baseline, tape: { site: 'timber', foot: 1.5 } }
+    const pose = face({ ...cameraPose, x: 0.2, z: 0.84 }, targetFor('woodTape', w))
+    for (const foot of [1.5, 1.6])
+      expect(bedDistance(timber, fromLine(baseline, foot)).toFixed(2)).toBe('0.70')
+    expect(tapeAlignment(w, 1.5)).toBe('towardsEnd')
+    expect(apply(w, { op: 'read' }, pose).work).toBe(w)
+    const moved = apply(w, { op: 'foot', foot: 1.6 }, pose).work
+    expect(tapeAlignment(moved, 1.6)).toBe('aligned')
+    expect(apply(moved, { op: 'read' }, pose).work.readings.timber?.chainage).toBe(1.6)
+    expect(tapeAlignment(w, 1.7)).toBe('towardsZero')
+  })
   it('补当前最接近贯通的一段，保留壁面，并按缺失的记录找可动手的前置任务', () => {
     expect(contactGap([19, 20, 21, 27, 29])).toBe(28)
     expect(contactGap([19, 21, 27, 28, 29])).toBe(20)
@@ -75,9 +113,12 @@ describe('一潜的原位证据与交接', () => {
     visit('loose', { op: 'touch', target: 'loose' })
     expect(w).toMatchObject({ pin: true, loose: true, baseline: null, tape: { site: 'timber' } })
     const beforeBaseline = w
+    expect(stepFor(w, old)).toBe('zero')
     visit('woodTape', { op: 'foot', site: 'timber', foot: 1.5 })
     expect(w).toBe(beforeBaseline)
     w = { ...w, baseline: referenceLine }
+    expect(stepFor(w, old)).toBe('woodTape')
+    expect(stepFor({ ...w, relaying: 'orient' }, old)).toBe('orient')
     visit('woodTape', { op: 'foot', site: 'timber', foot: 1.5 })
     expect(w.tape?.foot).toBe(1.5)
     expect(taskStep('steel', w, old)).toBeNull()
@@ -340,9 +381,18 @@ describe('一潜的原位证据与交接', () => {
     const sealed = apply(open, { op: 'label', point, label: sampleLabel('上层') }).work
     expect(stepFor(sealed, old)).toBe('atB')
     const compare = apply(sealed, { op: 'compare' }, face(cameraPose, at(wallPoint(point)))).work
+    expect(taskComplete('samples', compare, old)).toBe(true)
+    expect(taskStep('samples', compare, old)).toBe('sample')
+    expect(stepFor(compare, old)).toBe('atB')
+    const cancelled = apply(compare, { op: 'compare', cancel: true }).work
+    expect(cancelled).toEqual(sealed)
     expect(apply(compare, { op: 'sample', layer: '上层', point }).work).toBe(compare)
     const second = apply(compare, { op: 'sample', layer: '下层', point: { ...point, v: 0.82 } }).work
     expect(second.tubes.map((t) => t.layer)).toEqual(['上层', '下层'])
+    expect(taskComplete('samples', second, old)).toBe(true)
+    expect(apply(second, { op: 'compare', cancel: true }).work).toBe(second)
+    expect(stepFor(second, old)).toBe('label')
+    expect(prerequisite('basket', { ...second, recovery: 'packed' }, old)?.task).toBe('samples')
   })
   it('从四米端换算到同一零点，两次选错仍保留原始端点和读数', () => {
     let w: Work = {

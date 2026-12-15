@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, type PointerEvent as ReactPointer } from 'react'
-import { clamp, entryPose, swim, validPose, wrap, type Pose } from './dive'
+import { clamp, entryPose, face, swim, validPose, wrap, type Pose, type Station } from './dive'
 import type { Tape } from './diveMesh'
 import { underwaterRenderer } from './underwaterRenderer'
 import type { UV, Work } from './fieldwork'
@@ -24,6 +24,8 @@ export function lastView(checkpoint?: Pose): Pose {
 }
 export interface DiveControls {
   pose(): Pose
+  lookAt(target: Station): void
+  focusView(): void
   rake(): void
   sideLight(): Pose
   disturb(amount: number): void
@@ -118,6 +120,12 @@ export const DiveCamera = forwardRef<DiveControls, Props>(function DiveCamera(pr
     ref,
     () => ({
       pose: () => ({ ...pose.current }),
+      lookAt: (target) => {
+        change(face(pose.current, target))
+        propsRef.current.onPose(pose.current)
+        canvas.current?.focus({ preventScroll: true })
+      },
+      focusView: () => canvas.current?.focus({ preventScroll: true }),
       rake: () => {
         change({ ...pose.current, lamp: true, sideLight: !(pose.current.lamp && pose.current.sideLight) })
         propsRef.current.onPose(pose.current)
@@ -260,7 +268,10 @@ export const DiveCamera = forwardRef<DiveControls, Props>(function DiveCamera(pr
       )
         return
       const active = document.activeElement
-      if (active?.matches('input,select,textarea,[contenteditable=true]')) return
+      // Arrow keys select the layer in a focused radio group. Swimming keys still belong to the dive.
+      if (active?.matches('.nh-slate-options input[type=radio]')) {
+        if (e.code.startsWith('Arrow')) return
+      } else if (active?.matches('input,select,textarea,[contenteditable=true]')) return
       if (
         active !== c &&
         active !== document.body &&

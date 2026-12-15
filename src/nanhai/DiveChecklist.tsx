@@ -2,7 +2,7 @@ import { useId, useRef, type ReactNode } from 'react'
 import { Icon } from '../icons'
 import { degrees, type DiveLog } from './dive'
 import { bearingOf, lineLength } from './baseline'
-import { readingFor, tasks, taskStep, type TaskId, type Work } from './fieldwork'
+import { readingFor, taskComplete, tasks, type TaskId, type Work } from './fieldwork'
 
 const choiceKey = 'tanfang-nanhai-slate-choice'
 type Selection = { task: TaskId | null; resume: TaskId | null }
@@ -24,9 +24,22 @@ export function saveChoice(selection: Selection) {
   }
 }
 
+const phases: Record<TaskId, string> = {
+  base: '下潜布线',
+  finds: '瓷片调查',
+  original: '瓷片调查',
+  section: '清理取样',
+  samples: '清理取样',
+  measure: '清理取样',
+  recover: '托取返航',
+  wood: '托取返航',
+  basket: '托取返航',
+  steel: '选做观察',
+}
+
 const taskBriefs: Record<TaskId, string> = {
   base: '在绳脚固定零端，向北放出四米黄尺。',
-  wood: '给断木搭尺，沿黄尺找到尺带最短处。',
+  wood: '回程在黄尺东侧给断木搭尺，量垂距。',
   steel: '侧照左舷船板，标出钢钎入木的位置。',
   finds: '量瓷沿，再标出散片，两处都要登记。',
   original: '摆好方格框和比例尺，拍照或画草图。',
@@ -150,7 +163,8 @@ export function DiveChecklist({
 }) {
   const listId = useId()
   const toggle = useRef<HTMLButtonElement>(null)
-  const completed = tasks.filter((t) => !taskStep(t.id, work, log))
+  const completed = tasks.filter((t) => taskComplete(t.id, work, log))
+  const secondTube = work.compare || (work.tubes.length === 2 && !work.tubes[1].label)
   function close() {
     setOpen(false)
     toggle.current?.focus({ preventScroll: true })
@@ -170,7 +184,7 @@ export function DiveChecklist({
       }}
     >
       <header className="nh-check-heading">
-        <span><Icon name="book" size={18} />潜水手板</span>
+        <span><Icon name="book" size={18} />{work.handover ? '调查完成' : phases[current.id]}</span>
         <button
           type="button"
           ref={toggle}
@@ -179,7 +193,7 @@ export function DiveChecklist({
           className="nh-check-toggle"
           onClick={() => setOpen(!open)}
         >
-          任务清单{completed.includes(current) && !work.handover ? ' · 另选任务' : ''}
+          任务清单{completed.includes(current) && !(current.id === 'samples' && secondTube) && !work.handover ? ' · 另选任务' : ''}
           <small>主项 {completed.filter((t) => t.id !== 'steel').length} / {tasks.length - 1}</small>
           <Icon name="down" size={15} />
         </button>
@@ -198,7 +212,11 @@ export function DiveChecklist({
               }}
             >
               <span className="nh-choice-name">{t.name}</span>
-              <small>{completed.includes(t) ? '已完成' : t.id === 'steel' ? '选做' : '待完成'}</small>
+              <small>
+                {t.id === 'samples' && secondTube
+                  ? work.compare ? '对照样选做' : '对照样待签'
+                  : completed.includes(t) ? '已完成' : t.id === 'steel' ? '选做' : '待完成'}
+              </small>
               <span className="nh-choice-brief">{taskBriefs[t.id]}</span>
             </button>
           </li>

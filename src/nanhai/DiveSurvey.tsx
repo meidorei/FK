@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { sourceFor } from './catalog'
-import { degrees, sight, visibility, wrap, type Pose } from './dive'
+import { degrees, sight, visibility, wrap, type Pose, type Station } from './dive'
 import { bedDistance, fromLine, lineLength, reelPoint, type BedPoint } from './baseline'
 import { DiveCamera, lastView, type DiveControls } from './DiveCamera'
 import { DivePlan } from './DivePlan'
@@ -10,16 +10,17 @@ import { PlacementGuide, placeLabels } from './PlacementGuide'
 import { Handle, Sketch, Surface, ViewRecord } from './FieldTools'
 import {
   applyWork,
-  at,
   availableTask,
+  behindSection,
+  checkPlacement,
   contactGap,
+  faceSection,
   gapInstruction,
   farBreak,
   hitsPin,
   intersect,
   isPlacement,
   placementHeight,
-  placementIssue,
   loose,
   minTraceCm,
   pin,
@@ -27,20 +28,25 @@ import {
   project,
   readingFor,
   reachable,
+  reachLimit,
   rim,
   sampleLabel,
   sectionEvidence,
   xyz,
   shotIssue,
   stepFor,
+  tapeAlignment,
   tapeSite,
+  tapeSpan,
   targetFor,
   taskOf,
   tasks,
   taskStep,
+  tenth,
   traceIssue,
   traceProgress,
   wall,
+  wallPoint,
   type Layer,
   type Moment,
   type Operation,
@@ -56,19 +62,19 @@ import './dive.css'
 const guide: Record<Step, [title: string, explanation: string]> = {
   zero: [
     '在绳脚旁固定零端',
-    '先沿导向绳下潜。在绳脚旁的虚线圈里点选一块空泥面，再点「固定基线零端」。这就是量断木和瓷沿时的起点。',
+    '沿导向绳下潜。在绳脚旁的虚线圈里点选空泥面，再点「固定基线零端」。',
   ],
   orient: [
     '向北放出四米黄尺',
-    '带着尺盘向北游，让黄尺从断木和瓷沿之间穿过。接近四米时，在虚线区内点选落点，确认尺带拉直后点「固定四米端」。',
+    '向北游到虚线区，在里面点选落点。尺带拉直后点「固定四米端」。',
   ],
   woodHook: [
     '给断木搭尺',
-    '黄尺东侧有一截断木。游到断木靠近黄尺的一头，点「搭尺在断木上」，把第二把尺的零端搭在断口上。',
+    '在黄尺东侧找到断木。靠近它朝向黄尺的一头，点「搭尺在断木上」。',
   ],
   woodTape: [
     '量出断木到黄尺的垂距',
-    '沿黄尺点按或拖动另一端，看尺带长度怎样变化。两把尺垂直时，尺带最短。此时点「登记读数」，就能在图上标出断木。',
+    '沿黄尺拖动尺端。垂直时尺带最短，看到直角标记就能登记断木位置。',
   ],
   pin: [
     '看看钢钎插在哪里',
@@ -76,11 +82,11 @@ const guide: Record<Step, [title: string, explanation: string]> = {
   ],
   rimHook: [
     '找出瓷沿的断口',
-    '泥面上露出的一段弧线是半埋的瓷沿。游近后，点「搭尺在瓷沿断口」。记住靠黄尺的这个断口，复测时还要量同一处。',
+    '四米端旁有一段弧形瓷沿。靠近后点「搭尺在瓷沿断口」。记住这一端，复测时还要找它。',
   ],
   rimTape: [
     '量出瓷沿断口的位置',
-    '沿黄尺移动尺端，等尺带最短时点「登记读数」。黄尺上的刻度和断口到黄尺的垂距，一起确定了断口在图上的位置。',
+    '点按或拖动黄尺上的尺端。两尺垂直时尺带最短，看到直角标记再点「登记读数」。',
   ],
   loose: [
     '单独标记散落瓷片',
@@ -100,7 +106,7 @@ const guide: Record<Step, [title: string, explanation: string]> = {
   ],
   clean: [
     '清出瓷沿和泥壁的交界',
-    '从浅色的瓷沿开始，按住拖动，扫开弧线上的浮泥。再向北扫到泥壁底部，留下竖直的壁面看泥层。点「检查接触线」找缺口，清出连续的一段就能停手。',
+    '沿浅色瓷沿拖动，再扫到北侧泥壁底部。点「检查接触线」找缺口，连成一段后停手。',
   ],
   trace: [
     '描出两层泥的分界',
@@ -112,11 +118,11 @@ const guide: Record<Step, [title: string, explanation: string]> = {
   ],
   sample: [
     '在泥层内取样',
-    '先选想了解的泥层。沿着刚画的实线往上找细泥，往下找含砂的泥。在选定的那一层中间点一下，把管口放到露出的泥壁上，避开交界和壁脚的散泥。',
+    '选一层，在泥壁高亮处点一下。实线上方是细泥，下方含砂。避开交界和壁脚的散泥。',
   ],
   label: [
     '把管签和取样孔对上',
-    '选出和泥样层位相符的管签，再点泥壁上刚留下的取样孔。这样，管签就能对应到图上的位置和距壁顶的深度。',
+    '选出与泥样层位相符的管签，再点泥壁上圈出的取样孔，记下原位和深度。',
   ],
   atB: [
     '换到黄尺的四米端',
@@ -136,7 +142,7 @@ const guide: Record<Step, [title: string, explanation: string]> = {
   ],
   tray: [
     '把承托盘送到散片下方',
-    '托盘要先托住整块瓷片，保护脆弱的断面。沿海床拖动盘边，把盘推到散片正下方，也可以直接点按要推到的位置。',
+    '点浅色散片，或沿箭头把托盘拖到散片下方。用盘底托稳瓷片，保护脆弱的断面。',
   ],
   lift: [
     '连盘托起散片',
@@ -148,7 +154,7 @@ const guide: Record<Step, [title: string, explanation: string]> = {
   ],
   basket: [
     '把样管和容器放入回收篮',
-    '沿黄尺游回零端，在导向绳旁找到回收篮。核对样管和容器的标签后，点「把容器放入回收篮」，将它们一起交给水面组。',
+    '沿黄尺游回零端。核对样管和容器的标签，在导向绳旁点「把容器放入回收篮」。',
   ],
   send: [
     '通知水面组收篮',
@@ -234,6 +240,27 @@ const stepTool: Partial<Record<Step, string>> = {
   done: '交接手记',
 }
 const cardinal = (a: number) => headings[Math.round(degrees(a) / 45) % 8]
+function navigationHint(pose: Pose, target: Station, aspect: number) {
+  const point = project(pose, xyz(target), aspect)
+  const inFrame = point && point.u > 0.035 && point.u < 0.965 && point.v > 0.065 && point.v < 0.9
+  if (inFrame && reachable(pose, target)) return null
+  const name = target.name
+  const bearing = sight(pose, target)
+  const horizontal = Math.hypot(target.east - pose.x, target.north - pose.z)
+  const direction = wrap(bearing.yaw - pose.yaw)
+  // Leave room for the last metre of approach instead of alternating between descent and swimming.
+  const outOfReach = bearing.range > reachLimit(pose)
+  if (outOfReach && Math.hypot(pose.h - target.height, 1) > reachLimit(pose))
+    return { text: '离底太高，按住 E 或右下角的「－」下潜。', turn: false }
+  if (Math.abs(direction) > 0.82 || (point && (point.u < 0.035 || point.u > 0.965)))
+    return { text: '向' + (direction > 0 ? '右' : '左') + '转头，朝' + cardinal(bearing.yaw) + '找' + name + '。', turn: true }
+  if (outOfReach)
+    return {
+      text: '向' + cardinal(bearing.yaw) + '游近' + name + '，水平距离 ' + horizontal.toFixed(1) + ' m。',
+      turn: !inFrame || Math.abs(direction) > 0.15,
+    }
+  return { text: bearing.pitch < pose.pitch ? '再向下看一点。' : '把视线稍微抬高。', turn: true }
+}
 function draftText() {
   try {
     return JSON.parse(sessionStorage.getItem('nanhai-handover-draft') ?? '{}') as {
@@ -331,32 +358,35 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
     [previewFoot, setPreviewFoot] = useState<number | null>(null)
   const [previewTray, setPreviewTray] = useState<number | null>(null)
   const [previewCells, setPreviewCells] = useState<number[] | null>(null)
-  const [failedChecks, setFailedChecks] = useState(0)
   const [showGap, setShowGap] = useState(false)
   const [drop, setDrop] = useState<{ tool: Placement; point: BedPoint } | null>(null)
   const [pencil, setPencil] = useState<Moment | null>(null),
     [uncertain, setUncertain] = useState(false)
-  const [layer, setLayer] = useState<Layer>('上层'),
+  const [selectedLayer, setLayer] = useState<Layer>('上层'),
     [tag, setTag] = useState<Layer>('上层')
+  const layer = w.compare ? (w.tubes[0]?.layer === '上层' ? '下层' : '上层') : selectedLayer
   const [draft, setDraft] = useState(draftText),
     [full, setFull] = useState(false)
   const tap = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number } | null>(null)
   const lastTap = useRef<{ x: number; y: number; time: number } | null>(null)
-  const target = targetFor(step, w),
-    targetName = target.name || '方格框',
-    near = reachable(pose, target),
-    bearing = sight(pose, target)
+  const target = targetFor(step, w)
+  const near = reachable(pose, target)
   const working = !doneChoice && !blocked
   const placing = working && isPlacement(step) ? step : null
   const point = placing && drop?.tool === placing ? drop.point : null
-  const dropIssue = placing && point ? placementIssue(placing, point, w, pose) : ''
+  const placement = placing && point ? checkPlacement(placing, point, w, pose) : null
+  const dropIssue = placement?.issue ?? ''
+  const navigationTarget = placement?.target ?? target
+  const controlsAbove = !!placing && (project(pose, xyz(navigationTarget), aspect)?.v ?? 0) > 0.72
   const recordStep = working && (step === 'before' || step === 'after') ? step : null
   const drawing =
     !!recordStep && (pencil === recordStep || (pencil === null && w.sketches[recordStep].length > 0))
   const [photographInstead, setPhotographInstead] = useState<Moment | null>(null)
   const sketching = drawing && photographInstead !== recordStep
   const progress = step === 'trace' ? traceProgress(w.trace) : null
-  const [title, explanation] = stepGuide(step, !!w.relaying, sketching, !!progress?.ready)
+  const [title, explanation] = step === 'sample' && w.compare
+    ? ['另取' + layer + '对照样', '第一管已登记。在高亮的' + layer + '取样，或取消本次对照。']
+    : stepGuide(step, !!w.relaying, sketching, !!progress?.ready)
   const evidence = taskEvidence(topic.id, w, old)
   const showProgress = working && ['orient', 'loose', 'clean', 'sample', 'label'].includes(step)
   const before = w.records.before
@@ -370,6 +400,8 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
       : null
   const tape =
     working && (step === 'woodTape' || step === 'rimTape' || step === 'repeatTape') ? sceneTape : null
+  const alignment = tape && tapeAlignment(w, foot)
+  const aligned = alignment === 'aligned'
   const gap = step === 'clean' ? contactGap(w.cells) : undefined
   const contact = gap === undefined
   const mode = tape
@@ -384,7 +416,15 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
   const moment = recordStep ?? 'before'
   const lastRepeat = w.repeats.at(-1),
     tube = w.tubes.at(-1)
-  const direction = wrap(bearing.yaw - pose.yaw)
+  const hole = working && near && step === 'label' && tube && !behindSection(pose)
+    ? project(pose, wallPoint(tube.point), aspect)
+    : null
+  const span = tape && tapeSpan(w)
+  const optionalTube = step === 'sample' && w.compare
+  const showCompare =
+    !w.handover && !['inBasket', 'sent'].includes(w.recovery) &&
+    w.tubes.length === 1 && tube?.label && reachable(pose, wall) &&
+    ((working && step === 'atB') || (doneChoice && topic.id === 'samples'))
   useEffect(() => {
     setPreviewFoot(null)
     setPreviewTray(null)
@@ -392,7 +432,6 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
     setDrop(null)
     setFeedback('')
     setUncertain(false)
-    setFailedChecks(0)
     setShowGap(false)
   }, [step, choice])
   useEffect(() => {
@@ -402,11 +441,8 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
     saveChoice(selection)
   }, [selection])
   useEffect(() => {
-    if (failedChecks < 2) return
-    setShowGap(true)
-    const timer = window.setTimeout(() => setShowGap(false), 9000)
-    return () => window.clearTimeout(timer)
-  }, [failedChecks])
+    setFeedback('')
+  }, [pose.x, pose.z, pose.h, pose.yaw, pose.pitch, pose.lamp, pose.turbid])
   useEffect(() => {
     if (!notice) return
     const timer = window.setTimeout(() => setNotice(''), 4500)
@@ -445,7 +481,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
     return next.work !== w
   }
   function checkContact() {
-    if (!send({ op: 'stop' }) && !contact) setFailedChecks((count) => count + 1)
+    if (!send({ op: 'stop' }) && !contact) setShowGap(true)
   }
   function selectPen(dashed: boolean) {
     setUncertain(dashed)
@@ -499,25 +535,23 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
     cam.current?.rake()
     setFeedback('')
   }
-  let hint = feedback || notice || dropIssue
-  if (working && near && step === 'clean') {
+  // Explain a nearby misplaced tool first. Once the diver turns away, guide them back to the work area.
+  const navigation = working && step !== 'done' && step !== 'finish' && !(placement?.near && !placement.target)
+    ? navigationHint(pose, navigationTarget, aspect)
+    : null
+  let hint = navigation?.text || feedback || dropIssue || ''
+  if (working && near && !navigation && step === 'clean') {
     if (contact) hint = '瓷沿和壁脚已经露出一段连续交界。点「停手，保留剖面」转到描线。'
     else if (showGap && gap !== undefined && pose.silt <= 0.65) hint = gapInstruction(gap)
+    else if (pose.silt > 0.65) hint = '悬停片刻，等浮泥沉下去再轻扫。'
   }
-  if (!hint && working && step === 'end' && lastRepeat)
-    hint = '偏差 ' + lastRepeat.delta.toFixed(2) + ' m，重新选靠黄尺的断口。'
-  const projected = project(pose, xyz(target), aspect)
-  const inFrame =
-    projected && projected.u > 0.035 && projected.u < 0.965 && projected.v > 0.065 && projected.v < 0.9
-  if (!hint && working && (!near || !inFrame) && step !== 'done' && step !== 'finish') {
-    if (step === 'zero' && pose.h > 1.65) hint = '按住 E 或右下角的「－」下潜。'
-    else if (Math.abs(direction) > 0.82 || (projected && (projected.u < 0.035 || projected.u > 0.965)))
-      hint =
-        '向' + (direction > 0 ? '右' : '左') + '转头，朝' + cardinal(bearing.yaw) + '找' + targetName + '。'
-    else if (bearing.range > (pose.turbid ? 1.35 : 1.85))
-      hint = '向' + cardinal(bearing.yaw) + '游近' + targetName + '，约 ' + bearing.range.toFixed(1) + ' m。'
-    else hint = bearing.pitch < pose.pitch ? '再向下看一点。' : '把视线稍微抬高。'
+  if (!hint && working && (step === 'sample' || step === 'label') && behindSection(pose)) hint = faceSection
+  if (working && step === 'end' && lastRepeat) {
+    const retry = lastRepeat.end === 'rim' ? '断口选对了，再搭尺量一次垂距。' : '重新选靠黄尺的断口。'
+    hint = '上次偏差 ' + lastRepeat.delta.toFixed(2) + ' m。' + (hint || retry)
   }
+  if (!hint && tape && !aligned)
+    hint = '尺带还斜着，往' + (alignment === 'towardsEnd' ? '四米端' : '零端') + '移。'
   if (!hint && working && near && traceHint) hint = traceHint
   if (!hint && recordStep && !sketching && near)
     hint = shotIssue(pose, aspect, step === 'after' ? w.records.before : undefined, w.scaleAt)
@@ -538,6 +572,11 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
         tap.current = null
       }}
       onPointerUpCapture={(e) => {
+        // A touch can reveal a button under the finger before the browser synthesizes its click.
+        if (e.pointerType === 'touch' && (e.target as Element).closest('.nh-dive-canvas,.nh-work-surface')) {
+          lastTap.current = { x: e.clientX, y: e.clientY, time: performance.now() }
+          return
+        }
         const start = tap.current
         if (!start || start.id !== e.pointerId) return
         tap.current = null
@@ -600,6 +639,15 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
             tape={sceneTape}
             onTap={(view, point, width, height, travel) => {
               if (w.handover) return false
+              if (working && near && mode) {
+                if (mode === 'sample' || mode === 'label') {
+                  setFeedback(behindSection(view) ? faceSection : mode === 'sample'
+                    ? '请点保留泥壁上的高亮处，避开壁脚的散泥。'
+                    : '请点泥壁上圈出的取样孔。')
+                } else if (mode === 'slide') setFeedback('点箭头指向的浅色散片，或拖动盘边。')
+                else if (mode === 'tape') setFeedback('沿黄尺的虚线区移动尺端，也可以在手板上微调。')
+                return true
+              }
               if (hitsPin(view, point, width, height)) {
                 markPin()
                 return true
@@ -642,6 +690,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                 key={step}
                 mode={mode}
                 work={w}
+                tapeFoot={tape?.foot}
                 pose={pose}
                 aspect={aspect}
                 uncertain={uncertain}
@@ -653,14 +702,15 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                 onSlide={mode === 'slide' ? setPreviewTray : setPreviewFoot}
                 onBrush={setPreviewCells}
                 onDisturb={(n) => cam.current?.disturb(n)}
+                focusView={() => cam.current?.focusView()}
               />
             )}
             {!w.handover &&
               sceneSteps.map((s) => {
-                if (prerequisite(s, w, old)) return null
+                if (prerequisite(s, w, old) || (working && near && mode)) return null
                 const direct = touches[s as Touch],
                   active = s === step && !doneChoice
-                const label = direct ?? (!active && !(working && near && mode) ? toolHandles[s] : undefined)
+                const label = direct ?? (!active ? toolHandles[s] : undefined)
                 if (!label) return null
                 return (
                   <Handle
@@ -669,7 +719,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                     pose={pose}
                     aspect={aspect}
                     title={label}
-                    compact={!active && s !== 'pin'}
+                    compact={!active && (s !== 'pin' || near)}
                     onUse={() => (direct ? touch(s as Touch) : choose(taskOf(s).id))}
                   />
                 )
@@ -695,13 +745,12 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                 />
               </>
             )}
-            {working && step === 'sample' && (
-              <Handle
-                at={at([-1.13, 0.04, 3.02])}
-                pose={pose}
-                aspect={aspect}
-                title="试取散泥"
-                onUse={() => send({ op: 'sample', point: { u: -1, v: 1 }, layer })}
+            {hole && tube && hole.u > 0 && hole.u < 1 && hole.v > 0 && hole.v < 1 && (
+              <button
+                className="nh-hole"
+                aria-label="在取样孔核对管签"
+                style={{ left: hole.u * 100 + '%', top: hole.v * 100 + '%' }}
+                onClick={() => send({ op: 'label', point: tube.point, label: sampleLabel(tag) })}
               />
             )}
             {notice && (
@@ -711,7 +760,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
               </div>
             )}
             {(near || !!point) && working && (
-              <div className="nh-tool-action">
+              <div className="nh-tool-action" data-above={controlsAbove}>
                 {placing && (
                   <div className="nh-place-controls">
                     <button
@@ -736,7 +785,10 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                   </div>
                 )}
                 {tape && (
-                  <button onClick={() => send({ op: 'read' })}>
+                  <button
+                    disabled={previewFoot !== null || (!aligned && step !== 'repeatTape')}
+                    onClick={() => send({ op: 'read' })}
+                  >
                     登记读数 · {bedDistance(tape.site, tape.anchor).toFixed(2)} m
                   </button>
                 )}
@@ -790,7 +842,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                   <h2>{topic.name}</h2>
                   {doneChoice || step === 'done' ? (
                     <span><Icon name="check" size={15} />已完成</span>
-                  ) : topic.id === 'steel' ? (
+                  ) : topic.id === 'steel' || optionalTube ? (
                     <span>选做</span>
                   ) : (
                     <span>第 {steps.indexOf(step) + 1} / {steps.length} 步</span>
@@ -819,8 +871,16 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
               )}
               {hint && (
                 <p className="nh-feedback" role="status">
-                  <Icon name="compass" size={17} />{hint}
+                  <Icon name="compass" size={17} /><span>{hint}</span>
+                  {navigation?.turn && (
+                    <button className="nh-small" onClick={() => cam.current?.lookAt(navigationTarget)}>
+                      转向目标
+                    </button>
+                  )}
                 </p>
+              )}
+              {working && step === 'pin' && (
+                <button className="nh-small" onClick={() => choose(null)}>跳过，返回主线</button>
               )}
               {placing === 'orient' && w.baseline && (
                 <p className="nh-payout">
@@ -846,15 +906,30 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                 </small>
               )}
               {tape && (
-                <div className="nh-reading">
-                  <span>
-                    {step === 'repeatTape' ? '从末端' : '从零点'}{' '}
-                    <b>{(step === 'repeatTape' ? lineLength - tape.foot : tape.foot).toFixed(1)} m</b>
-                  </span>
-                  <span>
-                    尺带 <b>{bedDistance(tape.site, tape.anchor).toFixed(2)} m</b>
-                  </span>
-                </div>
+                <>
+                  <div className="nh-reading">
+                    <span>
+                      {step === 'repeatTape' ? '从末端' : '从零点'}{' '}
+                      <b>{(step === 'repeatTape' ? lineLength - tape.foot : tape.foot).toFixed(1)} m</b>
+                    </span>
+                    <span>尺带 <b>{bedDistance(tape.site, tape.anchor).toFixed(2)} m</b></span>
+                    {aligned && <strong>∟ 已垂直</strong>}
+                  </div>
+                  {near && span && (
+                    <div className="nh-adjust" role="group" aria-label="微调尺端">
+                      {([-1, 1] as const).map((dir) => (
+                        <button
+                          key={dir}
+                          className="nh-small"
+                          disabled={previewFoot !== null || (dir < 0 ? foot <= tenth(span.min) : foot >= tenth(span.max))}
+                          onClick={() => send({ op: 'foot', foot: tenth(foot + dir / 10) })}
+                        >
+                          往{dir < 0 ? '零端' : '四米端'}移一格
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
               {recordStep && (
                 <div className="nh-slate-tools">
@@ -890,6 +965,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                         ghost={overlaySketch ? w.sketches.before : []}
                         uncertain={uncertain}
                         onLine={(line) => send({ op: 'line', moment, line })}
+                        focusView={() => cam.current?.focusView()}
                       />
                       <PenTools
                         uncertain={uncertain}
@@ -938,12 +1014,25 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                   </button>
                 </div>
               )}
-              {working && step === 'sample' && (
+              {working && optionalTube && (
+                <button
+                  className="nh-small"
+                  onClick={() => {
+                    if (send({ op: 'compare', cancel: true })) choose(destination)
+                  }}
+                >
+                  取消对照样
+                </button>
+              )}
+              {working && step === 'sample' && !w.compare && (
                 <SlateOptions<Layer>
                   heading="目标泥层"
                   options={['上层', '下层']}
                   value={layer}
-                  onChange={setLayer}
+                  onChange={(value) => {
+                    setLayer(value)
+                    setFeedback('')
+                  }}
                 />
               )}
               {working && step === 'label' && tube && (
@@ -951,7 +1040,10 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                   heading={'管签 · 距泥壁顶 ' + tube.depth.toFixed(1) + ' cm'}
                   options={['上层', '下层']}
                   value={tag}
-                  onChange={setTag}
+                  onChange={(value) => {
+                    setTag(value)
+                    setFeedback('')
+                  }}
                   label={sampleLabel}
                 />
               )}
@@ -970,22 +1062,17 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                   <ViewRecord item={before} />
                 </figure>
               )}
-              {!w.handover &&
-                !w.compare &&
-                !['inBasket', 'sent'].includes(w.recovery) &&
-                w.tubes.length === 1 &&
-                tube?.label &&
-                reachable(pose, wall) && (
-                  <button
-                    className="nh-small"
-                    onClick={() => {
-                      setLayer(tube?.layer === '上层' ? '下层' : '上层')
-                      if (send({ op: 'compare' })) choose('samples')
-                    }}
-                  >
-                    另取一管对照样
-                  </button>
-                )}
+              {showCompare && (
+                <button
+                  className="nh-small"
+                  onClick={() => {
+                    if (w.compare || send({ op: 'compare' }))
+                      choose('samples', destination ?? (working ? choice : null))
+                  }}
+                >
+                  {w.compare ? '继续对照样' : '另取一管对照样'}<small aria-hidden="true">选做</small>
+                </button>
+              )}
               {working && step === 'finish' && (
                 <div className="nh-handover">
                   {(
@@ -1024,9 +1111,9 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
           <section className="nh-map-page" aria-label="现场测绘图">
             <div className="nh-map-caption">
               <h2>基线测绘图</h2>
-              <span><i aria-hidden="true" />你的位置与朝向</span>
+              <span><i aria-hidden="true" />你的位置与朝向{navigation && '　◎ 目标'}</span>
             </div>
-            <DivePlan log={old} pose={pose} work={w} />
+            <DivePlan log={old} pose={pose} work={w} target={navigation ? navigationTarget : undefined} />
           </section>
         </div>
       </div>

@@ -165,6 +165,7 @@
   bottom: 15px;
   display: grid;
   gap: 3px;
+  pointer-events: none;
 }
 .nh-dive-pad {
   left: 16px;
@@ -188,6 +189,7 @@
 }
 .nh-dive-pad button,
 .nh-dive-height button {
+  pointer-events: auto;
   display: grid;
   place-items: center;
   width: 36px;
@@ -377,6 +379,15 @@
   color: #594526;
   background: #eae1c9;
 }
+.nh-feedback .nh-small {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  border-color: #8b7b58;
+  background: #fff7de;
+  color: #4a391d;
+  padding-inline: 8px;
+}
 .nh-handboard .nh-entry-record {
   padding-top: 10px;
   border-top: 1px solid #cdd2c5;
@@ -521,8 +532,10 @@
   gap: 4px;
   align-items: center;
 }
-.nh-place-controls button:disabled {
-  opacity: 0.55;
+.nh-tool-action button:disabled,
+.nh-adjust button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 .nh-scene-notice {
   position: absolute;
@@ -614,8 +627,19 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
+  /* On narrow screens the action bar spans empty space over the seabed. */
+  pointer-events: none;
+}
+.nh-tool-action[data-above='true'] {
+  top: 64px;
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  width: max-content;
+  transform: translateX(-50%);
 }
 .nh-tool-action button {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -650,6 +674,57 @@
 .nh-pick.slide {
   fill: #ded0a019;
   cursor: ew-resize;
+}
+.nh-pick.slide {
+  stroke: transparent;
+  fill: transparent;
+  cursor: pointer;
+}
+.nh-tool-guide {
+  pointer-events: none;
+  fill: none;
+  stroke: #ffe29a;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px #12201e);
+}
+.nh-tool-guide > polyline,
+.nh-tool-guide circle {
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+.nh-tool-guide .nh-right-angle {
+  stroke: #c2ffda;
+}
+.nh-sample-band {
+  pointer-events: none;
+  fill: #ffdf7252;
+  stroke: #ffe19a;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.nh-hole {
+  position: absolute;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.nh-hole::after {
+  content: '';
+  width: 21px;
+  height: 21px;
+  border: 2px solid #ffe59e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #3d351c, inset 0 0 0 1px #3d351c;
+}
+.nh-hole:hover::after,
+.nh-hole:focus-visible::after {
+  background: #ffea9a55;
 }
 .nh-pick.trace {
   fill: transparent;
@@ -726,12 +801,28 @@
 .nh-reading {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
   background: #d8e0cf;
   font: 12px var(--sans);
   padding: 8px;
 }
 .nh-reading b {
   font: 600 14px var(--mono);
+}
+.nh-reading strong {
+  color: #13583d;
+  font-size: 13px;
+}
+.nh-adjust {
+  display: flex;
+  gap: 6px;
+}
+.nh-adjust .nh-small {
+  flex: 1;
+  padding-inline: 4px;
+  min-height: 36px;
 }
 .nh-slate-tools {
   display: flex;

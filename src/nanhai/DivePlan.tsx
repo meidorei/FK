@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { loose, pin, readingFor, ropeFoot, type Work } from './fieldwork'
-import { water, type DiveLog, type Pose, type SiteId } from './dive'
+import { water, type DiveLog, type Pose, type SiteId, type Station } from './dive'
 import { fromLine, lineEnds } from './baseline'
 
 // Both the slate and the archive use the same local, orthographic plan in metres.
-export function DivePlan({ log, pose, work }: { log: DiveLog; pose?: Pose; work: Work }) {
+export function DivePlan({ log, pose, work, target }: { log: DiveLog; pose?: Pose; work: Work; target?: Station }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const live = !!pose
   const [height, setHeight] = useState(264)
@@ -97,6 +97,16 @@ export function DivePlan({ log, pose, work }: { log: DiveLog; pose?: Pose; work:
       ctx.fillText(name, px(point.north) + 8, py(point.east) + (point === pin ? 10 : -10))
     }
     if (pose) {
+      if (target) {
+        ctx.beginPath()
+        ctx.arc(px(target.north), py(target.east), 14, 0, 2 * Math.PI)
+        ctx.strokeStyle = '#fff6d9'
+        ctx.lineWidth = 7
+        ctx.stroke()
+        ctx.strokeStyle = '#98521c'
+        ctx.lineWidth = 3
+        ctx.stroke()
+      }
       const x = px(pose.z),
         y = py(pose.x)
       ctx.save()
@@ -128,14 +138,15 @@ export function DivePlan({ log, pose, work }: { log: DiveLog; pose?: Pose; work:
     ctx.fillRect(18, h - 34, 2, 8)
     ctx.fillRect(18 + scale, h - 34, 2, 8)
     ctx.fillText('1 m', 23, h - 44)
-  }, [height, log, pose, work])
+  }, [height, log, pose, work, target])
   return (
     <canvas
       ref={canvas}
       className="nh-dive-plan"
       role="img"
       aria-label={
-        pose ? '基线测绘图，三角表示潜水员，发现点来自亲手登记' : '原位测绘图，按登记的里程、垂距和方位绘制'
+        pose ? '基线测绘图，三角表示潜水员，发现点来自亲手登记' + (target ? '，圆圈指向' + target.name : '')
+          : '原位测绘图，按登记的里程、垂距和方位绘制'
       }
     />
   )

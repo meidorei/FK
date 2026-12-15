@@ -1,8 +1,11 @@
 import { useId, useRef, useState, type PointerEvent as Pointer } from 'react'
 import { clamp, type Pose, type Station, type WorldPoint } from './dive'
-import { fromLine, lineLength, onLine } from './baseline'
+import { fromLine, onLine } from './baseline'
 import {
   bedPoint,
+  behindSection,
+  boundary,
+  exposed,
   inUnit,
   intersect,
   loose,
@@ -10,15 +13,19 @@ import {
   project,
   reachable,
   rim,
+  sampleMargin,
   sectionZ,
   sketchPoint,
   sweptCells,
-  tapeSite,
+  tapeAlignment,
+  tapeSpan,
+  tenth,
   traceMarkers,
   traceSegment,
   tray,
   wallPoint,
   xyz,
+  type Layer,
   type Line,
   type Operation,
   type RecordView,
@@ -65,6 +72,7 @@ export function Sketch({
   editable = false,
   uncertain = false,
   onLine,
+  focusView,
 }: {
   lines: Line[]
   ghost?: Line[]
@@ -72,6 +80,7 @@ export function Sketch({
   editable?: boolean
   uncertain?: boolean
   onLine?(l: Line): void
+  focusView?(): void
 }) {
   const grid = useId().replaceAll(':', ''),
     svg = useRef<SVGSVGElement>(null)
@@ -112,7 +121,9 @@ export function Sketch({
       tabIndex={editable ? 0 : undefined}
       onPointerDown={(e) => {
         if (!editable || e.button !== 0 || stroke.current) return
-        e.currentTarget.focus({ preventScroll: true })
+        e.preventDefault()
+        keyStart.current = null
+        focusView?.()
         e.currentTarget.setPointerCapture(e.pointerId)
         const point = uv(e)
         stroke.current = { id: e.pointerId, points: [point] }
@@ -138,6 +149,13 @@ export function Sketch({
       onLostPointerCapture={() => end()}
       onKeyDown={(e) => {
         if (!editable) return
+        if (e.key === 'Escape') {
+          keyStart.current = null
+          setPending([])
+          e.preventDefault()
+          focusView?.()
+          return
+        }
         const delta = 0.045
         let point = cursor
         if (e.key === 'ArrowLeft') point = { ...cursor, u: clamp(cursor.u - delta, 0, 1) }
@@ -202,9 +220,32 @@ const names: Record<SurfaceMode, string> = {
   label: '在剖面标记取样孔',
   slide: '将承托盘送入瓷片下方',
 }
+// Follow the exposed wall, including gaps in the mud. Never suggest a mixed sample.
+function sampleBands(work: Work, layer: Layer) {
+  const bands: UV[][] = []
+  const upper = layer === '上层'
+  const offset = (upper ? -1 : 1) * (sampleMargin + 0.025)
+  const v = upper ? 0.06 : 0.94
+  const open = (column: number) => exposed(work, (column + 0.5) / patch.cols)
+  for (let i = 0; i < patch.cols;) {
+    if (!open(i)) {
+      i++
+      continue
+    }
+    const start = i
+    while (i < patch.cols && open(i)) i++
+    const edge = Array.from({ length: (i - start) * 4 + 1 }, (_, j) => {
+      const u = (start + j / 4) / patch.cols
+      return { u, v: boundary(u) + offset }
+    })
+    bands.push([...edge, { u: i / patch.cols, v }, { u: start / patch.cols, v }])
+  }
+  return bands
+}
 export function Surface({
   mode,
   work,
+  tapeFoot,
   pose,
   aspect,
   uncertain,
@@ -216,13 +257,15 @@ export function Surface({
   onSlide,
   onBrush,
   onDisturb,
+  focusView,
 }: {
   mode: SurfaceMode
   work: Work
+  tapeFoot?: number
   pose: Pose
   aspect: number
   uncertain: boolean
-  layer: '上层' | '下层'
+  layer: Layer
   label: string
   issue(text: string): void
   brushGap?: number
@@ -230,6 +273,7 @@ export function Surface({
   onSlide(foot: number | null): void
   onBrush(cells: number[] | null): void
   onDisturb(n: number): void
+  focusView(): void
 }) {
   const ref = useRef<SVGSVGElement>(null),
     stroke = useRef<{ id: number; points: UV[] } | null>(null)
@@ -238,10 +282,7 @@ export function Surface({
     [keyCursor, setKeyCursor] = useState<UV>(markers[0] ?? { u: 0.5, v: 0.5 })
   const startKey = useRef<UV | null>(null)
   const section = ['trace', 'sample', 'label'].includes(mode)
-  const s = tapeSite(work)
-  const along = onLine(work.baseline, s).along
-  const minZ = Math.max(0, along - 0.65),
-    maxZ = Math.min(lineLength, along + 0.65)
+  const { min: minZ, max: maxZ, across } = tapeSpan(work)
   function point(q: UV): WorldPoint {
     if (section) return wallPoint(q)
     if (mode === 'brush') return bedPoint(q)
@@ -269,11 +310,13 @@ export function Surface({
       const p = onLine(work.baseline, { east: hit[0], north: hit[2] })
       return { u: (p.along - minZ) / (maxZ - minZ), v: 0.5 + p.across / 0.21 }
     }
-    if (mode === 'slide')
-      return {
-        u: (hit[0] - tray.east) / (loose.east - tray.east),
-        v: 0.5 + (hit[2] - tray.north) / 0.16,
-      }
+    if (mode === 'slide') {
+      // The sherd straddles the end of the track. A tap anywhere on it means full support.
+      const u = (hit[0] - tray.east) / (loose.east - tray.east)
+      if (Math.hypot(hit[0] - loose.east, hit[2] - loose.north) <= 0.105) return { u: 1, v: 0.5 }
+      if (Math.abs(hit[2] - tray.north) > 0.13) return null
+      return { u: clamp(u, 0, 1), v: 0.5 }
+    }
     return {
       u: (hit[0] - patch.left) / (patch.right - patch.left),
       v: (hit[2] - patch.front) / (patch.back - patch.front),
@@ -312,11 +355,12 @@ export function Surface({
   function screen(q: UV) {
     return project(pose, point(q), aspect)
   }
+  const [left, right, top, bottom] = mode === 'slide' ? [-0.7, 1.6, -0.31, 1.31] : [0, 1, 0, 1]
   const corners = [
-    { u: 0, v: 0 },
-    { u: 1, v: 0 },
-    { u: 1, v: 1 },
-    { u: 0, v: 1 },
+    { u: left, v: top },
+    { u: right, v: top },
+    { u: right, v: bottom },
+    { u: left, v: bottom },
   ].map(screen)
   if (corners.some((c) => !c)) return null
   function projected(points: UV[]) {
@@ -325,6 +369,23 @@ export function Surface({
       .filter((q): q is UV => !!q)
       .map(xy)
       .join(' ')
+  }
+  function tapeGuide(foot: number) {
+    const u = (foot - minZ) / (maxZ - minZ)
+    const mark = screen({ u, v: 0.5 })
+    if (!mark) return null
+    const end = u + (foot > 3.9 ? -0.08 : 0.08) / (maxZ - minZ)
+    const v = 0.5 + Math.sign(across) * 0.08 / 0.21
+    return (
+      <g className="nh-tool-guide" aria-hidden="true">
+        <g transform={`translate(${xy(mark)}) scale(${1 / aspect} 1)`}>
+          <circle r="12" />
+        </g>
+        {tapeAlignment(work, foot) === 'aligned' && (
+          <polyline className="nh-right-angle" points={projected([{ u: end, v: 0.5 }, { u: end, v }, { u, v }])} />
+        )}
+      </g>
+    )
   }
   const pointMark = (q: UV, color: string, key: string) => {
     const t = screen(q)
@@ -355,11 +416,12 @@ export function Surface({
           const q = read(e)
           if (!q || !inUnit(q)) return
           e.preventDefault()
-          e.currentTarget.focus({ preventScroll: true })
+          focusView()
           e.currentTarget.setPointerCapture(e.pointerId)
           startKey.current = null
           stroke.current = { id: e.pointerId, points: [q] }
           setDraft([q])
+          if (mode === 'tape') onSlide(tenth(minZ + q.u * (maxZ - minZ)))
         }}
         onPointerMove={(e) => {
           const old = stroke.current
@@ -375,14 +437,14 @@ export function Surface({
           }
           old.points.push(q)
           setDraft([...old.points])
-          if (mode === 'tape') onSlide(Math.round((minZ + q.u * (maxZ - minZ)) * 10) / 10)
+          if (mode === 'tape') onSlide(tenth(minZ + q.u * (maxZ - minZ)))
           else if (mode === 'slide') onSlide(q.u)
           else if (mode === 'brush' && pose.silt <= 0.65)
             onBrush(sweptCells(old.points).filter((c) => c < 32))
         }}
         onPointerUp={(e) => {
           if (stroke.current?.id !== e.pointerId) return
-          if (mode === 'trace') {
+          if (mode === 'trace' || mode === 'slide' || mode === 'tape') {
             const q = read(e)
             if (q && inUnit(q)) stroke.current.points.push(q)
           }
@@ -391,6 +453,14 @@ export function Surface({
         onPointerCancel={() => end(true)}
         onLostPointerCapture={() => end()}
         onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            startKey.current = null
+            setDraft([])
+            issue('')
+            focusView()
+            e.preventDefault()
+            return
+          }
           let q = keyCursor
           const d = 0.09
           if (e.key === 'ArrowLeft') q = { ...q, u: clamp(q.u - d, 0.01, 0.99) }
@@ -413,6 +483,16 @@ export function Surface({
           if (startKey.current) setDraft([startKey.current, q])
         }}
       />
+      {mode === 'sample' && !behindSection(pose) && sampleBands(work, layer).map((band, i) => (
+        <polygon className="nh-sample-band" key={i} points={projected(band)} />
+      ))}
+      {mode === 'slide' && (
+        <g className="nh-tool-guide" aria-hidden="true">
+          <polyline points={projected([{ u: work.slide, v: 0.5 }, { u: 0.9, v: 0.5 }])} />
+          <polyline points={projected([{ u: 0.68, v: 0.28 }, { u: 0.9, v: 0.5 }, { u: 0.68, v: 0.72 }])} />
+        </g>
+      )}
+      {mode === 'tape' && tapeFoot !== undefined && tapeGuide(tapeFoot)}
       {mode === 'brush' && brushGap !== undefined && (
         <polygon
           className="nh-brush-gap"

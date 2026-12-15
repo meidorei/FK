@@ -94,9 +94,12 @@ class Diver {
     await this.use('搭尺在断木上')
     await this.step('woodTape')
     await this.look([0, 0.09, 1.55])
-    await this.read()
-    await expect(this.page.getByRole('status')).toContainText('尺带还斜着')
+    const read = this.page.getByRole('button', { name: /^登记读数/ })
+    await expect(read).toBeDisabled()
+    await expect(this.page.getByRole('status')).toContainText('尺带还斜着，往四米端移')
     await this.hit([0, 0.091, 1.6])
+    await expect(this.page.locator('.nh-right-angle')).toHaveCount(1)
+    await expect(read).toBeEnabled()
     await this.read()
   }
   async measureRim() {
@@ -227,6 +230,14 @@ class Diver {
         await expect(this.page.getByText('灰线是清泥前的草图')).toBeVisible()
     }
     const el = this.page.getByLabel('方格草图绘图区')
+    if (!this.touch) {
+      await el.focus()
+      const yaw = (await this.view()).yaw
+      await el.press('ArrowRight')
+      expect((await this.view()).yaw).toBe(yaw)
+      await el.press('Escape')
+      await expect(this.canvas()).toBeFocused()
+    }
     const draw = async (points: [number, number][]) => {
       await el.scrollIntoViewIfNeeded()
       const r = (await el.boundingBox())!
@@ -238,6 +249,7 @@ class Diver {
       [0.7, 0.34],
       [0.78, 0.41],
     ])
+    if (!this.touch) await expect(this.canvas()).toBeFocused()
     await this.use('虚线 · 待查')
     await expect(button(this.page, '虚线 · 待查')).toHaveAttribute('aria-pressed', 'true')
     await draw([
@@ -364,6 +376,18 @@ for (const touch of [false, true]) {
         pose.pitch,
       ])
       await d.swim(-0.88, 2.56, 1.0, PATCH)
+      if (touch) {
+        // A dashed placement area can pass under the transparent part of the action bar.
+        const bar = (await p.locator('.nh-tool-action').boundingBox())!
+        const crosshair = (await button(p, '用准星选点').boundingBox())!
+        expect(crosshair.x - bar.x).toBeGreaterThan(20)
+        const spot = { x: (bar.x + crosshair.x) / 2, y: crosshair.y + crosshair.height / 2 }
+        await p.touchscreen.tap(spot.x, spot.y)
+        await expect(button(p, '放下方格框')).toBeVisible()
+        const mark = (await p.locator('.nh-drop-cross').boundingBox())!
+        expect(Math.abs(mark.x + mark.width / 2 - spot.x)).toBeLessThan(2)
+        expect(Math.abs(mark.y + mark.height / 2 - spot.y)).toBeLessThan(2)
+      }
       await d.placeFrameAndScale()
       await d.step('before')
       await d.pickTask('清理与剖面')
@@ -397,6 +421,8 @@ for (const [name, width, height, touch, fallback, sketch] of [
     const p = await ctx.newPage(),
       d = new Diver(p, touch, await ctx.newCDPSession(p))
     const freeRoute = name === '自主路线先取样再测木'
+    const woodFirst = !fallback && !freeRoute
+    const followGuide = name === '桌面无 WebGL 摄影'
     p.setDefaultTimeout(8000)
     const errors: string[] = []
     p.on('pageerror', (e) => errors.push(e.message))
@@ -408,7 +434,11 @@ for (const [name, width, height, touch, fallback, sketch] of [
       await d.step('zero')
       await expect(d.canvas()).toHaveAttribute('data-renderer', fallback ? 'canvas' : 'webgl')
       await expect(p.getByText(/U01|U02|馆内发掘|研究台/)).toHaveCount(0)
-      if (!freeRoute) {
+      if (followGuide) {
+        await d.placeBaseline()
+        await d.step('rimHook')
+        await expect(p.locator('.nh-check-heading')).toContainText('瓷片调查')
+      } else if (!freeRoute) {
         await d.pickTask('回收交接')
         await expect(p.getByRole('status')).toContainText('装入带签容器')
         await expect(p.getByRole('status')).toContainText('瓷片定位')
@@ -420,10 +450,22 @@ for (const [name, width, height, touch, fallback, sketch] of [
         if (name === '宽屏现场摄影') await p.screenshot({ path: 'specs/nanhai/evidence/dive-next-task-1440.png' })
         await expect(p.locator('.nh-lesson')).toContainText(/已完成.*两端已固定/)
         await expect(p.locator('.nh-lesson')).not.toContainText('点选一块空泥面')
-        await d.use('继续断木定位')
+        await d.use('继续瓷片定位')
+      }
+      if (woodFirst) {
+        await d.pickTask('断木定位')
         await d.measureWood()
+        await expect(button(p, '继续瓷片定位')).toBeVisible()
+        await d.pickTask('钢钎观察')
         await d.step('pin')
         await expect(p.locator('.nh-lesson')).toContainText('选做')
+        await expect(button(p, '跳过，返回主线')).toBeVisible()
+        if (touch) {
+          await d.use('跳过，返回主线')
+          await d.step('rimHook')
+          await d.expectTask('钢钎观察', false)
+          await d.pickTask('钢钎观察')
+        }
         await d.swim(0.72, 0.99, 0.93, PIN)
         if (!touch && !fallback && !sketch) {
           await d.use('侧光')
@@ -432,6 +474,9 @@ for (const [name, width, height, touch, fallback, sketch] of [
         await d.use('标记钢钎入木处')
         await expect(button(p, '侧光')).toHaveAttribute('aria-pressed', 'true')
         await d.expectTask('钢钎观察', true)
+        await d.use('继续瓷片定位')
+      }
+      if (!freeRoute) {
         await d.step('rimHook')
         await d.measureRim()
         await d.step('loose')
@@ -457,14 +502,14 @@ for (const [name, width, height, touch, fallback, sketch] of [
         await d.use('继续清理与剖面')
       }
       await d.step('clean')
-      await d.use('检查接触线')
-      await expect(p.getByRole('status')).toContainText('接触线')
       const gap = p.locator('.nh-brush-gap')
       await expect(gap).toHaveCount(0)
       await d.use('检查接触线')
       await expect(p.getByRole('status')).toContainText('沿弧线')
       await expect(gap).toBeVisible()
       const rimMark = await gap.getAttribute('points')
+      await d.use('检查接触线')
+      await expect(gap).toHaveAttribute('points', rimMark!)
       await expect(button(p, '潜水灯')).toHaveAttribute('aria-pressed', 'true')
       await d.stroke([bed(0.17, 0.5), bed(0.31, 0.5), bed(0.45, 0.5), bed(0.57, 0.5), bed(0.7, 0.5)])
       await d.use('检查接触线')
@@ -483,7 +528,10 @@ for (const [name, width, height, touch, fallback, sketch] of [
       await expect(p.getByRole('status')).toContainText('停手，保留剖面')
       await d.use('停手，保留剖面')
       await d.step('trace')
-      if (freeRoute) await d.use('侧光')
+      if (!woodFirst) {
+        await expect(p.getByRole('status')).toContainText('侧光')
+        await d.use('侧光')
+      }
       const surface = p.getByRole('application', { name: '描出泥层接触面' })
       const progress = p.locator('.nh-trace-progress')
       const traceTools = p.locator('.nh-trace-tools')
@@ -548,6 +596,25 @@ for (const [name, width, height, touch, fallback, sketch] of [
       else await d.use('按快门')
       if (freeRoute) await d.pickTask('泥样出处')
       await d.step('sample')
+      await expect(p.locator('.nh-sample-band').first()).toBeVisible()
+      await expect(button(p, '试取散泥')).toHaveCount(0)
+      if (name === '宽屏现场摄影') {
+        const lower = p.getByRole('radio', { name: '下层', exact: true })
+        const band = p.locator('.nh-sample-band').first()
+        const upperShape = await band.getAttribute('points')
+        await lower.click()
+        await expect(band).not.toHaveAttribute('points', upperShape!)
+        const position = await d.view()
+        await p.keyboard.press('w')
+        await p.keyboard.press('e')
+        const moved = await d.view()
+        expect(moved.z).toBeGreaterThan(position.z)
+        expect(moved.h).toBeLessThan(position.h)
+        await p.keyboard.press('s')
+        await p.keyboard.press('q')
+        await p.getByRole('radio', { name: '上层', exact: true }).click()
+        await p.screenshot({ path: 'specs/nanhai/evidence/dive-sampling-1440.png' })
+      }
       await d.hit(wall(0.46, 0.5))
       await expect(p.getByRole('status')).toContainText('混入')
       await d.hit(wall(0.39, 0.21))
@@ -558,7 +625,10 @@ for (const [name, width, height, touch, fallback, sketch] of [
       if (touch && !fallback) await p.screenshot({ path: 'specs/nanhai/evidence/dive-sample-touch.png' })
       await d.hit(wall(0.73, 0.3))
       await expect(p.getByRole('status')).toContainText('偏离')
-      await d.hit(wall(0.39, 0.21))
+      if (touch) {
+        const hole = await d.screen(wall(0.39, 0.21))
+        await p.touchscreen.tap(hole.x, hole.y + 8)
+      } else await d.hit(wall(0.39, 0.21))
       if (freeRoute) {
         await d.expectTask('泥样出处', true)
         await d.expectTask('断木定位', false)
@@ -566,15 +636,27 @@ for (const [name, width, height, touch, fallback, sketch] of [
         await d.placeBaseline()
         await d.pickTask('瓷片定位')
         await d.measureRim()
+        await d.pickTask('断木定位')
         await d.measureWood()
         await d.pickTask('断口复测')
       }
       await d.step('atB')
       if (!touch && !fallback && sketch) {
+        await expect(d.taskToggle()).toContainText('6 / 9')
         await d.use('另取一管对照样')
         await d.step('sample')
+        await expect(d.taskToggle()).toContainText('6 / 9')
+        await d.use('取消对照样')
+        await d.step('atB')
+        await d.use('另取一管对照样')
+        await d.step('sample')
+        await p.reload()
+        await d.step('sample')
+        await expect(p.locator('.nh-task-title')).toHaveText('另取下层对照样')
+        await expect(d.taskToggle()).toContainText('6 / 9')
         await d.hit(wall(0.5, 0.84))
         await d.step('label')
+        await expect(button(p, '取消对照样')).toHaveCount(0)
         await d.hit(wall(0.5, 0.84))
         await expect(p.getByRole('status')).toContainText('层位')
         await p
@@ -582,6 +664,7 @@ for (const [name, width, height, touch, fallback, sketch] of [
           .getByRole('radio', { name: '瓷沿旁的下层泥' })
           .check()
         await d.hit(wall(0.5, 0.84))
+        await d.use('继续断口复测')
         await d.step('atB')
       }
       await d.swim(-0.05, 3.46, 0.9, [0, 0.17, 4])
@@ -606,7 +689,9 @@ for (const [name, width, height, touch, fallback, sketch] of [
       await d.swim(-0.99, 2.53, 0.9, LOOSE)
       await d.use('核对原位散片')
       await d.step('tray')
-      await d.stroke([
+      if (name === '宽屏现场摄影') await p.screenshot({ path: 'specs/nanhai/evidence/dive-tray-1440.png' })
+      if (touch || followGuide) await d.hit(LOOSE)
+      else await d.stroke([
         [-1.39, 0.068, 3.16],
         [-1.31, 0.068, 3.16],
         [-1.22, 0.068, 3.16],
@@ -620,8 +705,19 @@ for (const [name, width, height, touch, fallback, sketch] of [
       const resumed = await d.view()
       expect([resumed.x, resumed.z, resumed.yaw]).toEqual([saved.x, saved.z, saved.yaw])
       await d.use('装入带签容器')
-      if (freeRoute) await d.pickTask('回收交接')
+      if (freeRoute) {
+        await expect(button(p, '继续回收交接')).toBeVisible()
+        await expect(button(p, '继续钢钎观察')).toHaveCount(0)
+        await expect(button(p, '另取一管对照样')).toHaveCount(0)
+        await p.screenshot({ path: 'specs/nanhai/evidence/dive-handoff-1366.png' })
+        await d.use('继续回收交接')
+      } else if (!woodFirst) {
+        await d.step('woodHook')
+        await expect(p.locator('.nh-check-heading')).toContainText('托取返航')
+        await d.measureWood()
+      }
       await d.step('basket')
+      await expect(d.taskToggle()).toContainText('8 / 9')
       await d.swim(-0.38, 0.87, 1.02, BASKET)
       await d.use('把容器放入回收篮')
       await d.step('send')
@@ -632,6 +728,7 @@ for (const [name, width, height, touch, fallback, sketch] of [
       await p.getByLabel('哪里还待查', { exact: true }).fill('右侧较模糊的层界还需要另一位队员复核。')
       await d.use('提交交接手记')
       await d.step('done')
+      await expect(d.taskToggle()).toContainText('9 / 9')
       if (freeRoute) {
         await d.expectTask('钢钎观察', false)
         await d.pickTask('钢钎观察')
@@ -684,6 +781,12 @@ test('自选两端布线，半途刷新后按实际尺向测木', async ({ brows
     await expect(p.getByRole('status')).toContainText('虚线圈')
     await expect(button(p, '固定基线零端')).toBeDisabled()
     await d.hit(a)
+    await expect(button(p, '固定基线零端')).toBeEnabled()
+    await d.rotate(2.65, -0.22)
+    await expect(p.getByRole('status')).toContainText('选好的落点')
+    await expect(button(p, '固定基线零端')).toBeDisabled()
+    await d.use('转向目标')
+    await expect(button(p, '固定基线零端')).toBeEnabled()
     await d.use('固定基线零端')
     await d.step('orient')
     await p.reload()
@@ -699,6 +802,8 @@ test('自选两端布线，半途刷新后按实际尺向测木', async ({ brows
     await expect(button(p, '固定四米端')).toBeEnabled()
     await p.screenshot({ path: 'specs/nanhai/evidence/dive-baseline-1366.png' })
     await d.use('固定四米端')
+    await d.step('rimHook')
+    await d.pickTask('断木定位')
     await d.step('woodHook')
     await d.swim(0.22, 0.9, 0.94, WOOD)
     await d.use('搭尺在断木上')
@@ -710,13 +815,59 @@ test('自选两端布线，半途刷新后按实际尺向测木', async ({ brows
     await d.hit(point)
     await p.screenshot({ path: 'specs/nanhai/evidence/dive-tape-1366.png' })
     await d.read()
-    await d.step('pin')
+    await d.step('rimHook')
+    await expect(button(p, '继续瓷片定位')).toBeVisible()
     await p.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '潜水案卷' }).click()
     await expect(p.getByText(/本潜手动布设.*4.00 m/)).toBeVisible()
     await expect(p.getByText(/断木.*零点起 1.7 m/)).toBeVisible()
   } finally {
     await ctx.close()
   }
+})
+test('浑水中先校正高度，转向不改变位置，同读数的两格用直角区分', async ({ page }) => {
+  const d = new Diver(page, false, await page.context().newCDPSession(page))
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/?case=nanhai#dive')
+  await d.step('zero')
+  await d.swim(-0.24, -0.73, 0.94, ZERO)
+  await d.hit([0, 0.077, 0.04])
+  await d.use('固定基线零端')
+  await d.swim(-0.08, 3.29, 0.94, [0, 0.077, 4.04])
+  await d.hit([0, 0.077, 4.04])
+  await d.use('固定四米端')
+  await d.step('rimHook')
+  await d.pickTask('断木定位')
+  await d.turbidity(true)
+  await d.swim(0.7, 1.43, 1.8, WOOD)
+  await expect(page.getByRole('status')).toContainText('下潜')
+  await expect(button(page, '搭尺在断木上')).toHaveCount(0)
+  await page.screenshot({ path: 'specs/nanhai/evidence/dive-depth-1366.png' })
+  await d.swim(0.23, 0.85, 0.94, WOOD)
+  await d.use('搭尺在断木上')
+  await d.step('woodTape')
+  await d.look([0, 0.09, 1.55])
+  await d.hit([0, 0.091, 1.54])
+  const read = button(page, '登记读数 · 0.70 m')
+  await expect(read).toBeDisabled()
+  await expect(page.locator('.nh-reading')).toContainText('1.5 m')
+  await expect(page.getByRole('status')).toContainText('往四米端移')
+  const yaw = (await d.view()).yaw
+  await page.keyboard.press('ArrowRight')
+  expect((await d.view()).yaw).toBeGreaterThan(yaw)
+  await d.rotate(2.6, -0.25)
+  await expect(page.getByRole('status')).toContainText('转头')
+  await expect(page.getByRole('status')).not.toContainText('尺带还斜着')
+  const { x, z, h } = await d.view()
+  await d.use('转向目标')
+  expect(await d.view()).toMatchObject({ x, z, h })
+  await expect(read).toBeDisabled()
+  await d.use('往四米端移一格')
+  await expect(page.locator('.nh-reading')).toContainText('1.6 m')
+  await expect(page.locator('.nh-reading')).toContainText('已垂直')
+  await expect(read).toBeEnabled()
+  await d.read()
+  await expect(button(page, '继续瓷片定位')).toBeVisible()
+  await expect(button(page, '继续钢钎观察')).toHaveCount(0)
 })
 test('旧馆内链接回海床，早期照片及量测仍可查阅并按原测点重放基线', async ({ page }) => {
   await withoutGL(page)
