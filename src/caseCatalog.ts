@@ -44,7 +44,7 @@ export const caseCards = {
     caption: '青花凤凰牡丹盘 · 克利夫兰艺术博物馆藏 1954.579 · CC0',
   },
   'bronze-mirror': {
-    site: '汉 · 中原', title: '中国铜镜', headline: '中国铜镜', context: '西汉 · 多乳丁 TLV 纹',
+    site: '汉 · 中原', title: '中国铜镜', headline: '中国铜镜', context: '公元 9 年至 23 年 · 多乳丁 TLV 纹',
     question: '铜镜两面各有什么讲究？',
     summary: '拖拽打磨把铜镜擦亮，再翻到正面看镜面、背面看钮与 TLV 纹、铭文，把观察与推测分开记录。',
     cover: './cases/bronze-mirror/cover.jpg', alt: '中国铜镜实物：圆盘，背面有纹饰',

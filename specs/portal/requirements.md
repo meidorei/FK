@@ -1,17 +1,23 @@
 # 首页与案例导航
 
-从站点根地址或 `#home` 打开首页。浏览器标题和页眉均为「探方」。[开放清单](../../public/cases/index.json)决定展示顺序和「第一探方」等序号，[案例目录](../../src/caseCatalog.ts)提供名称、操作摘要、封面与署名。案例编号用于书签和存档，调换顺序不应改变原案卷的归属。
+站点根地址和 `#home` 都打开首页。浏览器标题为「探方」，首页页眉只显示站点标志和名称。[开放清单](../../public/cases/index.json)决定顺序，[案例目录](../../src/caseCatalog.ts)提供卡片、封面与署名。书签和案卷按案例 ID 区分，换序后仍应能读到原案卷。
 
 ## 封面与入口
 
-| 封面 | 图像依据与署名 | 点击封面按钮或对应目录项 |
-| --- | --- | --- |
-| 半山彩陶壶 | 大都会艺术博物馆藏品 [`1992.165.9`](../../public/cases/majiayao/case.json)，馆藏原照为公有领域。 | 「查看探方概览」进入[半山彩陶壶复原](../majiayao/requirements.md)的馆藏概览。 |
-| 大嘴子聚落 | 据《大嘴子》[1987 年发掘分布图](../../public/cases/dazuizi/landscape.json)转绘。 | 「进入遗址全景」打开[大嘴子聚落调查](../dazuizi/requirements.md)，可自由选房或跟随 F3 路线。 |
-| 南海Ⅰ号沉船 | Xueyu Wang、Dong Wang、Naisheng Li，[图 2](https://doi.org/10.3390/min16070697)，裁切并转为 WebP，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。 | 「进入海底调查」直接开始[第一人称水下调查](../nanhai/requirements.md)。封面为馆内发掘俯视照片，海床为教学复原。 |
+点当前封面的「查看探方概览」或下方对应目录项，进入同一个地址。南海Ⅰ号显示「进入海底调查」。六个目录项独立于当前封面，点某一项无需先翻到对应封面。
 
-- [桌面首页](evidence/desktop-1440.png)在 1366×768、1440×900 下应在首屏完整显示三个目录项。封面显示半山彩陶壶时，点大嘴子缩略图，应进入大嘴子遗址全景。用浏览器后退、案例页左上角「探方」或页脚「返回首页」均可回到目录。
-- [手机首页](evidence/mobile-390.png)把目录排在封面下方。在 390×844 触屏上切换到南海Ⅰ号，应能读到署名并进入海底，页面无横向滚动。
+| 当前顺序与案例 | 目标地址与落点 | 图像依据 |
+| --- | --- | --- |
+| 1 · [半山彩陶壶复原](../majiayao/requirements.md) | `?case=majiayao#home`，馆藏概览 | 大都会艺术博物馆 [1992.165.9](../../public/cases/majiayao/case.json)，公有领域。 |
+| 2 · [大嘴子聚落调查](../dazuizi/requirements.md) | `?case=dazuizi#home`，遗址全景 | 据《大嘴子》[1987 年发掘分布图](../../public/cases/dazuizi/landscape.json)转绘。 |
+| 3 · [南海Ⅰ号沉船调查](../nanhai/requirements.md) | `?case=nanhai#dive`，第一人称海床 | Xueyu Wang、Dong Wang、Naisheng Li，[图 2](https://doi.org/10.3390/min16070697)，裁切并转为 WebP，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。 |
+| 4 · [良渚玉璧三维观察](../liangzhu/requirements.md) | `?case=liangzhu#home`，开始磨璧 | 克利夫兰艺术博物馆 [1917.974](https://www.clevelandart.org/art/1917.974)，CC0。 |
+| 5 · [青花瓷盘](../blue-white-vase/requirements.md) | `?case=blue-white-vase#home`，开始绘青花 | 克利夫兰艺术博物馆 [1954.579](https://www.clevelandart.org/art/1954.579)，CC0。 |
+| 6 · [中国铜镜](../bronze-mirror/requirements.md) | `?case=bronze-mirror#home`，开始磨镜 | 克利夫兰艺术博物馆 [1995.298](https://www.clevelandart.org/art/1995.298)，CC0。 |
+
+- [桌面首页](evidence/desktop-1440.png)在封面下方分三列显示入口。在 1440×900 下可看到六项，1366×768 下可向下滚动查看第二行。逐项核对标题、序号、缩略图及落点。封面停在半山时，点大嘴子缩略图应进入遗址全景。从案例入口页后退，或点左上角「探方」，可回到目录。
+- [手机首页](evidence/mobile-390.png)在 390×844 触屏上改为一列，可纵向滚动到第六项。切到南海Ⅰ号封面应能读到署名并进入海底，页面无横向滚动。
+- **已知文案差异**　首页按开放清单显示第五案青花瓷盘、第六案中国铜镜。两案概览标题上方仍分别写着「第六探方」「第七探方」，瓷盘的概览导航仍显示「花瓶概览」。定位时以案例 ID 和标题为准。
 
 ## 轮播与键盘
 
@@ -29,8 +35,24 @@
 | 指定未知或暂停开放的案例 | 清除 `case`、`spot` 和 `view`，返回 `#home`。未指定案例的旧剖面链接 `?view=section#field` 在 [H690](../h690/requirements.md) 暂停开放时也返回首页。 |
 | 已开放案例的旧书签 | `?case=dazuizi#field` 转到 `?case=dazuizi#settlement/F3`。`?case=nanhai#lab/ct` 转到 `?case=nanhai#dive`。 |
 
+## 器物案例的共用检查
+
+玉璧、青花瓷盘和铜镜都保留 `?case=<id>`，用 `#home`、`#lab`、`#knowledge`、`#archive` 切换概览、操作、文物知识与观察案卷。操作页和案卷由各案实现，知识页共用 [Knowledge.tsx](../../src/liangzhu/Knowledge.tsx)。新开一个浏览器配置或隔离的测试上下文，依次核对以下场景。
+
+| 场景 | 操作与预期 |
+| --- | --- |
+| 空案卷与空白输入 | 直接打开案卷显示「还没有记录」。回到操作页，两栏仅填空白并保存，记录数不变。 |
+| 记录框可读性 | 在观察栏、推测栏各输入一行中文。聚焦时能看到插入光标，移走焦点后无需选中文字也能读清两栏。保存后恢复占位提示，案卷表格仍可读。 |
+| 单栏、双栏和分区 | 选分区后只填观察并保存，再换区填写两栏并保存。每次保存后输入框清空。案卷按保存顺序列出分区、观察和推测，空栏显示「—」。点「打印案卷」调用浏览器打印。 |
+| 恢复和隔离 | 刷新可读回本案记录。换到其他案例看不到这些记录。浏览器拒绝 localStorage 写入时，当前页面仍可显示新记录，刷新后可能丢失。 |
+| 知识小测 | 加载本案 `knowledge.json` 中的六张卡和六道题。玉璧的配对题和其他题目一样，每题只选一项。少答一题不能提交。全部作答后显示得分与逐题解析，重做清空答案并重新打乱选项。按选项内容核对，不能假定正确项总在首位。 |
+| 图片和知识数据异常 | 拦截一张知识卡图片使其首次请求失败，恢复后点「图片暂不可用，点击重试」。知识数据请求失败应提示「知识数据加载失败」，返回空数组等不符合结构的数据应提示「知识数据格式不正确」。 |
+| 渲染与输入 | 在两档桌面尺寸和关闭 WebGL 时检查模型显示、拖动、缩放和记录。触屏检查选区与案卷切换，操作页的临时画稿、磨镜进度和未保存文字不随案卷恢复。 |
+
+三案共用[记录框样式](../../src/liangzhu/liangzhu.css)。在浏览器中检查 `.lz-field textarea` 的计算样式，文字和光标为 `#3a3526`，背景为 `#fffef9`，占位文字为 `#9a8f78`。[配色检查脚本](../../scripts/check-contrast.mjs)只计算预设色值，未覆盖这两个输入框。
+
 ## 复核入口
 
-按[开发与验证](../../README.md#开发与验证)构建后，运行 `pnpm test:e2e case-catalog.spec.ts`。[首页测试](../../tests/e2e/case-catalog.spec.ts)覆盖两档桌面尺寸、触屏、键盘、减少动态效果、禁用 WebGL、单案、缺图和 H690 旧链接。首屏只需静态封面，进入案例前不创建画布，也不请求场景代码、三维模型或暂停案例的图片。
+按[开发与验证](../../README.md#开发与验证)构建后，运行 `pnpm test:e2e case-catalog.spec.ts liangzhu.spec.ts bronze-mirror.spec.ts`。[首页测试](../../tests/e2e/case-catalog.spec.ts)覆盖两档桌面尺寸、键盘、减少动态效果、禁用 WebGL、单案、缺图及 H690 旧链接。首页展示静态封面，进入案例前不创建画布，也不预载模型或暂停案例的图片。[玉璧测试](../../tests/e2e/liangzhu.spec.ts)核对入口和记录，[铜镜测试](../../tests/e2e/bronze-mirror.spec.ts)核对封面、概览、知识卡和小测解析中的年代。青花瓷盘尚无独立的浏览器测试。三案的输入颜色、手机布局、异常数据与工艺操作按上表和各案规格另行核对。
 
 复核清单异常时，可在测试中拦截 `**/cases/index.json`，依次返回非数组、`["dazuizi", null, "unknown", "dazuizi", "majiayao"]` 和空数组。第一次应可重试，第二次应只显示大嘴子、半山两案，刷新读到空数组后应显示无开放案例。无需改动公开清单。

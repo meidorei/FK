@@ -46,7 +46,6 @@ export function SiteHome({ cases }: { cases: readonly CaseId[] }) {
       <header className="portal-header">
         <div className="wrap">
           <SiteBrand />
-          <span className="portal-name">田野考古模拟器</span>
         </div>
       </header>
       <main className="portal-main">

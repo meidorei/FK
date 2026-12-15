@@ -11,6 +11,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     page.on('request', (r) => requests.push(new URL(r.url()).pathname))
     await page.goto('/')
     await expect(page).toHaveURL('/')
+    await expect(page).toHaveTitle('探方')
     await expect(title(page)).toHaveText('半山彩陶壶')
     const cards = directory(page).getByRole('link')
     await expect(cards).toHaveCount(6)

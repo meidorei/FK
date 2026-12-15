@@ -7,8 +7,7 @@
   color: var(--ivory);
 }
 .portal-header { height: var(--header-height); border-bottom: 1px solid #393b32; }
-.portal-header .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.portal-name { color: #d2c8b6; font-family: var(--serif); font-size: 16px; letter-spacing: .13em; }
+.portal-header .wrap { height: 100%; display: flex; align-items: center; }
 .portal-main {
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100svh - var(--header-height));

@@ -1,7 +1,7 @@
 {
   "cards": [
     { "id": "c1", "title": "铜镜是什么", "theme": "工艺", "image": "cover.jpg", "body": "铜镜多以铜锡铅合金铸成，正面磨光可照容，背面铸纹饰与铭文。古人“以铜为镜，可以正衣冠”。", "sourceRef": "中国铜镜通识" },
-    { "id": "c2", "title": "TLV 纹与乳丁", "theme": "纹饰", "image": "illus/tlv.svg", "body": "本案例参照的是汉代“多乳丁 TLV 纹”镜：背面有 T、L、V 形框线与乳丁，象征天地、规矩与宇宙秩序。", "sourceRef": "Cleveland Museum of Art 1995.298" },
+    { "id": "c2", "title": "TLV 纹与乳丁", "theme": "纹饰", "image": "illus/tlv.svg", "body": "这面多乳丁 TLV 纹铜镜的年代为公元 9 年至 23 年。镜背有 T、L、V 形框线与乳丁，常被解读为天地、规矩与宇宙秩序的象征。", "sourceRef": "Cleveland Museum of Art 1995.298" },
     { "id": "c3", "title": "钮与系绳", "theme": "形制", "image": "mirror-back.jpg", "body": "背面中央的凸起叫“钮”，上有穿孔，可系绳手持或悬挂。钮是铜镜的使用关键。", "sourceRef": "铜镜形制研究" },
     { "id": "c4", "title": "铭文吉语", "theme": "铭文", "image": "illus/inscription.svg", "body": "外区常铸吉语铭文，如“见日之光，天下大明”“长宜子孙”，寄托祈福与吉祥。", "sourceRef": "汉镜铭文" },
     { "id": "c5", "title": "磨镜才亮", "theme": "工艺", "image": "illus/polish.svg", "body": "铜镜久置会生锈发暗，需要经常用磨镜药/布打磨，镜面才亮。这也是“磨镜”成为一门行当的原因。", "sourceRef": "古代磨镜工艺" },
@@ -10,9 +10,9 @@
   "quiz": [
     { "id": "q1", "q": "铜镜的哪一面用来照容？", "type": "single", "topic": "形制", "options": [ { "id": "a", "label": "正面（磨光的一面）" }, { "id": "b", "label": "背面（有纹饰的一面）" }, { "id": "c", "label": "两面都可照" } ], "correct": "a", "explain": "正面磨光可照容，背面铸纹饰与铭文。" },
     { "id": "q2", "q": "铜镜背面的“钮”有什么用？", "type": "single", "topic": "形制", "options": [ { "id": "a", "label": "穿孔系绳，便于手持/悬挂" }, { "id": "b", "label": "只是装饰" }, { "id": "c", "label": "用来反光" } ], "correct": "a", "explain": "钮上有孔，可系绳持握或悬挂使用。" },
-    { "id": "q3", "q": "本案例铜镜的典型纹饰是？", "type": "single", "topic": "纹饰", "options": [ { "id": "a", "label": "多乳丁 TLV 纹" }, { "id": "b", "label": "青花缠枝莲" }, { "id": "c", "label": "神人兽面纹" } ], "correct": "a", "explain": "本案例为汉代多乳丁 TLV 纹镜。" },
+    { "id": "q3", "q": "本案例铜镜的典型纹饰是？", "type": "single", "topic": "纹饰", "options": [ { "id": "a", "label": "多乳丁 TLV 纹" }, { "id": "b", "label": "青花缠枝莲" }, { "id": "c", "label": "神人兽面纹" } ], "correct": "a", "explain": "镜背的 T、L、V 形框线与多枚乳丁是辨认这种纹饰的线索。" },
     { "id": "q4", "q": "铜镜为什么需要经常打磨？", "type": "single", "topic": "工艺", "options": [ { "id": "a", "label": "久置生锈发暗，磨了才亮" }, { "id": "b", "label": "为了改变纹饰" }, { "id": "c", "label": "为了增重" } ], "correct": "a", "explain": "铜镜会氧化发暗，需磨镜才恢复光泽。" },
     { "id": "q5", "q": "铜镜背面外区常见什么？", "type": "single", "topic": "铭文", "options": [ { "id": "a", "label": "吉语铭文" }, { "id": "b", "label": "空白" }, { "id": "c", "label": "年号" } ], "correct": "a", "explain": "外区常铸“见日之光，天下大明”等吉语铭文。" },
-    { "id": "q6", "q": "本案例铜镜属于哪个时期？", "type": "single", "topic": "收藏", "options": [ { "id": "a", "label": "西汉（约公元前9–公元23年）" }, { "id": "b", "label": "唐" }, { "id": "c", "label": "清" } ], "correct": "a", "explain": "克利夫兰藏 1995.298 为西汉时期。" }
+    { "id": "q6", "q": "克利夫兰艺术博物馆给这面铜镜标注的年代是？", "type": "single", "topic": "收藏", "options": [ { "id": "a", "label": "公元 9 年至 23 年" }, { "id": "b", "label": "公元前 50 年至公元前 36 年" }, { "id": "c", "label": "公元 109 年至 123 年" } ], "correct": "a", "explain": "馆藏记录 1995.298 标注的 9–23 CE 指公元 9 年至 23 年。" }
   ]
 }

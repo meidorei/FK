@@ -1,6 +1,8 @@
 # 大辛庄 H690 灰坑调查 · 验收规格
 
-当前[开放清单](../../public/cases/index.json)未列入 `h690`。正常访问 `?case=h690&spot=JD00076&view=section#archive` 时，应清除案例、探点与视图参数并返回 `#home`，保留原存档。下列场景在测试清单开放 H690 时验收。[验收记录与复核入口](tasks.md)
+当前[开放清单](../../public/cases/index.json)未列入 `h690`。访问 `?case=h690&spot=JD00076&view=section#archive` 或旧剖面书签 `?view=section#field` 时，应清除案例、探点与视图参数并返回 `#home`，保留原存档。单独访问 `#field` 则进入当前清单的第一案，见[首页与旧链接](../portal/requirements.md#开放清单与旧链接)。
+
+以下场景使用[测试清单](../../tests/e2e/case-catalog.ts)临时开放 H690。重新进入后应能续读既有案卷。[验收记录与复核入口](tasks.md)
 
 | 编号 | 触发与预期 |
 | --- | --- |

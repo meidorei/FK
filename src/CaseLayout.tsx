@@ -81,7 +81,7 @@ export function CaseLayout({
       <div id="main-content" tabIndex={-1}>{children}</div>
       <footer className="site-footer">
         <div className="wrap">
-          <span>探方 · 数字考古教学实验</span>
+          <span>探方</span>
           <button onClick={onCredit}>数据来源与署名</button>
         </div>
       </footer>

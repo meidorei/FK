@@ -3,7 +3,7 @@ export type Zone = { id: number; name: string; side: 'front' | 'back' }
 
 export const vessel = {
   relic: '多乳丁 TLV 纹铜镜（克利夫兰艺术博物馆 1995.298）',
-  period: '西汉 公元前9–公元23年',
+  period: '公元 9 年至 23 年',
   diameterCm: 16,
   museum: '克利夫兰艺术博物馆',
   note: '教学复原 · 非精确测绘',

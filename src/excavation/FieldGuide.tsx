@@ -288,7 +288,7 @@ export function PitGuide({ current, onClose }: { current: Layer; onClose: () => 
           <div className="guide-exercise">
             <h4>
               <Icon name="layers" size={15} />
-              在模拟器中读剖面
+              灰坑剖面怎么读？
             </h4>
             <p>
               这里将填土简化为三层供练习。图鉴里的“原档层位”保留研究者记录的层号，“教学探点”对应你正在清扫的位置。

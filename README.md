@@ -1,14 +1,25 @@
-# 探方 · 田野考古模拟器
+# 探方
 
-《探方》是一款面向桌面浏览器的考古教学模拟器。学生在现场记录发现的位置，回到实验台或案卷，把观察和推测分开。当前开放三个案例，无需登录。
+《探方》开放六个教学案例。可以到现场登记遗物、复原陶壶、调查房址或测绘海床，也可以在器物上练习磨璧、绘青花和磨镜。每案独立，桌面浏览器和触屏均可使用，无需登录。
 
-| 首页「选择探方」 | 直达地址后缀 | 一次调查的目标 |
+[选择探方](#选择探方) · [本地运行与续玩](#本地运行与续玩) · [第一次调查](#第一次调查) · [器物观察与小测](#器物观察与小测) · [开发与验证](#开发与验证) · [开发交接](docs/HANDOFF.md) · [课程材料与体验报告](#课程材料与体验报告)
+
+## 选择探方
+
+在封面下方的「选择探方」点缩略图或名称，就能进入任一案例。也可以用当前封面上的「查看探方概览」进入。南海Ⅰ号的按钮是「进入海底调查」。参看[桌面首页](specs/portal/evidence/desktop-1440.png)和[手机首页](specs/portal/evidence/mobile-390.png)。
+
+| 案例与场景规格 | 直达地址后缀 | 第一次可以做什么 |
 | --- | --- | --- |
-| [马家窑 · 半山彩陶壶复原](specs/majiayao/requirements.md) | `?case=majiayao#home` | 登记并提取八块陶片，按断口拼回整壶，对照馆藏原照。 |
-| [大连大嘴子 · 聚落调查](specs/dazuizi/requirements.md) | `?case=dazuizi#home` | 从 F3 的破罐追到谷粒，引用原位发现解释房屋用途。 |
-| [广东阳江 · 南海Ⅰ号沉船调查](specs/nanhai/requirements.md) | `?case=nanhai#dive` | 在同一片海床测绘、取样、托取散片并提交交接手记。 |
+| [半山彩陶壶复原](specs/majiayao/requirements.md) | `?case=majiayao#home` | 登记八块陶片的模拟出土位置，按断口与黑彩拼回整壶。 |
+| [大嘴子聚落调查](specs/dazuizi/requirements.md) | `?case=dazuizi#home` | 从全景选房，跟随 F3 路线，用破罐和谷粒解释房屋用途。 |
+| [南海Ⅰ号沉船调查](specs/nanhai/requirements.md) | `?case=nanhai#dive` | 布尺复测、取泥样、托取散片，提交交接手记。 |
+| [良渚玉璧三维观察](specs/liangzhu/requirements.md) | `?case=liangzhu#home` | 完成四道磨璧工序，翻看玉璧的内孔、外缘和表面。 |
+| [青花瓷盘](specs/blue-white-vase/requirements.md) | `?case=blue-white-vase#home` | 在盘心、内壁和口沿分区绘画，查看自己的三维瓷盘。 |
+| [中国铜镜](specs/bronze-mirror/requirements.md) | `?case=bronze-mirror#home` | 擦亮模拟镜面，翻到背面，找出镜钮与 TLV 纹。 |
 
-在站点根地址后加上表中后缀即可直达，例如 [本地预览中的大嘴子](http://127.0.0.1:4173/?case=dazuizi#home)。调查时点左上角「探方」返回首页，点「操作手册」查看当前案例的操作，页脚「数据来源与署名」可查资料出处。大辛庄 H690 暂停开放，旧链接会返回首页。
+封面每 7 秒换图。进入封面区后按左右方向键或点「上一张」「下一张」会暂停轮播。按 Tab 进入封面区也会暂停，点「播放轮播」可恢复。用 Tab 选中「跳到探方入口」，按 Enter 直达目录。系统开启「减少动态效果」时默认暂停。
+
+进入案例后可点「操作手册」查看步骤，在页脚点「数据来源与署名」查阅出处。点左上角「探方」返回首页。[大辛庄 H690](specs/h690/requirements.md) 暂停开放，旧链接会返回首页。
 
 ## 本地运行与续玩
 
@@ -22,25 +33,43 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 依赖就绪后，在仓库根目录运行 `pnpm dev`，打开终端显示的地址。要预览构建结果，依次运行 `pnpm build` 和 `pnpm preview`。构建会先检查 TypeScript，再生成 `dist/`。
 
-**继续调查时**，请使用同一浏览器配置、协议、主机和端口重新打开。每个案例在本机独立保存。`localhost` 和 `127.0.0.1` 各有一份存档，开发服务与预览服务使用不同端口时也一样。清除站点数据会移除案卷。
+**制作课堂书签时**，把表中的后缀加在站点地址后，例如[在本地预览中打开大嘴子](http://127.0.0.1:4173/?case=dazuizi#home)。保留 `?case=...` 才能指定案例。单独使用 `#field`、`#lab` 或 `#archive` 会打开清单中的第一案。链接只定位页面，个人案卷保存在本机。
 
-**目录打不开时**，先检查同一站点下的 `cases/index.json` 能否返回案例列表，再点「重新读取」。请通过 HTTP 访问完整站点，直接双击 `index.html` 可能无法加载目录和模型。
+**继续调查时**，请使用同一浏览器配置、协议、主机和端口重新打开。每个案例独立保存。`localhost` 和 `127.0.0.1` 各有一份存档，开发服务与预览服务使用不同端口时也一样。清除站点数据会移除案卷。
+
+| 案例 | 换页或刷新后可继续 | 需要留意 |
+| --- | --- | --- |
+| 半山、大嘴子 | 已登记的发现、操作记录与案卷 | 先登记再离开现场。大嘴子首次路线的引导只在当前标签页内延续。 |
+| 南海Ⅰ号 | 潜水日志、视角、已提交的交接手记 | 手板选项、待返回的任务和未提交的手记暂存在当前标签页。交接前请保留这个标签页。 |
+| 良渚玉璧 | 磨制工序、已保存的文字记录 | 「形制观察」的勾选进度只在当前页面保留。 |
+| 青花瓷盘、中国铜镜 | 已保存的文字记录 | 青花画稿、烧成效果和磨镜进度会在离开操作页时重置。 |
+
+器物案例的文字草稿和小测答案也会在离开相应页面后清空。**先点「保存记录」，再去看案卷或答题**。若浏览器限制站点存储，刷新后可能读不到记录，课堂提交可用「打印案卷」留存。
+
+| 打开首页时看到的情况 | 如何处理 |
+| --- | --- |
+| 「探方目录未能载入」 | 通过 HTTP 打开完整站点，确认同一站点下的 `cases/index.json` 返回 JSON 数组，再点「重新读取」。直接双击 `index.html` 可能无法加载目录和模型。 |
+| 「当前没有开放的探方」 | 目录已读到，但没有可用案例。核对[开放清单](public/cases/index.json)中的编号是否与[案例目录](src/caseCatalog.ts)一致。 |
+| 封面或缩略图缺失 | 仍可点目录中的案例名称进入。按[案例目录](src/caseCatalog.ts)的 `cover` 路径检查站点上的图片。 |
 
 ## 第一次调查
 
 ### 马家窑 · 半山彩陶壶复原
 
-1. 在「发掘现场」的 3×4 布方图选点。新调查从 C1 的 `BS05` 开始。按住左键沿露出的陶面向外扫，移出土面即停笔。也可聚焦土面后按空格辅助清扫。
-2. 陶面出露达到 100% 后，翻看模型，返回探方点「登记出土位置」，再点「提取陶片」。新提取的陶片会放进标本盘。
-3. 初次进入「拼合实验台」时，工作垫是空的。从标本盘点取第一片，再挑一片拖到旁边。只有一片时，点「返回发掘现场，再取一片来比对」即可前往未完成的探点。
-4. 对照黑彩、器壁弧度和断口。拖近相配的断缘，看到两条金线和半透明落位轮廓后，在台内松手。拼好的片组可整体移动，八片合拢后可切换接缝、绕看整壶，在「调查案卷」回看登记和七次拼合。
+1. 在概览点「进入第一探方」。新调查从 C1 的 `BS05` 开始，也可在 3×4 布方小图或「放大全景」中选点。按住左键沿陶面向外扫，移出土面即停笔，再按下才能继续。也可聚焦土面后按空格辅助清扫。
+2. 陶面出露达到 100% 后，翻看模型，点「返回探方」，依次点「登记出土位置」「提取陶片」。点「前往下一探点」继续发掘，默认第二片在 C3，编号为 `BS02`。
+3. 点「前往拼合台」，从[标本盘](specs/majiayao/evidence/bench-empty.png)里依次点取两片，放到空白工作垫上。若只提取了一片，点「返回发掘现场，再取一片来比对」即可继续发掘。
+4. 对照黑彩、器壁弧度和断口。拖近相配的断缘，看到[两条金线和半透明落位轮廓](specs/majiayao/evidence/bench-fit-preview.png)后，在台内松手。八片合拢后可切换接缝、绕看整壶，在「调查案卷」回看八条登记和七次拼合。
 
-| 拼合台操作 | 鼠标或键盘 |
+| 拼合台操作 | 操作方法 |
 | --- | --- |
-| 取放标本 | 点击或聚焦盘中标本按 Enter，逐组放到空位。也可直接拖入工作垫。选中台上标本后点击「放回标本盘」可整组收好，刷新会保留台面摆放。 |
-| 移动与试拼 | 左拖陶片或片组。键盘选中标本后用方向键移动，聚焦台面按 Enter 试拼。 |
+| 取出 | 点按盘中标本或聚焦后按 Enter，第一组居中，之后优先放到空位。用鼠标或手指拖入工作垫可指定位置，台外松手或按 Esc 取消。 |
+| 选中与收回 | 点标有「在台」的缩略图选中该组，点「放回标本盘」整组收好。再取出时保留接缝和朝向。 |
+| 移动与试拼 | 从盘中拖入只会摆放标本。落桌后左拖陶片或片组试拼。键盘选中标本后用方向键移动，聚焦台面按 Enter 试拼。 |
 | 调整朝向 | 右拖陶片，或点编号旁的「旋转」。红色 X 环前后翻（W/S），绿色 Y 环左右转（A/D），蓝色 Z 环在画面内旋转（Q/E）。点轴标后可按 15° 微调，按 Esc 收起。 |
 | 切换视角 | 拖空白处环绕，滚轮缩放，点「全桌视角」复位。 |
+
+刷新后，留在台上的片组会恢复原来的位置和朝向。旧案卷没有取放记录时，已拼好的片组会保留在盘中，取出即可续拼。已复原的整壶可直接查看。
 
 模型依据大都会艺术博物馆藏品 [`1992.165.9`](https://www.metmuseum.org/art/collection/search/44723) 的四张原照建立。断口、内壁、出土格位和埋深均为教学设定。
 
@@ -49,8 +78,8 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 首次可在「遗址全景」点「去 F3 看破罐里留下了什么」，也可自由选房。跟随首次调查路线时，完成以下三步即可入卷。
 
 1. 在 F3 选「陶片断面」，沿痕迹轻刷或点「沿线索清理一笔」。破罐出露后点**「登记原位发现」**。
-2. 到文物台点「放大谷粒」，再点**「写下谷粒观察」**，记录自己看到的颜色或形状并保存。
-3. 在调查案卷的「我的用途推测」中，**把解释范围选为 F3**，勾选「破罐与炭化谷物」，写下判断并保存。出现「这次调查已入卷」后，可查看案卷或继续探索。针对整个遗址的推测会单独保存。
+2. 点「去文物台观察谷粒」，依次点「放大谷粒」「写下谷粒观察」。写下自己看到的颜色或形状，点「保存器物观察」。
+3. 点「去案卷写 F3 的判断」。在「我的用途推测」中，**把解释范围选为 F3**，勾选「破罐与炭化谷物」，写下判断并点「保存用途推测」。出现「这次调查已入卷」后，可查看案卷或继续探索。针对整个遗址的推测会单独保存。
 
 [1987 年分布图](https://contents.nahf.or.kr/viewer/viewImage.do?fileName=sk_0013967.jpg&levelId=sk.d_0001_0080_0010_0030)对应两个发掘区的 39 座房址、8 个编号坑迹和两段可辨石墙。两次发掘合计发现 51 座房址。全景可按房号选点，查看 [30 座房址的结构示意](public/cases/dazuizi/house-plans.json)。遇到叠压，先登记上层房址边界，再清理下层。文物台另提供 [12 项图录参考标本](public/cases/dazuizi/specimens.json)，可按同一比例比较 F8 与 F27 的纺轮或 F35 的两方石砚。
 
@@ -58,7 +87,7 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ### 广东阳江 · 南海Ⅰ号沉船调查
 
-进入海底后，用 WASD 游动，Q 上浮、E 下潜，拖动空白处或用方向键环顾，L 切换潜水灯。触屏可滑动转头、按住游动键。
+进入海底后，用 WASD 游动，Q 上浮、E 下潜，拖动空白处或用方向键环顾，L 切换潜水灯。触屏可滑动转头、按住游动键。[桌面手板](specs/nanhai/evidence/dive-guide-1440.png)在视野右侧，[手机手板](specs/nanhai/evidence/dive-guide-390.png)在视野下方。
 
 第一次潜水跟着手板即可。找不到作业点时，看测绘图上的金圈，点「转向目标」再自行游近。打开[任务清单](specs/nanhai/evidence/dive-tasks-1440.png)可随时换项，收起清单后朝向不变。手板按 9 个主项计进度，钢钎观察和第二管对照样选做。若某项缺少记录，点「先做…」补齐，再点「继续…」回到原任务。下面是手板推荐的路线，换序时可查[交接条件](specs/nanhai/requirements.md#任务清单与交接条件)。
 
@@ -73,27 +102,57 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 在「潜水案卷」可对读影像、草图、复测偏差和样管出处。旧馆内链接回到海床，旧照片归入「早期调查」。调查窗、泥层和散片位置为教学复原，水下记录由玩家生成。[现场依据与图像署名](public/cases/nanhai/case.json)
 
+## 器物观察与小测
+
+三案都能从概览进入操作页，也可直接用 `#lab`、`#knowledge` 和 `#archive` 打开操作、文物知识和观察案卷。书签要保留案例参数，例如[本地预览中的铜镜知识页](http://127.0.0.1:4173/?case=bronze-mirror#knowledge)。
+
+- **良渚玉璧**　点「开始磨璧」，依次选料、切割成圆、管钻中孔、打磨抛光。选错后根据提示重试。到[成品观察](specs/liangzhu/evidence/observation-1440.png)拖动或用方向键转动玉璧，滚轮缩放。在「形制观察」逐一点击八个部位。右侧「观察分区」可单独选取要记录的位置。
+- **青花瓷盘**　点「开始绘青花」，先选样式或从空盘起笔，再选盘心、内壁或口沿，调「分水浓淡」并按住拖画。**套用样式、随机样式和清空都会覆盖整张画稿**。点「入窑烧成」看[三维瓷盘](specs/blue-white-vase/evidence/plate-1440.png)。改画后再烧一次。底足只供观察和记录。
+- **中国铜镜**　点「开始磨镜」，在圆内来回擦拭，等「镜成」按钮亮起后点击。选「钮」或「内区纹饰」查看[镜背](specs/bronze-mirror/evidence/mirror-1440.png)，选「镜面」回到正面。照镜功能可选，需在 HTTPS 或本机安全环境中主动开启。拒绝授权仍可观察、记录和答题。
+
+**怎样写一条记录**　先选分区。以铜镜为例，在观察栏写“镜背中央有一个凸起”，在推测栏写“它可能用来系绳”。至少填一栏再点「保存记录」。切换到「观察案卷」核对分区和两栏文字，可以继续添加或打印。
+
+**怎样做小测**　每案的「文物知识」有六张知识卡和六道题，每题选一个答案。答完全部题目才能提交，随后可看分数和逐题解析。点「重做」会清空本轮答案并重新打乱选项，案卷保留。
+
+### 馆藏照片与教学模拟
+
+三件器物的参考照片来自克利夫兰艺术博物馆的 [CC0 开放馆藏](https://www.clevelandart.org/open-access)。三维器形、工艺步骤和互动效果用于教学。课堂引用实物尺寸与产地时，请使用下表的馆方记录。
+
+| 馆藏记录 | 实物资料 | 页面与模型的区别 |
+| --- | --- | --- |
+| [良渚玉璧 1917.974](https://www.clevelandart.org/art/1917.974) | 外径 32 厘米，厚 1 厘米，孔径 5.4 厘米 | 教学资料依次标为 22.4、0.9、5.2 厘米。模型两面共用一张原照。 |
+| [青花凤凰牡丹盘 1954.579](https://www.clevelandart.org/art/1954.579) | 明代，16 世纪末至 17 世纪初，福建南部，直径 47.3 厘米 | 页面标有景德镇和约 28 厘米。三维盘面采用自己的画稿。 |
+| [多乳丁 TLV 纹铜镜 1995.298](https://www.clevelandart.org/art/1995.298) | 公元 9 年至 23 年，直径 16.9 厘米 | 项目标为约 16 厘米。镜背用馆藏照片，正面和锈层由程序生成。 |
+
 ## 大辛庄 H690 灰坑调查（暂停开放）
 
 [开放清单](public/cases/index.json)决定首页显示的案例及顺序。H690 的[案例资料](public/cases/h690/)和本机存档独立保留。需要重新开放时，将 `h690` 加回清单并重新构建。运行 H690 浏览器测试时，[测试辅助函数](tests/e2e/case-catalog.ts)会临时替换清单响应，无需改动公开目录。
 
-课堂可用上层 B2 的 `JD00076` 和下层 D2 的 `JD13918` 做两次平行调查。按住左键清土，滚轮可放大至 2.5 倍，点「斜看土面」观察凹痕和断面。一次在提取前登记两处位置，另一次漏记一处。实验台可标记疑似断缘，提交后查专家表。提取后的「补记」保留回忆的层位，无法补回原位坐标。只有专家核验通过且两处均在提取前登记，案卷才会在剖面上连线。
+课堂可用上层 B2 的 `JD00076` 和下层 D2 的 `JD13918` 做两次平行调查。按住左键清土，滚轮可放大至 2.5 倍，点「斜看土面」观察凹痕和断面。一次在提取前登记两处位置，另一次漏记一处。
+
+在三维实验台给两件陶片各标一处疑似断缘，提交后对照专家表。案卷保留学生标记，未收录的组合显示「尚无核验记录」。提取后的「补记」保留回忆的层位，无法补回原位坐标。只有专家核验通过且两处均在提取前登记，案卷才会在剖面上连线。
 
 研究者在 [Daxinzhuang-18K 1.0.0](https://doi.org/10.5281/zenodo.21553799) 中核验了 251 对实物拼合，其中 93 对跨层。本案选用 15 件标本、30 张内外壁原照和 3 组配对。原始编号、作者及 CC BY 4.0 署名见[案例清单](public/cases/h690/case.json)。三层填土和探点坐标为教学设计。
 
 ## 开发与验证
 
-前端使用 React、TypeScript 和 Vite。站点可托管在域名根目录或子目录，保留 `dist/` 内的相对路径。[入口](src/main.tsx)读取开放清单，[案例目录](src/caseCatalog.ts)提供卡片信息，[App](src/App.tsx)按需加载场景。[存档模块](src/notebook.ts)优先使用 IndexedDB，数据库打不开时回退到 localStorage。
+前端使用 React、TypeScript 和 Vite。站点可托管在域名根目录或子目录，保留 `dist/` 内的相对路径。[入口](src/main.tsx)读取[开放清单](public/cases/index.json)并处理旧链接，[案例目录](src/caseCatalog.ts)提供封面、署名与入口文案。[App](src/App.tsx)在选案后才加载对应场景。
 
 | 维护范围 | 实现入口 | 验收依据 |
 | --- | --- | --- |
-| 首页与旧链接 | [首页](src/SiteHome.tsx) · [案例导航](src/CaseLayout.tsx) | [目录、轮播与旧链接测试](tests/e2e/case-catalog.spec.ts) |
-| 半山彩陶 | [陶片与断口](src/majiayao/vessel.ts) · [拼合](src/majiayao/table.ts) · [回放](src/majiayao/journal.ts) | [场景与截图](specs/majiayao/requirements.md) |
-| 大嘴子 | [地点路由](src/dazuizi/siteRoutes.ts) · [发现与推测](src/dazuizi/digRecord.ts) · [案卷](src/dazuizi/record.ts) | [场景与资料](specs/dazuizi/requirements.md) |
-| 南海Ⅰ号 | [潜水现场](src/nanhai/DiveSurvey.tsx) · [作业条件](src/nanhai/fieldwork.ts) · [回放](src/nanhai/journal.ts) | [场景与截图](specs/nanhai/requirements.md) |
+| 首页与旧链接 | [首页](src/SiteHome.tsx) · [响应式布局](src/site-home.css) · [案例导航](src/CaseLayout.tsx) | [场景与截图](specs/portal/requirements.md) · [浏览器测试](tests/e2e/case-catalog.spec.ts) |
+| 半山彩陶 | [陶片与断口](src/majiayao/vessel.ts) · [标本盘](src/majiayao/SpecimenTray.tsx) · [实验台](src/majiayao/Bench.tsx) · [拼合判定](src/majiayao/table.ts) · [回放](src/majiayao/journal.ts) | [场景与截图](specs/majiayao/requirements.md) |
+| 大嘴子 | [首次路线](src/dazuizi/FirstSurveyGuide.tsx) · [地点路由](src/dazuizi/siteRoutes.ts) · [发现与推测](src/dazuizi/digRecord.ts) · [案卷](src/dazuizi/record.ts) | [场景与资料](specs/dazuizi/requirements.md) |
+| 南海Ⅰ号 | [潜水现场](src/nanhai/DiveSurvey.tsx) · [任务清单](src/nanhai/DiveChecklist.tsx) · [作业条件](src/nanhai/fieldwork.ts) · [描线工具](src/nanhai/FieldTools.tsx) · [回放](src/nanhai/journal.ts) | [场景与截图](specs/nanhai/requirements.md) · [浏览器测试](tests/e2e/nanhai.spec.ts) |
+| 良渚玉璧 | [观察页](src/liangzhu/Liangzhu.tsx) · [工序](src/liangzhu/craft.ts) · [模型](src/liangzhu/biModel.ts) | [场景](specs/liangzhu/requirements.md) · [浏览器测试](tests/e2e/liangzhu.spec.ts) |
+| 青花瓷盘 | [操作页](src/blue-white-vase/BlueWhiteVase.tsx) · [画布](src/blue-white-vase/PaintGame.tsx) · [模型](src/blue-white-vase/plateModel.ts) | [场景](specs/blue-white-vase/requirements.md) |
+| 中国铜镜 | [操作页](src/bronze-mirror/Mirror.tsx) · [磨镜](src/bronze-mirror/PolishGame.tsx) · [照镜](src/bronze-mirror/useCamera.ts) | [场景](specs/bronze-mirror/requirements.md) · [年代测试](tests/e2e/bronze-mirror.spec.ts) |
+| 三件器物的共用功能 | [记录框样式](src/liangzhu/liangzhu.css) · [知识卡与小测](src/liangzhu/Knowledge.tsx) · [数据校验](src/liangzhu/knowledgeTypes.ts) | [案卷与小测验收](specs/portal/requirements.md#器物案例的共用检查) |
 | H690 | [现场](src/excavation/) · [实验台](src/lab/) · [案卷](src/archive/) · [证据规则](src/investigation.ts) | [规格](specs/h690/requirements.md) · [设计](specs/h690/design.md) · [验收记录](specs/h690/tasks.md) |
 
-**只核验资料**时，已有 Node.js 24 即可在仓库根目录运行以下命令。[核验脚本](.agents/skills/check-sherd-evidence/scripts/check-case.mjs)使用内置模块读取本地文件，同时检查开放与暂停开放的案例。
+半山、大嘴子、南海Ⅰ号和 H690 通过[存档模块](src/notebook.ts)分案打开 IndexedDB，打开失败时回退到 localStorage。两者之间不会自动迁移。玉璧、瓷盘、铜镜直接将文字记录写入各自的 localStorage 键，玉璧另存[磨制进度](src/liangzhu/store.ts)。各案存档键、刷新后的恢复顺序和排查步骤见[开发交接](docs/HANDOFF.md#排查存档与续玩)。
+
+**只核验资料**时，在仓库根目录用已有的 Node.js 24 运行下方命令。[核验脚本](.agents/skills/check-sherd-evidence/scripts/check-case.mjs)检查上述四个现场案例的本地记录和铜镜知识卡配图。三件器物的馆藏号、年代、尺寸、图片来源和题目仍需按[证据核对说明](.agents/skills/check-sherd-evidence/SKILL.md)核实。
 
 ```powershell
 node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
@@ -103,12 +162,15 @@ node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
 
 | 命令 | 检查内容 |
 | --- | --- |
-| `pnpm check:case` | 运行上述脚本，核对馆藏照片、房址图版和标本、沉船调查依据与图像授权、H690 原照与专家配对。 |
+| `pnpm check:case` | 与上面的 Node.js 命令二选一。核对馆藏照片、房址图版和标本、沉船调查依据与图像授权、H690 原照与专家配对、铜镜知识卡配图。 |
+| `node scripts/check-contrast.mjs` | 检查[脚本](scripts/check-contrast.mjs)中预设的前景与背景配色。三案记录框的文字和光标另按[共用检查](specs/portal/requirements.md#器物案例的共用检查)在浏览器里核对。 |
 | `pnpm test` | 用 Vitest 运行 `src/**/*.test.ts`，检查登记、拼合、推测引用、潜水作业和旧档回放。 |
 | `pnpm build` | 运行 `tsc --noEmit` 和 Vite 构建，更新 `dist/`。 |
 | `pnpm test:e2e` | 对最新构建运行 [Playwright 测试](tests/e2e/)。测试会启动或复用 `127.0.0.1:4173` 上的预览服务，默认使用本机 Edge。 |
 
-浏览器验收前先运行 `pnpm build`，确认 4173 端口空闲或正在提供本项目的最新构建。使用已有 Chrome 时，可在 PowerShell 当前会话设置 `$env:PLAYWRIGHT_CHANNEL = 'chrome'`。只检查首页可运行 `pnpm test:e2e case-catalog.spec.ts`。
+浏览器验收前先运行 `pnpm build`，确认 4173 端口空闲或正在提供本项目的最新构建。[Playwright 配置](playwright.config.ts)在本地允许复用服务。[南海Ⅰ号测试](tests/e2e/nanhai.spec.ts)中有用例直接访问 `127.0.0.1:4173`，只改全局 `baseURL` 会让这些用例连到其他服务或连接失败。在已安装 Chrome 的电脑上，可在 PowerShell 当前会话设置 `$env:PLAYWRIGHT_CHANNEL = 'chrome'`。要核对首页、南海Ⅰ号交接、玉璧案卷及铜镜年代，可运行[交接文档中的定向测试](docs/HANDOFF.md#复现本轮检查)。
+
+部分浏览器测试会写入 `specs/<case-id>/evidence/` 下的截图。运行前后用 `git status --short` 检查变化。修改交互时同步对应场景，复核 1366×768、1440×900、禁用 WebGL，以及各案的触屏和存储降级路径。
 
 若其他工程已有兼容的 React、React DOM、Vite、TypeScript、Vitest 和 React 类型包，可运行 `node tools/build-existing.mjs <已有工具项目路径...>` 复用依赖。有 Three.js 及其类型时，该脚本用 Three.js 渲染 H690 探方，缺少它们时使用共用几何与投影的原生 WebGL 2 渲染器。设备缺少 WebGL 时，H690 仍可用二维剖面完成调查。
 
@@ -116,10 +178,12 @@ node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
 
 ## 课程材料与体验报告
 
+这些材料保留汇报或测试当时的界面。当前操作见[第一次调查](#第一次调查)和[器物观察与小测](#器物观察与小测)。
+
 | 材料 | 文件 |
 | --- | --- |
-| 课堂汇报 | [PDF](docs/探方-课堂汇报.pdf) · [可编辑幻灯片](docs/探方-课堂汇报.pptx) |
-| 开题汇报 | [PDF](docs/探方-开题汇报.pdf) · [可编辑幻灯片](docs/探方-开题汇报.pptx) · [打包文件](docs/Tanfang-Proposal.zip) |
-| 开题汇报（含土坑演示） | [PDF](docs/探方-开题汇报-含土坑演示.pdf) · [可编辑幻灯片](docs/探方-开题汇报-含土坑演示.pptx) · [打包文件](docs/Tanfang-Proposal-Pit.zip) |
+| 课堂汇报 | [可编辑幻灯片](docs/探方-课堂汇报.pptx) |
+| 开题汇报 | [可编辑幻灯片](docs/探方-开题汇报.pptx) · [打包文件](docs/Tanfang-Proposal.zip) |
+| 开题汇报（含土坑演示） | [可编辑幻灯片](docs/探方-开题汇报-含土坑演示.pptx) · [打包文件](docs/Tanfang-Proposal-Pit.zip) |
 | 单人首次游玩体验 | [HTML](docs/探方-单人首次游玩体验报告.html) · [PDF](docs/探方-单人首次游玩体验报告.pdf) |
 | 三个探方的操作指引 | [逐步指引体验报告](docs/探方-三个探方逐步指引体验报告.html) · [引导优化复测报告](docs/探方-三个探方引导优化复测报告.html) |
