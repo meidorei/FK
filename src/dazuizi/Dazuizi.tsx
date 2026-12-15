@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CaseLayout } from '../CaseLayout'
-import { useCaseLabel } from '../caseCatalog'
+import { caseCards, useCaseLabel } from '../caseCatalog'
+import { CaseOverview, OverviewPlate } from '../CaseOverview'
 import { Button, Modal } from '../ui'
 import { Icon } from '../icons'
 import { Exhibit } from './Exhibit'
@@ -13,7 +14,7 @@ import { SpecimenLab } from './SpecimenLab'
 import { EvidenceLog, PreviousNotes } from './EvidenceLog'
 import { RoomViews } from './RoomViews'
 import { SiteSurvey, DigNotes } from './SiteSurvey'
-import { byId } from './landscape'
+import { atlas, byId } from './landscape'
 import { emptyDig } from './digRecord'
 import { FirstSurveyGuide, firstSurveyKey } from './FirstSurveyGuide'
 import './dazuizi.css'
@@ -63,6 +64,49 @@ function Background({ open }: { open: () => void }) {
     </section>
   )
 }
+function Overview({ open }: { open: () => void }) {
+  const card = caseCards.dazuizi
+  const excavation = catalog.settlement.excavations[0]
+  return (
+    <CaseOverview
+      id="dazuizi"
+      title={card.headline}
+      context={card.context}
+      icon="trowel"
+      href={card.introTarget}
+      introduction={
+        <>
+          <h2>破罐里的谷物</h2>
+          <p>{catalog.evidence}{catalog.fieldAccount}</p>
+          <h2>一间房子有几种用途？</h2>
+          <p>
+            从遗址全景找到 F3，沿着陶片断面清土，在移动破罐前记下它的位置。再把谷粒带到文物台观察。
+            如果要判断这间房是否专门用来储粮，你还想看看屋里的哪些地方？
+          </p>
+        </>
+      }
+      gallery={
+        <OverviewPlate
+          heading="遗址分布图"
+          src={card.cover}
+          alt={card.alt}
+          note="图中的 F 代表房址。留意几处轮廓相交的地方，回到现场看看哪一座房子打破了另一座的边界。房址轮廓经过简化，木构和罐内谷粒为教学复原。"
+          credit={card.caption}
+          source={{ url: atlas.map, title: '查看原始分布图' }}
+        />
+      }
+      facts={[
+        ['遗址位置', catalog.place],
+        ['1987 年发掘', excavation.houses + ' 座房址'],
+        ['F3 遗物', plan.finds.length + ' 处'],
+        ['F3 柱洞', plan.postholes.length + ' 个'],
+      ]}
+    >
+      <Background open={open} />
+    </CaseOverview>
+  )
+}
+
 function readRoute() {
   return siteRoute(location.hash)
 }
@@ -198,6 +242,8 @@ export default function Dazuizi() {
       )}
       {!survey ? (
         <main className="wrap loading">正在调取大嘴子调查记录…</main>
+      ) : page === 'intro' ? (
+        <Overview open={() => setDialog('sources')} />
       ) : (
         <main className="dz-main wrap">
           {fieldSurvey && (

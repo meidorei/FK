@@ -1,6 +1,6 @@
 # 敦煌藻井复原 · 莲花藻井
 
-从首页点「敦煌藻井复原」进入 `?case=dunhuang#home`，点「复原案卷」进入 `?case=dunhuang#archive`。参看[桌面操作台](evidence/study-1440.png)和[手机操作台](evidence/study-390.png)。
+从首页点「敦煌藻井复原」先看概览 `?case=dunhuang#intro`。点「进入第八探方」到操作台 `?case=dunhuang#home`，点「复原案卷」进入 `?case=dunhuang#archive`。参看[桌面操作台](evidence/study-1440.png)和[手机操作台](evidence/study-390.png)。
 
 ## 圈层与对齐
 

@@ -1,0 +1,212 @@
+.mj-app,
+.page-intro,
+.lz-app.page-home {
+  --brass: #d6ae7d;
+  --rule: #49473a;
+  --overview-surface: linear-gradient(115deg, #302d24, #22241e 70%);
+  --overview-title-size: clamp(42px, 4.3vw, 70px);
+  background: #1b1d19;
+}
+.case-overview,
+.mj-main {
+  padding-block: 26px 44px;
+}
+.overview-cover {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  background: var(--overview-surface);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+.overview-copy {
+  padding: clamp(30px, 4.4vw, 70px);
+  align-self: center;
+}
+.overview-kicker,
+.mj-kicker,
+.lz-hero .lz-kicker {
+  color: var(--brass);
+  font-size: 11px;
+  font-family: var(--mono), var(--sans);
+  letter-spacing: 0.13em;
+}
+.overview-kicker,
+.mj-kicker {
+  display: block;
+  margin-bottom: 8px;
+}
+.overview-copy h1,
+.lz-main .lz-hero h1 {
+  color: #e0b88b;
+  font-size: var(--overview-title-size);
+  letter-spacing: 0.035em;
+}
+.overview-copy h1 {
+  line-height: 1.14;
+  margin: 16px 0;
+}
+.overview-copy h2 {
+  margin: 16px 0 4px;
+  font-size: 18px;
+}
+.overview-copy p {
+  color: #cec5b3;
+  max-width: 32em;
+}
+.overview-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.overview-link,
+.mj-text-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brass);
+  font-size: 13px;
+  padding: 5px 0;
+}
+.overview-link:hover,
+.mj-text-btn:hover {
+  text-decoration: underline;
+}
+.overview-cover .mj-gallery,
+.overview-plate {
+  min-width: 0;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  border-radius: 0;
+}
+.overview-plate {
+  container-type: inline-size;
+  background: #252720;
+  padding: 17px 19px;
+}
+.overview-plate h2 {
+  font-size: 21px;
+  line-height: 1.35;
+}
+.overview-plate figure {
+  margin: 11px 0 9px;
+}
+.overview-image {
+  display: grid;
+  place-items: center;
+  height: clamp(260px, 37vh, 378px);
+  background: #353630;
+  color: var(--muted);
+}
+.overview-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+/* 首页横幅的左侧留给标题。概览图版取右侧的地图和木简。 */
+:is([data-case='dazuizi'], [data-case='juyan']) .overview-image {
+  height: min(83cqw, clamp(260px, 37vh, 378px));
+}
+:is([data-case='dazuizi'], [data-case='juyan']) .overview-image img {
+  width: auto;
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  object-position: right;
+}
+[data-case='nanhai'] .overview-image {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.overview-plate .overview-link {
+  text-wrap: balance;
+}
+.overview-plate figcaption {
+  margin-top: 7px;
+}
+.overview-plate figcaption p {
+  font-size: 14px;
+  color: #d2c8b8;
+}
+.overview-plate figcaption small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.overview-facts {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-top: 0;
+  background: #25261e;
+}
+.overview-facts > div {
+  flex: 1;
+  padding: 13px 23px;
+}
+.overview-facts > div + div {
+  border-left: 1px solid #424236;
+}
+.overview-facts small,
+.overview-facts b {
+  display: block;
+}
+.overview-facts small,
+.lz-app .lz-facts small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.overview-facts b,
+.lz-app .lz-facts b {
+  font-size: 15px;
+  margin-top: 2px;
+}
+@media (max-height: 800px) and (min-width: 850px) {
+  .case-overview,
+  .mj-main {
+    padding-top: 17px;
+  }
+  .overview-kicker,
+  .mj-kicker {
+    margin-bottom: 5px;
+  }
+  .case-overview .overview-copy {
+    padding-block: 32px;
+  }
+}
+@media (max-width: 850px) {
+  .mj-app,
+  .page-intro,
+  .lz-app.page-home {
+    --overview-title-size: 37px;
+  }
+  .overview-cover {
+    grid-template-columns: 1fr 0.8fr;
+  }
+  .overview-facts {
+    flex-wrap: wrap;
+  }
+  .overview-facts > div {
+    min-width: 45%;
+  }
+  .overview-copy {
+    padding: 22px;
+  }
+}
+@media (max-width: 570px) {
+  .overview-cover {
+    grid-template-columns: 1fr;
+  }
+  .overview-cover .mj-gallery,
+  .overview-plate {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .overview-facts > div {
+    padding: 10px;
+  }
+  .case-overview,
+  .mj-main {
+    width: 93%;
+  }
+}

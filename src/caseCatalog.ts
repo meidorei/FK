@@ -16,6 +16,7 @@ export const caseCards = {
     caption: '大都会艺术博物馆藏 · 1992.165.9',
   },
   dazuizi: {
+    introTarget: '#home',
     site: '大连大嘴子', title: '大嘴子聚落调查', headline: '大嘴子聚落', context: '青铜时代 · 大连湾',
     question: '这片海边台地上，人们曾在不同房屋里做过什么？',
     summary: '从 39 座房址寻找聚落生活的证据',
@@ -23,7 +24,7 @@ export const caseCards = {
     caption: '据《大嘴子》1987 年发掘分布图转绘',
   },
   nanhai: {
-    visit: '进入海底调查',
+    introTarget: '#dive', visit: '进入海底调查',
     site: '广东阳江', title: '南海Ⅰ号沉船调查', headline: '南海Ⅰ号沉船', context: '南宋商船 · 广东海上丝绸之路博物馆',
     question: '一片瓷片离开海床后，怎样找回它出土的位置？',
     summary: '下潜测绘，取样并托起瓷片',
@@ -52,7 +53,7 @@ export const caseCards = {
     caption: '多乳丁 TLV 纹铜镜 · 克利夫兰艺术博物馆藏 1995.298 · CC0',
   },
   bianzhong: {
-    visit: '开始听辨',
+    introTarget: '#home', visit: '开始听辨',
     site: '湖北随州', title: '曾侯乙编钟听辨', headline: '一钟双音', context: '战国早期 · 曾侯乙墓',
     question: '敲击同一口钟的不同位置，会听到几个音？',
     summary: '敲响三口钟，听辨并复奏四个音',
@@ -60,7 +61,7 @@ export const caseCards = {
     caption: '曾侯乙编钟 · 教学绘制与合成音',
   },
   dunhuang: {
-    visit: '开始复原',
+    introTarget: '#home', visit: '开始复原',
     site: '甘肃敦煌', title: '敦煌藻井复原', headline: '莲花藻井', context: '莫高窟 · 窟顶纹样',
     question: '怎样沿着断开的花瓣，找回井心的秩序？',
     summary: '转动三圈莲瓣，接续断开的纹样',
@@ -68,7 +69,7 @@ export const caseCards = {
     caption: '莫高窟莲花纹样 · 教学重绘',
   },
   juyan: {
-    visit: '开始编联',
+    introTarget: '#home', visit: '开始编联',
     site: '额济纳河流域', title: '居延汉简编联', headline: '居延汉简', context: '汉代 · 边塞仓储文书',
     question: '五枚散简，能否拼出一整月的粮仓收支？',
     summary: '编排五枚散简，推算仓粟结余',

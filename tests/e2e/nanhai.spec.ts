@@ -430,6 +430,8 @@ for (const [name, width, height, touch, fallback, sketch] of [
       if (fallback) await withoutGL(p)
       await p.goto('/')
       await p.getByRole('link', { name: /第三探方.*南海Ⅰ号沉船调查/ }).click()
+      await expect(p).toHaveURL(/case=nanhai#intro$/)
+      await p.getByRole('link', { name: '进入第三探方' }).click()
       await expect(p).toHaveURL(/case=nanhai#dive$/)
       await d.step('zero')
       await expect(d.canvas()).toHaveAttribute('data-renderer', fallback ? 'canvas' : 'webgl')

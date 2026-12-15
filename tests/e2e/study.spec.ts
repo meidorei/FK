@@ -165,6 +165,10 @@ test.describe('触屏练习与本机存档', () => {
     await page.goto('/')
     for (const [id, label, title] of cases) {
       await page.getByRole('link', { name: new RegExp(label + '.*' + title) }).tap()
+      await expect(page).toHaveURL('/?case=' + id + '#intro')
+      await expect(page.locator('.overview-kicker')).toContainText(label)
+      await expect(page.locator('.study-grid')).toHaveCount(0)
+      await page.getByRole('link', { name: '进入' + label }).tap()
       await expect(page).toHaveURL('/?case=' + id + '#home')
       await expect(page.locator('.study-head')).toContainText(label)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)

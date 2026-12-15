@@ -40,6 +40,8 @@ for (const [width, height] of [[1366, 768], [1440, 900]] as const) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await page.getByRole('link', { name: /第二探方.*大嘴子聚落调查/ }).click()
+    await expect(page).toHaveURL('/?case=dazuizi#intro')
+    await page.getByRole('link', { name: '进入第二探方' }).click()
     const guide = page.getByRole('complementary', { name: '首次调查路线' })
     const start = guide.getByRole('link', { name: '去 F3 看破罐里留下了什么' })
     await expect(start).toBeInViewport()

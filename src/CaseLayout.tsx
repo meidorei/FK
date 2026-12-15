@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from './icons'
 import { routes, type Page } from './ui'
-import type { CaseId } from './caseCatalog'
+import { caseCards, type CaseId } from './caseCatalog'
 import { SiteBrand } from './SiteBrand'
+import './caseOverview.css'
 
-export type CasePage = Page | 'settlement' | 'dive' | 'knowledge'
+export type CasePage = Page | 'intro' | 'settlement' | 'dive' | 'knowledge'
 const dazuiziRoutes = { home: '遗址全景', lab: '文物观察', archive: '调查案卷' }
 const caseRoutes = {
   dazuizi: dazuiziRoutes,
@@ -38,6 +39,7 @@ export function CaseLayout({
   const [menu, setMenu] = useState(false)
   useEffect(() => setMenu(false), [page])
   const activePage = page === 'settlement' ? 'home' : page
+  const pages = 'introTarget' in caseCards[id] ? { intro: routes.home, ...caseRoutes[id] } : caseRoutes[id]
   const extra = (id === 'majiayao' ? ' mj-app' : '') + (id === 'liangzhu' || id === 'blue-white-vase' || id === 'bronze-mirror' ? ' lz-app' : '')
   return (
     <div className={'app page-' + page + extra}>
@@ -55,7 +57,7 @@ export function CaseLayout({
         <div className="wrap nav-wrap">
           <SiteBrand />
           <nav className={menu ? 'nav open' : 'nav'} aria-label="主导航">
-            {Object.entries(caseRoutes[id]).map(([p, name]) => (
+            {Object.entries(pages).map(([p, name]) => (
               <a
                 key={p}
                 href={'#' + p}

@@ -27,7 +27,7 @@ for (const [width, height, renderer] of [
   [1366, 768, 'webgl'],
   [1440, 900, 'software'],
 ] as const) {
-  test('三个固定入口、文物对照、现场笔记和原位返回 · ' + width, async ({ page }) => {
+  test('概览入口、文物对照、现场笔记和原位返回 · ' + width, async ({ page }) => {
     test.setTimeout(90000)
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -35,7 +35,7 @@ for (const [width, height, renderer] of [
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/?case=dazuizi#archive')
-    await expect(nav(page).getByRole('link')).toHaveText(['遗址全景', '文物观察', '调查案卷'])
+    await expect(nav(page).getByRole('link')).toHaveText(['探方概览', '遗址全景', '文物观察', '调查案卷'])
     await expect(page.locator('.archive-evidence li')).toHaveCount(0)
     await nav(page).getByRole('link', { name: '文物观察' }).click()
     await expect(page.getByLabel('选择文物').getByRole('link')).toHaveCount(12)
@@ -105,7 +105,7 @@ for (const [width, height, renderer] of [
     await expect(page.getByLabel('我标出的观察部位')).toBeVisible()
     await expect(page.getByLabel('我的器物观察')).toHaveValue(/两道刻槽/)
     await nav(page).getByRole('link', { name: '调查案卷' }).click()
-    await expect(nav(page).getByRole('link')).toHaveText(['遗址全景', '文物观察', '调查案卷'])
+    await expect(nav(page).getByRole('link')).toHaveText(['探方概览', '遗址全景', '文物观察', '调查案卷'])
     const record = page.locator('.archive-evidence li')
     await expect(record).toHaveCount(1)
     await expect(record).toContainText('两道刻槽')

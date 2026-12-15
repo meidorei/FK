@@ -1,6 +1,6 @@
 # 居延汉简编联 · 仓粟收支
 
-从首页点「居延汉简编联」进入 `?case=juyan#home`，点「编联案卷」进入 `?case=juyan#archive`。参看[桌面操作台](evidence/study-1440.png)和[手机操作台](evidence/study-390.png)。
+从首页点「居延汉简编联」先看概览 `?case=juyan#intro`。点「进入第九探方」到操作台 `?case=juyan#home`，点「编联案卷」进入 `?case=juyan#archive`。参看[桌面操作台](evidence/study-1440.png)和[手机操作台](evidence/study-390.png)。
 
 ## 简序与结余
 

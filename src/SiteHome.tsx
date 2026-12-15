@@ -5,7 +5,7 @@ import { SiteBrand } from './SiteBrand'
 import './site-home.css'
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
-const overview = (id: CaseId) => '?case=' + id + (id === 'nanhai' ? '#dive' : '#home')
+const overview = (id: CaseId) => '?case=' + id + ('introTarget' in caseCards[id] ? '#intro' : '#home')
 const number = (value: number) => String(value).padStart(2, '0')
 function hideBrokenImage(event: SyntheticEvent<HTMLImageElement>) {
   event.currentTarget.hidden = true

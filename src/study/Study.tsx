@@ -8,10 +8,11 @@ import { addRecord, blank, complete, evidence, type Change, type StudyId } from 
 import { Bells } from './Bells'
 import { Lotus } from './Lotus'
 import { Slips } from './Slips'
+import { StudyOverview } from './StudyOverview'
 import './study.css'
 
 const activities = { bianzhong: Bells, dunhuang: Lotus, juyan: Slips }
-type Details = {
+export type Details = {
   id: StudyId; subject: string; guide: string[]; question: string; example: string
   background: string; source: string; url: string; note: string
 }
@@ -28,6 +29,10 @@ async function loadDetails(id: StudyId, signal: AbortSignal): Promise<Details> {
   return data
 }
 
+function studyPage(): 'intro' | 'home' | 'archive' {
+  return location.hash === '#intro' ? 'intro' : location.hash === '#archive' ? 'archive' : 'home'
+}
+
 function Study({ id }: { id: StudyId }) {
   const [details, setDetails] = useState<Details>()
   const [error, setError] = useState(false)
@@ -41,13 +46,14 @@ function Study({ id }: { id: StudyId }) {
   const [observation, setObservation] = useState('')
   const [inference, setInference] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [archive, setArchive] = useState(location.hash === '#archive')
+  const [page, setPage] = useState(studyPage)
+  const archive = page === 'archive'
   const [edit] = useState(() => createNotebook('tanfang-' + id + '-v1', blank))
   const queue = useRef(Promise.resolve())
   const label = useCaseLabel(id), card = caseCards[id], Activity = activities[id]
   useEffect(() => {
     const nav = () => {
-      setArchive(location.hash === '#archive')
+      setPage(studyPage())
       setModal(null)
       window.scrollTo(0, 0)
     }
@@ -104,8 +110,8 @@ function Study({ id }: { id: StudyId }) {
     setModal(null)
     location.hash = 'archive'
   }
-  return <CaseLayout id={id} page={archive ? 'archive' : 'home'} onManual={() => setModal('manual')} onCredit={() => setModal('credit')}>
-    <main className={'wrap study ' + id}>
+  return <CaseLayout id={id} page={page} onManual={() => setModal('manual')} onCredit={() => setModal('credit')}>
+    {page === 'intro' ? <StudyOverview details={details} /> : <main className={'wrap study ' + id}>
       <header className="study-head">
         <div>
           <span>{label}　/　{card.context}</span>
@@ -140,7 +146,7 @@ function Study({ id }: { id: StudyId }) {
         </div>
         <section className="study-basis"><h2>考古背景</h2><p>{details.background}</p><p>教学说明　{details.note}</p></section>
       </>}
-    </main>
+    </main>}
     {modal && <Modal title={{ manual: '操作手册', credit: '数据来源与署名', reset: '重新练习', note: '写入案卷' }[modal]}
       onClose={() => { if (!saving) setModal(null) }}>
       <div className="study-dialog">

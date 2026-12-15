@@ -197,6 +197,24 @@
   color: #8a6320;
   text-decoration: underline;
 }
+/* 概览的色块向外延伸，保留三件器物原有的栏宽、图片高度与文字起点。 */
+.lz-app.page-home {
+  --frame-inset: clamp(10px, 1.6vw, 23px);
+}
+.lz-hero,
+.lz-facts {
+  position: relative;
+  isolation: isolate;
+}
+.lz-hero::before,
+.lz-facts::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--frame-inset));
+  border: 1px solid var(--rule);
+  background: var(--overview-surface);
+}
 .lz-hero {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
@@ -205,18 +223,19 @@
   padding: 22px 0 30px;
 }
 .lz-hero-copy h1 {
-  font-size: clamp(30px, 5vw, 46px);
+  /* 保留原来 30–46px 标题的行框高度。 */
+  line-height: clamp(48px, 8vw, 73.6px);
   margin: 8px 0 4px;
 }
-.lz-hero-copy h2 {
+.lz-main .lz-hero-copy h2 {
   font-size: 18px;
-  color: #8a6a2f;
+  color: var(--ivory);
   margin: 0 0 12px;
 }
 .lz-hero-copy p {
   max-width: 34em;
   line-height: 1.75;
-  color: #4c4636;
+  color: #cec5b3;
 }
 .lz-hero-actions {
   display: flex;
@@ -224,38 +243,66 @@
   align-items: center;
   margin-top: 16px;
 }
+.lz-hero-actions .lz-primary {
+  background: #d6ac7e;
+  box-shadow: inset 0 0 0 1px #dfb98a;
+  color: #251c13;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.6rem;
+  padding-inline: 20px;
+}
+.lz-hero-actions .lz-text {
+  min-width: 4rem;
+  line-height: 1.6rem;
+  color: var(--brass);
+  font-size: 13px;
+  text-decoration: none;
+}
+.lz-hero-actions .lz-text:hover {
+  text-decoration: underline;
+}
 .lz-hero-art {
   position: relative;
   height: 240px;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 62% 38%, rgba(255, 249, 232, 0.9), rgba(0, 0, 0, 0) 60%),
-    linear-gradient(135deg, #e9dcb8, #d8c79b);
+  background: #353630;
   overflow: hidden;
 }
-.lz-hero-art span {
+.lz-hero-art img {
+  /* 三张 16:9 封面都把馆藏照片置于中央，隐藏四周的浅色衬底。 */
   position: absolute;
-  inset: 18% 30%;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ded1a8, #c8b787);
-  box-shadow: 0 18px 34px rgba(90, 70, 25, 0.28);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(427px, 100%, 500px);
+  clip-path: inset(6.2% 25.4%);
 }
 .lz-facts {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   padding: 18px 0;
-  border-top: 1px solid #ece2c8;
-  border-bottom: 1px solid #ece2c8;
+  border-block: 1px solid transparent;
+}
+.lz-facts::before {
+  bottom: -1px;
+  border-top: 0;
+  background: #25261e;
+}
+.lz-facts > div {
+  position: relative;
+}
+.lz-facts > div + div::before {
+  content: '';
+  position: absolute;
+  inset: -18px auto -18px calc(-1 * var(--frame-inset));
+  border-left: 1px solid #424236;
 }
 .lz-facts small {
   display: block;
-  color: #8a7c5c;
-  font-size: 12px;
+  line-height: 1.2rem;
   margin-bottom: 4px;
-}
-.lz-facts b {
-  font-size: 14px;
 }
 .lz-paper {
   background: #fffdf7;
@@ -304,6 +351,12 @@
   }
   .lz-facts {
     grid-template-columns: 1fr 1fr;
+  }
+  .lz-app .lz-facts b {
+    font-size: 14px;
+  }
+  .lz-facts > div:nth-child(odd)::before {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -480,17 +533,7 @@
   border-color: #8a5f14;
   color: #fff;
 }
-.lz-hero-art {
-  overflow: hidden;
-  border-radius: 16px;
-}
-.lz-hero-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  min-height: 240px;
-}/* 真三维玉琮 */
+/* 真三维玉琮 */
 .lz-3d {
   width: 100%;
   height: min(56vh, 520px);
@@ -631,10 +674,7 @@
   border-color: #b98a2e;
   background: #faf3df;
 }/* 标题与关键文字统一加深，确保对比度 */
-.lz-main h1,
-.lz-main h2,
-.lz-main h3,
-.lz-main h4 {
+:where(.lz-app:not(.page-home)) .lz-main :is(h1, h2, h3, h4) {
   color: #241f14;
 }
 .lz-craft h2,
@@ -754,12 +794,11 @@
   color: #4a4232;
   margin-top: 2px;
 }/* ===== 文字对比度（可读性）修复 —— append-only 覆盖（fk_text_contrast） ===== */
-.lz-app #main-content { color: #3a3526; }
+.lz-app:not(.page-home) #main-content { color: #3a3526; }
 .lz-dot.active { color: #4a2f00; }
-.lz-facts small { color: #4a4232; }
 .lz-photo-cap { color: #4a4232; }
 .lz-step.done { color: #4d5f2a; }
 .lz-craft-step.done { color: #4d5f2a; }
 .lz-text { color: #6b4f1d; }
-.lz-app .case-reading h2 { color: #241f14; }
-.lz-app .case-reading p { color: #4a4232; }
+.lz-app:not(.page-home) .case-reading h2 { color: #241f14; }
+.lz-app:not(.page-home) .case-reading p { color: #4a4232; }

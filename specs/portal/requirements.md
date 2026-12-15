@@ -4,23 +4,24 @@
 
 ## 封面与入口
 
-封面按钮与下方对应目录项进入同一个地址。南海Ⅰ号显示「进入海底调查」，编钟、藻井、汉简依次显示「开始听辨」「开始复原」「开始编联」，其余案例显示「查看探方概览」。九个目录项独立于当前封面，点某一项无需先翻到对应封面。
+封面按钮与下方对应目录项均先打开本案概览。南海Ⅰ号显示「进入海底调查」，编钟、藻井、汉简依次显示「开始听辨」「开始复原」「开始编联」，其余案例显示「查看探方概览」。九个目录项独立于当前封面，点某一项无需先翻到对应封面。
 
 | 当前顺序与案例 | 目标地址与落点 | 图像依据 |
 | --- | --- | --- |
 | 1 · [半山彩陶壶复原](../majiayao/requirements.md) | `?case=majiayao#home`，馆藏概览 | 大都会艺术博物馆 [1992.165.9](../../public/cases/majiayao/case.json)，公有领域。 |
-| 2 · [大嘴子聚落调查](../dazuizi/requirements.md) | `?case=dazuizi#home`，遗址全景 | 据《大嘴子》[1987 年发掘分布图](../../public/cases/dazuizi/landscape.json)转绘。 |
-| 3 · [南海Ⅰ号沉船调查](../nanhai/requirements.md) | `?case=nanhai#dive`，第一人称海床 | Xueyu Wang、Dong Wang、Naisheng Li，[图 2](https://doi.org/10.3390/min16070697)，裁切并转为 WebP，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。 |
+| 2 · [大嘴子聚落调查](../dazuizi/requirements.md) | `?case=dazuizi#intro`，从概览进入遗址全景 `#home` | 据《大嘴子》[1987 年发掘分布图](../../public/cases/dazuizi/landscape.json)转绘。 |
+| 3 · [南海Ⅰ号沉船调查](../nanhai/requirements.md) | `?case=nanhai#intro`，从概览进入第一人称海床 `#dive` | Xueyu Wang、Dong Wang、Naisheng Li，[图 2](https://doi.org/10.3390/min16070697)，裁切并转为 WebP，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。 |
 | 4 · [良渚玉璧三维观察](../liangzhu/requirements.md) | `?case=liangzhu#home`，开始磨璧 | 克利夫兰艺术博物馆 [1917.974](https://www.clevelandart.org/art/1917.974)，CC0。 |
 | 5 · [青花瓷盘](../blue-white-vase/requirements.md) | `?case=blue-white-vase#home`，开始绘青花 | 克利夫兰艺术博物馆 [1954.579](https://www.clevelandart.org/art/1954.579)，CC0。 |
 | 6 · [中国铜镜](../bronze-mirror/requirements.md) | `?case=bronze-mirror#home`，开始磨镜 | 克利夫兰艺术博物馆 [1995.298](https://www.clevelandart.org/art/1995.298)，CC0。 |
-| 7 · [曾侯乙编钟听辨](../bianzhong/requirements.md) | `?case=bianzhong#home`，三钟测音 | [曾侯乙编钟](../../public/cases/bianzhong/case.json)，教学绘制，合成钟声。 |
-| 8 · [敦煌藻井复原](../dunhuang/requirements.md) | `?case=dunhuang#home`，转动莲瓣 | 据[莫高窟第 407 窟](../../public/cases/dunhuang/case.json)莲花结构绘制，分圈与错位为练习设定。 |
-| 9 · [居延汉简编联](../juyan/requirements.md) | `?case=juyan#home`，编联散简 | 参考[汉代税出入簿简](../../public/cases/juyan/case.json)的用途，木简和账目为教学创作。 |
+| 7 · [曾侯乙编钟听辨](../bianzhong/requirements.md) | `?case=bianzhong#intro`，从概览进入三钟测音 `#home` | [曾侯乙编钟](../../public/cases/bianzhong/case.json)，教学绘制，合成钟声。 |
+| 8 · [敦煌藻井复原](../dunhuang/requirements.md) | `?case=dunhuang#intro`，从概览进入转动莲瓣 `#home` | 据[莫高窟第 407 窟](../../public/cases/dunhuang/case.json)莲花结构绘制，分圈与错位为练习设定。 |
+| 9 · [居延汉简编联](../juyan/requirements.md) | `?case=juyan#intro`，从概览进入编联散简 `#home` | 参考[汉代税出入簿简](../../public/cases/juyan/case.json)的用途，木简和账目为教学创作。 |
 
-- [桌面首页](evidence/desktop-1440.png)在 1440×900 和 1366×768 下分三列三行，首屏能看到九项。逐项核对标题、序号、缩略图及落点。封面停在半山时，点大嘴子缩略图应进入遗址全景。从案例入口页后退，或点左上角「探方」，可回到目录。
-- [手机首页](evidence/mobile-390.png)在 390×844 触屏上改为一列，可纵向滚动到第九项。九张封面的署名都应避开轮播按钮，页面无横向滚动。点最后三项分别进入对应操作台。
-- **概览与操作台编号**　玉璧、瓷盘、铜镜和三个操作台的序号随清单顺序变化。默认清单下瓷盘为第五探方，导航显示「瓷盘概览」，铜镜为第六探方，编钟为第七探方。
+- [桌面首页](evidence/desktop-1440.png)在 1440×900 和 1366×768 下分三列三行，首屏能看到九项。逐项核对标题、序号、缩略图及落点。封面停在半山时，点大嘴子缩略图应先打开聚落概览，再点「进入第二探方」到遗址全景。从案例入口页后退，或点左上角「探方」，可回到目录。
+- [手机首页](evidence/mobile-390.png)在 390×844 触屏上改为一列，可纵向滚动到第九项。九张封面的署名都应避开轮播按钮，页面无横向滚动。点最后三项，在各自的概览点进入按钮可到对应操作台。
+- **概览样式与入口**　九案概览沿用半山的深色底、铜色宋体标题、黑体正文和等宽编号。新概览保留图像署名与教学说明，可进入原场景或查看案卷。刷新保留所在页面，主导航可返回概览，原现场和操作台书签仍直达。玉璧、瓷盘、铜镜保留原图文、分栏、各按钮位置和阅读顺序，操作、知识和案卷页仍用原配色。
+- **概览与操作台编号**　各案序号随清单顺序变化。默认清单下瓷盘为第五探方，导航显示「瓷盘概览」，铜镜为第六探方，编钟为第七探方。
 
 ## 轮播与键盘
 
@@ -56,11 +57,11 @@
 
 ## 编钟、藻井和汉简的共用检查
 
-三案共用[操作台和案卷](../../src/study/Study.tsx)。保留 `?case=<id>`，用 `#home` 和 `#archive` 切换。按[编钟](../bianzhong/requirements.md)、[藻井](../dunhuang/requirements.md)、[汉简](../juyan/requirements.md)的场景完成练习。用隔离的浏览器上下文检查以下行为。
+三案共用[操作台和案卷](../../src/study/Study.tsx)。保留 `?case=<id>`，用 `#intro`、`#home` 和 `#archive` 切换概览、操作台和案卷。按[编钟](../bianzhong/requirements.md)、[藻井](../dunhuang/requirements.md)、[汉简](../juyan/requirements.md)的场景完成练习。用隔离的浏览器上下文检查以下行为。
 
 | 场景 | 操作与预期 |
 | --- | --- |
-| 入口与空案卷 | 从首页点入操作台，打开「操作手册」核对任务。在空案卷点「回到操作台」应回本案。页脚「数据来源与署名」应显示对应出处和教学说明。 |
+| 入口与空案卷 | 从首页经概览进入操作台，打开「操作手册」核对任务。在空案卷点「回到操作台」应回本案。页脚「数据来源与署名」应显示对应出处和教学说明。 |
 | 资料重试 | 拦截本案 `case.json`，模拟读取失败、案号错配或 `guide` 为空数组。应显示「案例资料未载入」。恢复正确文件，点「重试」可进入练习。 |
 | 进度与填写条件 | 未完成或操作仍在保存时，「写入案卷」不可用。完成后分别试填一栏、另一栏仅填空格，两次都不能提交。两栏都填入有效文字后可保存，每栏最多 500 字符。 |
 | 保存与恢复 | 点「保存并查看案卷」。事务提交前保持记录框，显示「正在保存…」。提交成功才进入案卷。立即刷新，核对时间、操作记录、我的观察和我的推测。再存一条，新记录排在前面。 |

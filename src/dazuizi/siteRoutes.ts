@@ -20,7 +20,7 @@ export function siteRoute(hash: string) {
   return { ...parse([first, loc, panel, arg, extra]), redirect }
 }
 function parse([first, place, panel, arg, extra]: (string | undefined)[]) {
-  const page = first === 'settlement' || first === 'lab' || first === 'archive' ? first : ('home' as const)
+  const page = first === 'intro' || first === 'settlement' || first === 'lab' || first === 'archive' ? first : ('home' as const)
   const collection = page === 'lab' && (place === 'reference' || place === 'finds') ? place : undefined
   const study =
     page === 'settlement' && panel === 'reference'

@@ -1,16 +1,77 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CaseLayout } from '../CaseLayout'
+import { caseCards } from '../caseCatalog'
+import { CaseOverview, OverviewPlate } from '../CaseOverview'
 import { Modal } from '../ui'
 import { Archive } from './Archive'
-import { images, sources } from './catalog'
+import { images, sourceFor, sources } from './catalog'
 import { DiveSurvey } from './DiveSurvey'
 import { water } from './dive'
 import { key, readJournal, replay, writeAction, type Act, type Journal } from './journal'
 import './nanhai.css'
 
 function route() {
-  return { page: location.hash === '#archive' ? ('archive' as const) : ('dive' as const) }
+  const page = location.hash === '#intro' ? 'intro' : location.hash === '#archive' ? 'archive' : 'dive'
+  return { page } as const
 }
+
+function Overview() {
+  const card = caseCards.nanhai
+  return (
+    <CaseOverview
+      id="nanhai"
+      title={card.headline}
+      context="南宋商船 · 广东阳江"
+      icon="compass"
+      href={card.introTarget}
+      introduction={
+        <>
+          <h2>海泥下的商船</h2>
+          <p>
+            1987 年，人们在广东阳江海域发现了南海Ⅰ号。船体上覆盖着约 1 至 1.5 米厚的泥沙，水下很难看清周围。
+            2007 年，考古人员将沉船连同周围的泥沙一起打捞出水，转入馆内发掘。
+          </p>
+          <h2>{card.question}</h2>
+          <p>
+            回到整体打捞前的海床，沿导向绳下潜，铺一条黄尺作基线。找到露出泥面的瓷沿，量出断口的位置。
+            在托起散片之前，用照片或草图留下它和周围遗物的位置关系。
+          </p>
+        </>
+      }
+      gallery={
+        <OverviewPlate
+          heading="馆内发掘现场"
+          src={card.cover}
+          alt={card.alt}
+          note="沿着舱与舱之间的木隔板看，几处舱内仍能看见成组的船货。图中红点标出研究者的取样处，潜水练习里的取样孔由教学模型设定。"
+          credit={card.caption}
+          source={{ url: sourceFor(images.source).url, title: '查看图像出处' }}
+        />
+      }
+      facts={[
+        ['船舶年代', '南宋'],
+        ['发现地点', '广东阳江海域'],
+        ['教学基线', water.baselineLength + ' 米'],
+        ['体验时长', '约 15–20 分钟'],
+      ]}
+    >
+      <section className="case-reading" aria-label="水下测绘与教学复原">
+        <div>
+          <h2>从黄尺的两端各量一次</h2>
+          <p>
+            先看瓷沿断口到黄尺的垂线落在哪一格，再读出这条垂线的长度。换到黄尺另一端，找到同一个断口复测。
+            两次读数都留在潜水案卷里，可以对照检查位置是否吻合。
+          </p>
+        </div>
+        <div>
+          <h2>原址调查与教学复原</h2>
+          <p>馆方记载，2002 至 2004 年间，调查队曾多次探摸和局部试掘，还取得了沉船海域的淤泥样本。{water.provenance}</p>
+        </div>
+      </section>
+    </CaseOverview>
+  )
+}
+
 function Credits() {
   return (
     <div className="credit nh-credits">
@@ -124,6 +185,8 @@ export default function Nanhai() {
       )}
       {!state ? (
         <main className="wrap loading">正在打开沉船案卷…</main>
+      ) : where.page === 'intro' ? (
+        <Overview />
       ) : where.page === 'dive' ? (
         <DiveSurvey state={state} act={act} checkpoint={journal?.view} />
       ) : (

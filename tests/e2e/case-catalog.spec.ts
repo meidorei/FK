@@ -42,9 +42,16 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await expect(page.getByText('大都会艺术博物馆藏 · 1992.165.9')).toBeVisible()
     expect(requests.filter((p) => /\/cases\/h690\/|\/(nanhai|bianzhong|dunhuang|juyan)\/(ct|hull|sample|bell|lotus|strip[0-4])\.webp|\.(glb|gltf)$|\/assets\/(Majiayao|Dazuizi|H690|Nanhai|Study|render)-/.test(p))).toEqual([])
     await cards.nth(1).locator('img').click()
+    await expect(page).toHaveURL('/?case=dazuizi#intro')
+    await expect(title(page)).toHaveText('大嘴子聚落')
+    await expect(page.getByLabel('大嘴子鸟瞰模型')).toHaveCount(0)
+    await page.getByRole('link', { name: '进入第二探方' }).click()
     await expect(page).toHaveURL('/?case=dazuizi#home')
     await expect(page.getByLabel('大嘴子鸟瞰模型')).toBeVisible()
     await expect(directory(page)).toHaveCount(0)
+    await page.goBack()
+    await expect(page).toHaveURL('/?case=dazuizi#intro')
+    await expect(title(page)).toHaveText('大嘴子聚落')
     await page.goBack()
     await expect(cards).toHaveCount(9)
     await cards.nth(0).getByText('半山彩陶壶复原').click()
@@ -79,11 +86,44 @@ test('更改开放顺序后，操作台与器物概览按目录编号', async ({
   await page.route('**/cases/index.json', route => route.fulfill({ json: ids }))
   await page.goto('/')
   await page.getByRole('link', { name: '开始编联' }).click()
+  await expect(page).toHaveURL('/?case=juyan#intro')
+  await expect(page.locator('.overview-kicker')).toContainText('第一探方')
+  await page.getByRole('link', { name: '进入第一探方' }).click()
   await expect(page.locator('.study-head')).toContainText('第一探方')
   for (const [i, id] of ids.entries()) {
     if (i === 0) continue
     await page.goto('/?case=' + id + '#home')
     await expect(page.locator('.lz-kicker').first()).toContainText('第' + '一二三四'[i] + '探方')
+  }
+})
+
+test('九案先看概览，标题和正文沿用半山的字体与配色，案卷可直接打开', async ({ page }) => {
+  await page.goto('/')
+  const urls = await directory(page).getByRole('link').evaluateAll(links => links.map(el => el.getAttribute('href')))
+  const titles = ['半山彩陶壶', '大嘴子聚落', '南海Ⅰ号沉船', '良渚玉璧', '青花瓷盘', '中国铜镜', '曾侯乙编钟', '敦煌藻井', '居延汉简']
+  await expect(urls).toHaveLength(titles.length)
+  let reference
+  for (const [index, url] of urls.entries()) {
+    await page.goto('/' + url)
+    const main = page.getByRole('main')
+    await expect(title(page)).toHaveText(titles[index])
+    await expect(main.locator('canvas')).toHaveCount(0)
+    await expect(main.locator('img').first()).toBeVisible()
+    await expect(main.locator('.overview-facts > div, .lz-facts > div')).toHaveCount(4)
+    const theme = await main.evaluate(el => ['h1', 'p', '.case-reading h2', '.case-reading p'].map(selector => {
+      const { fontFamily, fontSize, color } = getComputedStyle(el.querySelector(selector)!)
+      return { fontFamily, fontSize, color }
+    }))
+    if (index === 0) reference = theme
+    else expect(theme).toEqual(reference)
+    const active = page.getByRole('navigation', { name: '主导航' }).locator('[aria-current=page]')
+    await expect(active).toContainText('概览')
+    await main.getByRole('link', { name: '查看案卷' }).click()
+    await expect(page).toHaveURL(/#archive$/)
+    await expect(active).toContainText('案卷')
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: /概览/ }).click()
+    await expect(page).toHaveURL('/' + url)
+    await expect(title(page)).toHaveText(titles[index])
   }
 })
 
@@ -166,5 +206,7 @@ test('仅开放一案及封面读取失败时仍可点名称进入', async ({ pa
   await expect(page.getByRole('group', { name: '轮播控制' })).toHaveCount(0)
   await expect(directory(page).getByRole('link')).toHaveCount(1)
   await directory(page).getByText('大嘴子聚落调查').click()
+  await expect(page.getByText('图片暂不可用')).toBeVisible()
+  await page.getByRole('link', { name: '进入第一探方' }).click()
   await expect(page.getByLabel('大嘴子鸟瞰模型')).toBeVisible()
 })

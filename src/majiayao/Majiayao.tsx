@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CaseLayout, locationPage } from '../CaseLayout'
+import { CaseOverview } from '../CaseOverview'
 import { useCaseLabel } from '../caseCatalog'
 import { Icon } from '../icons'
 import { Modal, type Page } from '../ui'
@@ -20,14 +21,18 @@ import { Credit, MuseumPhotos, Restored } from './Gallery'
 import './majiayao.css'
 
 function Home({ state }: { state: State }) {
-  const label = useCaseLabel('majiayao')
-  const lifted = state.finds.filter((f) => f.lifted).length
+  const restored = complete(state)
+  const started = state.finds.some((f) => f.lifted || f.exposed)
   return (
-    <main className="wrap mj-main mj-home">
-      <section className="mj-cover" aria-labelledby="banshan-title">
-        <div className="mj-cover-copy">
-          <span className="mj-kicker">{label} / 新石器时代</span>
-          <h1 id="banshan-title">半山彩陶壶</h1>
+    <CaseOverview
+      id="majiayao"
+      context="新石器时代"
+      title="半山彩陶壶"
+      icon={restored ? 'box' : 'trowel'}
+      href={restored ? '#lab' : '#field'}
+      actionText={restored ? '观看复原整壶' : started ? '继续发掘' : undefined}
+      introduction={
+        <>
           <h2>馆藏文物</h2>
           <p>
             这件彩陶壶现藏于{museum.name}，年代为{museum.date}。壶高 {museum.heightCm} 厘米，颈短腹圆，两侧各有一只环耳。
@@ -38,35 +43,16 @@ function Home({ state }: { state: State }) {
             半山遗址位于甘肃广河县洮河西岸的台地上，新石器时代这里曾是一处聚落。考古人员在这里采集到橙黄色的陶片，片上还留着红黑两色绘成的锯齿纹和旋涡纹。
             马家窑文化的“半山类型”就以这处遗址命名。
           </p>
-          <div className="mj-cover-actions">
-            <a className="btn primary" href={complete(state) ? '#lab' : '#field'}>
-              <Icon name={complete(state) ? 'box' : 'trowel'} />
-              {complete(state)
-                ? '观看复原整壶'
-                : lifted || state.finds.some((f) => f.exposed)
-                  ? '继续发掘'
-                  : '进入' + label}
-            </a>
-            <a href="#archive" className="mj-text-btn">
-              查看案卷 <Icon name="chevron" size={15} />
-            </a>
-          </div>
-        </div>
-        <MuseumPhotos />
-      </section>
-      <div className="mj-facts">
-        {[
-          ['器物年代', museum.date],
-          ['文化类型', museum.culture],
-          ['教学标本', '8 块互补陶片'],
-          ['体验时长', '约 10 分钟'],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <small>{k}</small>
-            <b>{v}</b>
-          </div>
-        ))}
-      </div>
+        </>
+      }
+      gallery={<MuseumPhotos />}
+      facts={[
+        ['器物年代', museum.date],
+        ['文化类型', museum.culture],
+        ['教学标本', '8 块互补陶片'],
+        ['体验时长', '约 10 分钟'],
+      ]}
+    >
       <section className="case-reading" aria-label="彩陶分期与陶片辨识">
         <div>
           <h2>甘青地区的彩陶分期</h2>
@@ -86,7 +72,7 @@ function Home({ state }: { state: State }) {
           </p>
         </div>
       </section>
-    </main>
+    </CaseOverview>
   )
 }
 function Archive({ state }: { state: State }) {

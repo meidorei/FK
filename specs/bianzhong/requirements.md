@@ -1,6 +1,6 @@
 # 曾侯乙编钟听辨 · 一钟双音
 
-从首页点「曾侯乙编钟听辨」进入 `?case=bianzhong#home`，点「听辨案卷」进入 `?case=bianzhong#archive`。参看[桌面操作台](evidence/study-1440.png)和[手机操作台](evidence/study-390.png)。
+从首页点「曾侯乙编钟听辨」先看概览 `?case=bianzhong#intro`。点「进入第七探方」到操作台 `?case=bianzhong#home`，点「听辨案卷」进入 `?case=bianzhong#archive`。参看[桌面操作台](evidence/study-1440.png)和[手机操作台](evidence/study-390.png)。
 
 ## 钟位与读数
 
