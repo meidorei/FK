@@ -12,8 +12,11 @@ const caseRoutes = {
   h690: routes,
   majiayao: routes,
   liangzhu: { home: '玉璧概览', lab: '磨璧观察', knowledge: '文物知识', archive: '观察案卷' },
-  'blue-white-vase': { home: '花瓶概览', lab: '绘青花', knowledge: '文物知识', archive: '观察案卷' },
+  'blue-white-vase': { home: '瓷盘概览', lab: '绘青花', knowledge: '文物知识', archive: '观察案卷' },
   'bronze-mirror': { home: '铜镜概览', lab: '磨镜观察', knowledge: '文物知识', archive: '观察案卷' },
+  bianzhong: { home: '编钟听辨', archive: '听辨案卷' },
+  dunhuang: { home: '藻井复原', archive: '复原案卷' },
+  juyan: { home: '简牍编联', archive: '编联案卷' },
 }
 export function locationPage(): Page {
   const key = location.hash.slice(1)

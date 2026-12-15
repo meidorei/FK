@@ -10,6 +10,9 @@ const scenes = {
   liangzhu: lazy(() => import('./liangzhu/Liangzhu')),
   'blue-white-vase': lazy(() => import('./blue-white-vase/BlueWhiteVase')),
   'bronze-mirror': lazy(() => import('./bronze-mirror/Mirror')),
+  bianzhong: lazy(() => import('./study/Study').then((m) => ({ default: m.Bianzhong }))),
+  dunhuang: lazy(() => import('./study/Study').then((m) => ({ default: m.Dunhuang }))),
+  juyan: lazy(() => import('./study/Study').then((m) => ({ default: m.Juyan }))),
 }
 
 export default function App({ cases, active }: { cases: CaseId[]; active?: CaseId }) {

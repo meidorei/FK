@@ -176,7 +176,7 @@ export default function Mirror() {
         <main className="wrap lz-main lz-home">
           <section className="lz-hero">
             <div className="lz-hero-copy">
-              <span className="lz-kicker">第七探方 / 汉代 · 铜镜</span>
+              <span className="lz-kicker">{label} / 汉代 · 铜镜</span>
               <h1>中国铜镜</h1>
               <h2>以铜为镜，可以正衣冠</h2>
               <p>铜镜正面磨光可照容，背面铸纹饰与铭文。亲手“磨”一面镜，再翻看它的钮、TLV 纹与吉语铭文。</p>

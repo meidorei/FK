@@ -217,7 +217,7 @@ export default function Liangzhu() {
         <main className="wrap lz-main lz-home">
           <section className="lz-hero">
             <div className="lz-hero-copy">
-              <span className="lz-kicker">第四探方 / 新石器时代 · 良渚文化</span>
+              <span className="lz-kicker">{label} / 新石器时代 · 良渚文化</span>
               <h1>良渚玉璧</h1>
               <h2>以苍璧礼天</h2>
               <p>

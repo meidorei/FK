@@ -1,12 +1,18 @@
 # 探方 · 田野考古模拟器
 
-《探方》是一款面向桌面浏览器的考古教学模拟器。学生在现场记录发现的位置，回到实验台或案卷，把观察和推测分开。当前开放三个案例，无需登录。
+《探方》是一款面向桌面浏览器的考古教学模拟器。学生在现场记录发现的位置，回到实验台或案卷，把观察和推测分开。当前开放九个案例，无需登录。
 
 | 首页「选择探方」 | 直达地址后缀 | 一次调查的目标 |
 | --- | --- | --- |
 | [马家窑 · 半山彩陶壶复原](specs/majiayao/requirements.md) | `?case=majiayao#home` | 登记并提取八块陶片，按断口拼回整壶，对照馆藏原照。 |
 | [大连大嘴子 · 聚落调查](specs/dazuizi/requirements.md) | `?case=dazuizi#home` | 从 F3 的破罐追到谷粒，引用原位发现解释房屋用途。 |
 | [广东阳江 · 南海Ⅰ号沉船调查](specs/nanhai/requirements.md) | `?case=nanhai#dive` | 在同一片海床测绘、取样、托取散片并提交交接手记。 |
+| 浙江余杭 · 良渚玉璧 | `?case=liangzhu#home` | 模拟磨制，辨识玉璧部位并记录。 |
+| 江西景德镇 · 青花瓷盘 | `?case=blue-white-vase#home` | 绘制分层纹饰并查看三维成品。 |
+| 中国铜镜 | `?case=bronze-mirror#home` | 打磨后对照两面，观察钮与纹饰。 |
+| [湖北随州 · 曾侯乙编钟听辨](specs/bianzhong/requirements.md) | `?case=bianzhong#home` | 比较正鼓与侧鼓的音高，复奏四个音。 |
+| [甘肃敦煌 · 藻井复原](specs/dunhuang/requirements.md) | `?case=dunhuang#home` | 转动三圈莲瓣，对齐花纹接缝。 |
+| [居延汉简编联](specs/juyan/requirements.md) | `?case=juyan#home` | 从右到左排列五枚木简，核对收支并补写残字。 |
 
 在站点根地址后加上表中后缀即可直达，例如 [本地预览中的大嘴子](http://127.0.0.1:4173/?case=dazuizi#home)。调查时点左上角「探方」返回首页，点「操作手册」查看当前案例的操作，页脚「数据来源与署名」可查资料出处。大辛庄 H690 暂停开放，旧链接会返回首页。
 
@@ -27,6 +33,12 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 **目录打不开时**，先检查同一站点下的 `cases/index.json` 能否返回案例列表，再点「重新读取」。请通过 HTTP 访问完整站点，直接双击 `index.html` 可能无法加载目录和模型。
 
 ## 第一次调查
+
+### 编钟、藻井与汉简
+
+进入操作台即可开始。编钟可以点击敲击点或用数字键 1 至 6 演奏。藻井支持拖动和按格微调，参考图可以随时关闭。汉简可点选两枚交换，也可拖放。操作完成后，选择「写入案卷」，分别填写观察与推测。三案单独保存进度，重新练习会保留已入卷的文字。钟声、图案和简文是教学创作，依据见各案「数据来源与署名」。
+
+三案共用 [操作台与案卷](src/study/Study.tsx) 和 [判定逻辑](src/study/rules.ts)，交互验收可执行 `pnpm test:e2e study.spec.ts case-catalog.spec.ts`。
 
 ### 马家窑 · 半山彩陶壶复原
 
