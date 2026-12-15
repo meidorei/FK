@@ -1,11 +1,11 @@
 ---
 name: check-sherd-evidence
-description: 新增、替换或审核《探方》案例证据时，核对原始档案、照片与图版授权、专家配对、测量记录和教学模拟。覆盖六个开放案例和暂停开放的 H690。
+description: 新增、替换或审核《探方》案例证据时，核对原始档案、照片与图版授权、专家配对、测量记录和教学模拟。覆盖九个开放案例和暂停开放的 H690。
 ---
 
 # 核对案例证据
 
-在仓库根目录用现有 Node.js 24 运行 `node .agents/skills/check-sherd-evidence/scripts/check-case.mjs`。依赖就绪时也可用 `pnpm check:case`，两者调用[同一脚本](scripts/check-case.mjs)，同一输入校验一次即可。脚本核查下列四案的本地记录，并检查铜镜知识卡的六张配图。玉璧、瓷盘和铜镜的馆藏信息与小测内容需另行核对。
+在仓库根目录用现有 Node.js 24 运行 `node .agents/skills/check-sherd-evidence/scripts/check-case.mjs`。依赖就绪时也可用 `pnpm check:case`，两者调用[同一脚本](scripts/check-case.mjs)，同一输入校验一次即可。脚本核查 H690、半山、大嘴子、南海Ⅰ号的本地记录和铜镜知识卡的六张配图。另行核对[馆藏器物与知识卡](#馆藏器物与知识卡)和[编钟、藻井与汉简](#编钟藻井与汉简)的出处与教学设定。
 
 按所改资料对照 `public/cases/<case-id>/` 原始摘录、出处和 [场景规格](../../../specs/)，区分自动校验范围与需人工核实的事实。
 
@@ -27,5 +27,17 @@ description: 新增、替换或审核《探方》案例证据时，核对原始�
 | [中国铜镜](../../../specs/bronze-mirror/requirements.md) | [1995.298](https://www.clevelandart.org/art/1995.298) · `mirror-back.jpg` | 以藏品页主记录核对起止年、纪元和直径。分开核对本镜铭文和其他铜镜的示例。镜面、锈层与打磨进度均为模拟。 |
 
 逐项对读 [首页文案](../../../src/caseCatalog.ts)、各案 `data.ts`、已有的 `case.json`、`knowledge.json` 和界面。按选项 ID 找到正确答案，核对题干、选项及解析。选项会随机排序。
+
+## 编钟、藻井与汉简
+
+逐案对照 `case.json` 的 `source`、`url`、`background` 与 `note`，再核对首页署名、操作手册、[练习规则和入卷证据](../../../src/study/rules.ts)。文献支持的事实与课堂生成的结果分开记录。
+
+| 本地资料 | 依据与核对重点 | 教学设定 |
+| --- | --- | --- |
+| [编钟](../../../public/cases/bianzhong/case.json) | [湖北省文化和旅游厅《曾侯乙编钟》](https://wlt.hubei.gov.cn/bmdt/ztzl/zshb/201912/t20191226_1799618.shtml)记载全套 65 件和正、侧鼓一钟双音。 | 三口示意钟、六个频率、音色和复奏短句均为模拟。读数来自程序，不能用作原器测音记录。 |
+| [藻井](../../../public/cases/dunhuang/case.json) | [敦煌研究院《莫高窟第407窟》](https://www.dha.ac.cn/info/1425/3569.htm)描述四层八瓣莲花和三兔、飞天。 | 练习图省略三兔与飞天，程序切成三圈。区分原作层数、可旋转圈数和每圈的重复单元数。 |
+| [汉简](../../../public/cases/juyan/case.json) | [国家税务总局《汉・税出入簿简》](https://www.chinatax.gov.cn/chinatax/c103143/c5251312/content.html)说明甘肃简牍博物馆藏简的出处、残存文字和账簿用途。 | 五枚简的编号、字形、日期和收支为自拟。补写的结余只能解释这组练习账目。 |
+
+用[操作台共用检查](../../../specs/portal/requirements.md#编钟藻井和汉简的共用检查)核对界面、存档和证据摘要。交互测试只验证程序行为。
 
 报告不一致的案例、标本、字段及依据。脚本通过只说明本地数据满足其断言。

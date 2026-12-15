@@ -4,7 +4,7 @@ const directory = (page: Page) => page.getByRole('navigation', { name: '选择�
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
 
 for (const [width, height] of [[1366, 768], [1440, 900]]) {
-  test('静态首页首屏的三处入口与来源 · ' + width, async ({ page }) => {
+  test('静态首页的九处入口与来源 · ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const requests: string[] = []
@@ -14,15 +14,19 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await expect(page).toHaveTitle('探方')
     await expect(title(page)).toHaveText('半山彩陶壶')
     const cards = directory(page).getByRole('link')
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(9)
     await expect(cards.nth(0)).toHaveAccessibleName(/第一探方 · 马家窑.*半山彩陶壶复原/)
     await expect(cards.nth(1)).toHaveAccessibleName(/第二探方 · 大连大嘴子.*大嘴子聚落调查/)
     await expect(cards.nth(2)).toHaveAccessibleName(/第三探方 · 广东阳江.*南海Ⅰ号沉船调查/)
     await expect(cards.nth(3)).toHaveAccessibleName(/第四探方 · 浙江余杭.*良渚玉璧/)
     await expect(cards.nth(4)).toHaveAccessibleName(/第五探方 · 江西景德镇.*青花瓷盘/)
     await expect(cards.nth(5)).toHaveAccessibleName(/第六探方 · 汉 · 中原.*中国铜镜/)
+    await expect(cards.nth(6)).toHaveAccessibleName(/第七探方 · 湖北随州.*编钟听辨/)
+    await expect(cards.nth(7)).toHaveAccessibleName(/第八探方 · 甘肃敦煌.*藻井复原/)
+    await expect(cards.nth(8)).toHaveAccessibleName(/第九探方 · 额济纳河流域.*汉简编联/)
     await expect(cards.nth(0).getByText(/黄河上游的新石器时代陶工/)).toBeVisible()
     await expect(cards.nth(1).getByText(/39 座房址/)).toBeVisible()
+    await expect(cards.last()).toBeInViewport({ ratio: 1 })
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded()
       await expect(card).toBeInViewport({ ratio: 1 })
@@ -33,25 +37,55 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
       await img.decode()
       return [img.naturalWidth, img.naturalHeight]
     })))
-    expect(dimensions).toEqual([
-      [1920, 1080], [1920, 1080], [1920, 1080],
-      [1920, 1080], [1920, 1080], [1920, 1080],
-    ])
+    expect(dimensions).toEqual(Array.from({ length: 9 }, () => [1920, 1080]))
     await expect(page.locator('canvas')).toHaveCount(0)
     await expect(page.getByText('大都会艺术博物馆藏 · 1992.165.9')).toBeVisible()
-    expect(requests.filter((p) => /\/cases\/h690\/|\/nanhai\/(ct|hull|sample)\.webp|\.(glb|gltf)$|\/assets\/(Majiayao|Dazuizi|H690|Nanhai|render)-/.test(p))).toEqual([])
+    expect(requests.filter((p) => /\/cases\/h690\/|\/(nanhai|bianzhong|dunhuang|juyan)\/(ct|hull|sample|bell|lotus|strip[0-4])\.webp|\.(glb|gltf)$|\/assets\/(Majiayao|Dazuizi|H690|Nanhai|Study|render)-/.test(p))).toEqual([])
     await cards.nth(1).locator('img').click()
     await expect(page).toHaveURL('/?case=dazuizi#home')
     await expect(page.getByLabel('大嘴子鸟瞰模型')).toBeVisible()
     await expect(directory(page)).toHaveCount(0)
     await page.goBack()
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(9)
     await cards.nth(0).getByText('半山彩陶壶复原').click()
     await expect(page).toHaveURL('/?case=majiayao#home')
     await page.getByRole('link', { name: '探方首页' }).click()
     await expect(directory(page)).toBeVisible()
   })
 }
+
+test('操作台封面与目录链接一致，窄屏下署名避开轮播按钮', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const controls = page.getByRole('group', { name: '轮播控制' })
+  const right = await controls.evaluate(el => el.getBoundingClientRect().right)
+  const cards = directory(page).getByRole('link')
+  const actions = ['开始听辨', '开始复原', '开始编联']
+  for (let i = 0; i < 9; i++) {
+    const slide = page.getByRole('article')
+    const credit = slide.locator('.portal-credit')
+    expect(await credit.evaluate(el => el.getBoundingClientRect().left)).toBeGreaterThan(right)
+    const entry = slide.getByRole('link')
+    await expect(entry).toHaveAttribute('href', (await cards.nth(i).getAttribute('href'))!)
+    if (i >= 6) await expect(entry).toHaveAccessibleName(actions[i - 6])
+    await controls.getByRole('button', { name: '下一张' }).click()
+  }
+  await expect(title(page)).toHaveText('半山彩陶壶')
+})
+
+test('更改开放顺序后，操作台与器物概览按目录编号', async ({ page }) => {
+  const ids = ['juyan', 'blue-white-vase', 'bronze-mirror', 'liangzhu']
+  await page.route('**/cases/index.json', route => route.fulfill({ json: ids }))
+  await page.goto('/')
+  await page.getByRole('link', { name: '开始编联' }).click()
+  await expect(page.locator('.study-head')).toContainText('第一探方')
+  for (const [i, id] of ids.entries()) {
+    if (i === 0) continue
+    await page.goto('/?case=' + id + '#home')
+    await expect(page.locator('.lz-kicker').first()).toContainText('第' + '一二三四'[i] + '探方')
+  }
+})
 
 async function setClock(page: Page) {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
@@ -116,7 +150,7 @@ test('减少动态效果时手动翻页，关闭 WebGL 也可从旧链接进入'
   await expect(page.getByText('据《大嘴子》1987 年发掘分布图转绘')).toBeVisible()
   await page.clock.resume()
   await page.reload()
-  await expect(directory(page).getByRole('link')).toHaveCount(6)
+  await expect(directory(page).getByRole('link')).toHaveCount(9)
   await page.goto('/#field')
   await expect(page.getByLabel('半山探方清扫土面')).toHaveAttribute('data-ready', 'true')
   await expect(page).toHaveURL(/case=majiayao.*#field$/)

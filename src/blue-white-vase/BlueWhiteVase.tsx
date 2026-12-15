@@ -170,7 +170,7 @@ export default function BlueWhiteVase() {
         <main className="wrap lz-main lz-home">
           <section className="lz-hero">
             <div className="lz-hero-copy">
-              <span className="lz-kicker">第六探方 / 明清 · 景德镇窑</span>
+              <span className="lz-kicker">{label} / 明清 · 景德镇窑</span>
               <h1>青花瓷盘</h1>
               <h2>白地青花</h2>
               <p>青花以钴料在素坯上绘画、罩釉高温烧成，蓝白分明。先在盘面上亲手画青花、调分水，入窑后查看三维瓷盘。</p>

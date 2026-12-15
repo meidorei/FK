@@ -5,7 +5,11 @@ test('铜镜年代与馆藏记录一致，按年代答题可得分', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const cover = page.getByRole('article', { name: '中国铜镜' })
-  await page.getByRole('button', { name: '上一张' }).click()
+  const previous = page.getByRole('button', { name: '上一张' })
+  for (const name of ['居延汉简', '莲花藻井', '一钟双音', '中国铜镜']) {
+    await previous.click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+  }
   await expect(cover).toContainText(period)
   await cover.getByRole('link', { name: '查看探方概览' }).click()
   await expect(page).toHaveURL('/?case=bronze-mirror#home')

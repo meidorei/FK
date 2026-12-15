@@ -76,7 +76,7 @@ export function SiteHome({ cases }: { cases: readonly CaseId[] }) {
                   <h1>{entry.headline}</h1>
                   <p className="portal-question">{entry.question}</p>
                   <a className="portal-visit" href={overview(id)}>
-                    {id === 'nanhai' ? '进入海底调查' : '查看探方概览'} <Icon name="arrow" size={19} />
+                    {'visit' in entry ? entry.visit : '查看探方概览'} <Icon name="arrow" size={19} />
                   </a>
                 </div>
                 <p className="portal-credit">{entry.caption}</p>
@@ -105,7 +105,7 @@ export function SiteHome({ cases }: { cases: readonly CaseId[] }) {
               {cases.map((id, i) => {
                 const entry = caseCards[id]
                 return (
-                  <a key={id} className="portal-entry" href={overview(id)}
+                  <a key={id} className="portal-entry" href={overview(id)} data-case={id}
                     aria-labelledby={'entry-site-' + id + ' entry-title-' + id}
                     aria-describedby={'entry-summary-' + id}>
                     <span className="portal-thumb">
