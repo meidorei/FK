@@ -3,12 +3,13 @@ import { Icon } from '../icons'
 import { degrees, type DiveLog } from './dive'
 import { bearingOf, lineLength } from './baseline'
 import { readingFor, taskComplete, tasks, type TaskId, type Work } from './fieldwork'
+import { notebook } from './journal'
 
 const choiceKey = 'tanfang-nanhai-slate-choice'
 type Selection = { task: TaskId | null; resume: TaskId | null }
 export function readChoice(): Selection {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(choiceKey) ?? '{}')
+    const saved = JSON.parse(notebook.session.getItem(choiceKey) ?? '{}')
     const task = tasks.find((t) => t.id === saved?.task)?.id ?? null
     const resume = task ? tasks.find((t) => t.id === saved?.resume)?.id ?? null : null
     return { task, resume }
@@ -18,7 +19,7 @@ export function readChoice(): Selection {
 }
 export function saveChoice(selection: Selection) {
   try {
-    sessionStorage.setItem(choiceKey, JSON.stringify(selection))
+    notebook.session.setItem(choiceKey, JSON.stringify(selection))
   } catch {
     /* The slate also works in memory. */
   }

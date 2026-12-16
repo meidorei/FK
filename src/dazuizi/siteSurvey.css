@@ -39,6 +39,24 @@
   font-family: var(--mono);
   font-weight: 500;
 }
+.site-entries, .site-entries a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.site-entries {
+  gap: 18px;
+}
+.site-entries a {
+  color: #efd3a4;
+  padding: 7px 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.site-entries a:hover, .site-study-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .site-directory {
   gap: 9px;
   border: 1px solid #555649;
@@ -619,6 +637,8 @@
 }
 .site-notes select,
 .site-notes textarea {
+  min-width: 0;
+  caret-color: #2c3627;
   padding: 7px;
   color: #3a4134;
   background: #f9f5e9;
@@ -627,6 +647,8 @@
   color-scheme: light;
 }
 .site-notes fieldset {
+  min-width: 0;
+  color-scheme: light;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 15px;
@@ -642,8 +664,35 @@
   font-size: 12px;
 }
 .site-notes input {
-  accent-color: #677756;
+  width: 16px;
+  height: 16px;
+  accent-color: #405537;
   vertical-align: middle;
+}
+.site-notes fieldset label {
+  cursor: pointer;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.site-note-actions, .site-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.site-copy button {
+  color: #344c29;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-note-actions .btn.primary:disabled {
+  color: #59594d;
+  background: #d5d2c4;
+  opacity: 1;
+}
+.site-notes .site-note-actions [role="alert"] {
+  color: #813818;
+  font-weight: 600;
 }
 .site-notes fieldset b {
   font: 12px var(--mono);
@@ -761,6 +810,14 @@
     gap: 7px;
     margin-bottom: 12px;
   }
+  .site-title:has(.site-entries a) {
+    flex-wrap: wrap;
+  }
+  .site-entries:has(a) {
+    gap: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
   .site-title h1 {
     font-size: 31px;
   }
@@ -770,6 +827,9 @@
   }
   .site-directory strong {
     display: none;
+  }
+  .site-entries a {
+    font-size: 13px;
   }
   .site-stage {
     min-height: clamp(290px, 80vw, 440px);

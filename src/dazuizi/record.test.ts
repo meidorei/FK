@@ -6,6 +6,17 @@ import { cameraFor, project } from './scene'
 import { studies } from './studies'
 
 describe('大嘴子房址观察记录', () => {
+  it('聚落小结能引用原位登记后亲自记录的 F3 谷粒，只有登记时仍缺观察', () => {
+    const survey = {
+      ...blankSurvey(),
+      dig: { soil: {}, discoveries: ['F3/grain'], hypotheses: {} },
+    }
+    const filed = observe(survey, { kind: 'file-study', id: 'walls', answers: ['51', '4'], note: '' })
+    const summary: Observation = { kind: 'synthesize', citations: ['walls', 'f3'], text: '从房内到聚落' }
+    expect(observe(filed, summary)).toBe(filed)
+    const observed = observe(filed, { kind: 'observe-find', id: 'F3/grain', text: '谷粒成团' })
+    expect(observe(observed, summary).synthesis?.citations).toEqual(['walls', 'f3'])
+  })
   it('旧案卷可独立登记聚落材料，错误答案和重复提交不改动记录', () => {
     const old = { ...blankSurvey(), jars: [2], samples: [2], note: '原来的房址手记' }
     expect(observe(old, { kind: 'file-study', id: 'walls', answers: ['39', '7'], note: '' })).toBe(old)

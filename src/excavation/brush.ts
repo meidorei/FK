@@ -94,13 +94,15 @@ export function exposurePercent(depth: Uint8Array, surface: Surface) {
   const fraction = exposedFraction(depth, surface)
   return fraction === 1 ? 100 : Math.min(99, Math.round(fraction * 100))
 }
-export function guidedTrail(depth: Uint8Array, surface: Surface): Sample[] {
+export function remainingSoil(depth: Uint8Array, surface: Surface) {
   const remaining = new Uint8Array(depth.length)
   let target = surface.footprint[0],
+    count = 0,
     best = -1
   for (const cell of surface.footprint) remaining[cell] = Math.max(0, 230 - depth[cell])
   for (const cell of surface.footprint) {
     if (!remaining[cell]) continue
+    count++
     const x = cell % GRID_W,
       y = Math.floor(cell / GRID_W)
     let weight = remaining[cell]
@@ -112,8 +114,11 @@ export function guidedTrail(depth: Uint8Array, surface: Surface): Sample[] {
       target = cell
     }
   }
+  return { point: cellPoint(target), count }
+}
+export function guidedTrail(depth: Uint8Array, surface: Surface): Sample[] {
   // Work a small patch across its long axis with a curved pass through the remaining cover.
-  const [u, v] = cellPoint(target)
+  const [u, v] = remainingSoil(depth, surface).point
   const horizontal = surface.rect.w * GRID_W >= surface.rect.h * GRID_H
   const angle = (horizontal ? 0 : Math.PI / 2) + 0.32 * Math.sin(u * 23 + v * 15)
   const dx = Math.cos(angle),

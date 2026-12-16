@@ -72,6 +72,20 @@ export function PlanSheet({ selected, onSelect }: { selected: number; onSelect: 
     w / 2 + (p[0] - plan.originPx[0]) * scale,
     h / 2 + (p[1] - plan.originPx[1]) * scale,
   ]
+  function symbolAt(x: number, y: number) {
+    // 保留原图位置，靠得很近的两个符号取最近的中心。
+    let nearest: number | undefined
+    let distance = 16
+    for (const mark of marks) {
+      const [cx, cy] = position(mark.pixel)
+      const d = Math.hypot(x - cx, y - cy)
+      if (d < distance) {
+        nearest = mark.id
+        distance = d
+      }
+    }
+    return nearest
+  }
   useLayoutEffect(() => {
     const el = canvas.current
     if (!el || w < 2 || h < 2) return
@@ -172,7 +186,18 @@ export function PlanSheet({ selected, onSelect }: { selected: number; onSelect: 
   }, [w, h, scale, selected])
   return (
     <div className="dz-plan-sheet" ref={sheet} role="group" aria-label="F3 发掘图点位">
-      <canvas ref={canvas} aria-label="按原图米尺转绘的 F3 房址边界、遗物点和柱洞" />
+      <canvas
+        ref={canvas}
+        aria-label="按原图米尺转绘的 F3 房址边界、遗物点和柱洞"
+        onPointerMove={(e) => {
+          const { offsetX, offsetY } = e.nativeEvent
+          e.currentTarget.style.cursor = symbolAt(offsetX, offsetY) ? 'pointer' : ''
+        }}
+        onClick={(e) => {
+          const id = symbolAt(e.nativeEvent.offsetX, e.nativeEvent.offsetY)
+          if (id) onSelect(id)
+        }}
+      />
       <span className="dz-plan-title">F3 · 房址平面</span>
       {marks.map((p) => {
         const [x, y] = position(p.pixel),

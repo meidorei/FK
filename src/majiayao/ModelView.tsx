@@ -9,7 +9,8 @@ import {
 } from 'react'
 import { useSurfaceDrag } from '../useSurfaceDrag'
 import { makeRenderer, paintedAtlas, type Frame } from './render'
-import { allPieces, fieldView, vessel } from './vessel'
+import { allPieces, centroid, fieldView, vessel, type Vec3 } from './vessel'
+import { identity } from './table'
 
 type DragMode = {
   start?: (e: PointerEvent<HTMLCanvasElement>) => boolean | void
@@ -106,18 +107,29 @@ export function ModelCanvas({
     </>
   )
 }
-export function Inspection({ id, children }: { id?: number; children?: ReactNode }) {
-  const base =
-    id === undefined
+export function Inspection({ id, pair, children }: {
+  id?: number
+  pair?: { a: number; b: number }
+  children?: ReactNode
+}) {
+  const ids = pair ? [pair.a, pair.b] : id === undefined ? allPieces : [id]
+  const center = centroid(ids)
+  const base = pair
+    ? { center, yaw: -Math.atan2(center[0], center[2]), pitch: -0.15, scale: 0.365 }
+    : id === undefined
       ? { center: [0, 0, 0] as [number, number, number], yaw: 0.15, pitch: 0.13, scale: 0.403 }
       : fieldView(id)
   const [angles, setAngles] = useState([base.yaw, base.pitch]),
-    [marked, setMarked] = useState(false)
+    [marked, setMarked] = useState(false),
+    [apart, setApart] = useState(true)
   const orbit = (dx: number, dy: number) =>
     setAngles(([a, b]) => [a + dx * 0.009, Math.max(-1.5, Math.min(1.5, b + dy * 0.008))])
   const frame: Frame = {
     camera: { ...base, yaw: angles[0], pitch: angles[1] },
-    parts: [{ ids: id === undefined ? allPieces : [id] }],
+    parts: pair && apart ? ids.map((index) => {
+      const offset = vessel().meshes[index].center.map((v, i) => (v - center[i]) * 0.24) as Vec3
+      return { ids: [index], pose: { ...identity, offset } }
+    }) : [{ ids }],
     lines: marked ? vessel().seams : [],
   }
   return (
@@ -125,7 +137,7 @@ export function Inspection({ id, children }: { id?: number; children?: ReactNode
       <div className="mj-studio">
         <ModelCanvas
           frame={frame}
-          label={id === undefined ? '可旋转的复原彩陶壶' : '可旋转的出土陶片'}
+          label={pair ? '可旋转的两片陶片' : id === undefined ? '可旋转的复原彩陶壶' : '可旋转的出土陶片'}
           drag={{ move: orbit }}
           keys={(e) => {
             const step: Record<string, [number, number]> = {
@@ -144,7 +156,10 @@ export function Inspection({ id, children }: { id?: number; children?: ReactNode
       </div>
       <div className="mj-controls">
         <button onClick={() => setAngles(([a, b]) => [a + Math.PI, b])}>翻转观察</button>
-        {id === undefined && (
+        {pair && (
+          <button onClick={() => setApart((v) => !v)}>{apart ? '合拢对照' : '分开观察'}</button>
+        )}
+        {id === undefined && !pair && (
           <button aria-pressed={marked} onClick={() => setMarked((v) => !v)}>
             {marked ? '隐藏接缝' : '显示接缝'}
           </button>

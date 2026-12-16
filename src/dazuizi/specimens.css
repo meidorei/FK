@@ -491,6 +491,9 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.survey-archive .evidence-question {
+  margin-bottom: 14px;
+}
 .archive-evidence,
 .archive-legacy {
   background: #eeeadd;
@@ -545,6 +548,16 @@
 }
 .archive-legacy summary {
   padding: 2px;
+}
+.archive-legacy article {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid #b8b9a3;
+}
+.archive-legacy article:focus {
+  background: #fbf6e6;
+  border-color: #86502d;
+  outline: 1px solid #b7a68b;
 }
 .archive-legacy ul {
   padding-left: 18px;

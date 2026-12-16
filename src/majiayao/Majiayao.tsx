@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CaseLayout, locationPage } from '../CaseLayout'
 import { CaseOverview } from '../CaseOverview'
+import { NotebookStatus, withNotebook, type Session } from '../NotebookStatus'
 import { useCaseLabel } from '../caseCatalog'
 import { Icon } from '../icons'
 import { Modal, type Page } from '../ui'
 import { museum, pieces, provenance } from './catalog'
 import {
   complete,
+  changeJournal,
   interpretJournal,
   key,
   readJournal,
@@ -77,6 +79,7 @@ function Home({ state }: { state: State }) {
 }
 function Archive({ state }: { state: State }) {
   const label = useCaseLabel('majiayao')
+  const register = useRef<HTMLHeadingElement>(null)
   const joined = complete(state),
     count = state.finds.filter((f) => f.record).length
   return (
@@ -91,12 +94,21 @@ function Archive({ state }: { state: State }) {
           打印案卷
         </button>
       </div>
-      {joined && <Restored />}
+      {joined && (
+        <Restored state={state}>
+          <button className="mj-text-btn" onClick={() => {
+            register.current?.focus({ preventScroll: true })
+            register.current?.scrollIntoView({ block: 'start' })
+          }}>
+            看登记与拼合经过 <Icon name="down" size={15} />
+          </button>
+        </Restored>
+      )}
       <div className="mj-paper">
         <header>
           <div>
             <small>田野记录 · 教学模拟</small>
-            <h2>陶片登记册</h2>
+            <h2 ref={register} tabIndex={-1}>陶片登记册</h2>
           </div>
           <span>{count} / 8 已登记</span>
         </header>
@@ -139,16 +151,22 @@ function Archive({ state }: { state: State }) {
         </div>
         <h3>拼合经过</h3>
         {state.joins.length ? (
-          <ol className="mj-events">
-            {state.joins.map((j, i) => (
-              <li key={i}>
-                <b>
-                  {pieces[j.a].id} × {pieces[j.b].id}
-                </b>
-                　{pieces[j.a].name}与{pieces[j.b].name}的共享断口吻合。
-              </li>
-            ))}
-          </ol>
+          <>
+            <p>按拼合顺序回看断缘。即使两片能够合拢，它们在模拟探方中也各有自己的出土位置。</p>
+            <ol className="mj-events">
+              {state.joins.map((j, i) => (
+                <li key={i}>
+                  <b>
+                    {pieces[j.a].id} × {pieces[j.b].id}
+                  </b>
+                  {[j.a, j.b].map((id) => {
+                    const spot = state.finds[id].record
+                    return <span key={id}>{pieces[id].name}　{spot?.grid} · {spot?.depth} cm</span>
+                  })}
+                </li>
+              ))}
+            </ol>
+          </>
         ) : (
           <p>完成第一条接缝后，这里会按顺序保留每次拼合的依据。</p>
         )}
@@ -162,7 +180,8 @@ function Archive({ state }: { state: State }) {
     </main>
   )
 }
-export default function Majiayao() {
+export default withNotebook(changeJournal, Majiayao)
+function Majiayao(session: Session) {
   const label = useCaseLabel('majiayao')
   const [journal, setJournal] = useState<Journal>(),
     [page, setPage] = useState<Page>(locationPage)
@@ -192,8 +211,8 @@ export default function Majiayao() {
       if (e.key === key) sync()
     }
     window.addEventListener('hashchange', route)
-    window.addEventListener('storage', storage)
-    if ('BroadcastChannel' in window) {
+    if (!session.temporary) window.addEventListener('storage', storage)
+    if (!session.temporary && 'BroadcastChannel' in window) {
       broadcast.current = new BroadcastChannel(key)
       broadcast.current.onmessage = sync
     }
@@ -210,6 +229,7 @@ export default function Majiayao() {
     try {
       const j = await writeAction(action)
       show(j)
+      setError('')
       broadcast.current?.postMessage('saved')
     } catch {
       setError('本次操作未能写入本机案卷，请检查浏览器存储空间后重试。')
@@ -222,13 +242,9 @@ export default function Majiayao() {
       onManual={() => setModal('manual')}
       onCredit={() => setModal('credit')}
     >
-      {error && (
-        <div role="alert" className="error-bar">
-          {error} <button onClick={() => location.reload()}>重新读取</button>
-        </div>
-      )}
+      <NotebookStatus session={session} error={error} ready={!!state} />
       {!state ? (
-        <main className="wrap loading">正在打开{label}…</main>
+        !error && <main className="wrap loading">正在打开{label}…</main>
       ) : page === 'field' ? (
         <Field state={state} act={act} />
       ) : page === 'lab' ? (
@@ -248,7 +264,7 @@ export default function Majiayao() {
           <div className="mj-manual">
             <h3>从露头往外扫</h3>
             <p>
-              按住鼠标在土面来回清扫。移出后松手，下一笔从重新按下的位置开始。可放大土面，或按空格辅助清扫。
+              用鼠标或手指按住土面来回清扫。移出土面即停笔，重新按下再继续。接近完成时，跟着虚线圈补刷，一笔能清理多个点。也可点「辅助清扫」，或聚焦土面后按空格。
             </p>
             <h3>登记，再提取</h3>
             <p>
@@ -257,6 +273,7 @@ export default function Majiayao() {
             <h3>从标本盘取片</h3>
             <p>
               点击盘中标本，或把它拖到工作垫上。第一片点取后放在中央，再点一片会放在空位。
+              从盘中拖入时只放置陶片，即使断口已经挨着，也要在台上再拖动一次试拼。
               选中陶片后点「放回标本盘」即可收好，已拼合的片组会一起取放。离开后再回来，台面仍保留上次的摆放。
             </p>
             <h3>转动陶片</h3>
@@ -269,7 +286,7 @@ export default function Majiayao() {
               已拼好的几块会一起移动。用键盘时先选标本，方向键移动，A / D、W / S、Q / E 转动，回车试拼。
             </p>
             <h3>回看器形</h3>
-            <p>八片合拢后，拖动整壶绕看，切换接缝并对照馆藏原照。案卷会保留登记位置与拼合顺序。</p>
+            <p>八片合拢后，拖动整壶绕看，切换接缝并对照馆藏原照。点「复查接缝」可把自己拼过的两片单独拿出来对照，不会拆散记录中的整壶。</p>
           </div>
         </Modal>
       )}

@@ -3,6 +3,7 @@ import { Icon } from '../icons'
 import { depthOf, revealed, type DigBook } from './digRecord'
 import { evidenceFor } from './landscape'
 import { labLink, siteLink } from './specimens'
+import { studyLink } from './siteRoutes'
 
 const grainFindId = 'F3/grain'
 export const firstSurveyKey = 'tanfang-dazuizi-first-survey'
@@ -27,10 +28,19 @@ export function FirstSurveyGuide({ book, active, onActive, view }: {
   useEffect(() => {
     if (active && finished) completion.current?.focus()
   }, [active, finished])
-  if (!active && (view !== 'overview' || finished)) return null
-
   const target = !filed ? 'field' : !observed ? 'lab' : 'archive'
   const { href, action } = stops[target]
+  if (!active && view === 'field' && !finished) {
+    return (
+      <a className="dz-route-invite" href={href} onClick={() => onActive(true)}>
+        <Icon name="compass" size={16} />
+        {target === 'field' ? '跟着破罐做一次调查' : '继续首次调查 · ' + action}
+        <Icon name="arrow" size={15} />
+      </a>
+    )
+  }
+  if (!active && (view !== 'overview' || finished)) return null
+
   let instruction = ''
   if (active && !finished) {
     if (!filed) {
@@ -52,7 +62,7 @@ export function FirstSurveyGuide({ book, active, onActive, view }: {
           <h2 tabIndex={-1} ref={completion}>这次调查已入卷</h2>
         ) : (
           <p aria-live={active ? 'polite' : undefined}>
-            {active ? instruction : '从一只破罐开始，追到谷粒，再写下你对这间房的判断。'}
+            {active ? instruction : '从破罐追到谷粒，写下对 F3 的判断就能入卷。也可以自由选房。'}
           </p>
         )}
       </div>
@@ -60,6 +70,7 @@ export function FirstSurveyGuide({ book, active, onActive, view }: {
         {finished ? (
           <>
             <a href="#archive/F3/entry" onClick={() => onActive(false)}>查看本次案卷 <Icon name="book" size={15} /></a>
+            <a href={studyLink('fishing')} onClick={() => onActive(false)}>专题 · 鱼骨罐能归到 F11 吗？</a>
             <a href="#home" onClick={() => onActive(false)}>继续探索 <Icon name="arrow" size={15} /></a>
           </>
         ) : (

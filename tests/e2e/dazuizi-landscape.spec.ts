@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { plan } from '../../src/dazuizi/plan'
 
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function photo(p: Page, file: string) {
@@ -33,6 +34,136 @@ async function register(p: Page) {
   await register.click()
   await expect(p.getByText('已登记原位发现', { exact: true })).toBeVisible()
 }
+test('从地图进入 F3，两个范围的草稿可在现场、案卷和刷新之间来回切换', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/?case=dazuizi#home')
+  await expect(page.getByRole('link', { name: /聚落专题/ })).toBeInViewport()
+  await button(page, '定位 F3').click()
+  await expect(page.getByRole('link', { name: '跟着破罐做一次调查' })).toBeInViewport()
+  await register(page)
+  await button(page, '深色小斑').click()
+  await register(page)
+  await button(page, '陶片断面').click()
+  await register(page)
+  await button(page, '写下用途推测').click()
+  const scope = page.getByLabel('解释的范围')
+  const text = page.getByLabel('这些发现让你怎样解释这里？')
+  const cited = page.getByRole('checkbox', { checked: true })
+  const save = button(page, '保存用途推测')
+  await expect(scope).toHaveValue('F3')
+  await scope.selectOption('site')
+  const siteNote = '不同房屋的用途仍待比较。'
+  await text.fill(siteNote)
+  await expect(page.getByText('先勾选至少一条原位发现。')).toBeVisible()
+  await expect(save).toBeDisabled()
+  for (const ref of await page.getByRole('checkbox').all()) await ref.check()
+  await expect(cited).toHaveCount(3)
+  await scope.selectOption('F3')
+  await button(page, '复制文字和引用到这里').click()
+  await expect(text).toHaveValue(siteNote)
+  await expect(cited).toHaveCount(3)
+  const roomNote = '罐中有黑色颗粒。'
+  await text.fill(roomNote)
+  await page.getByRole('checkbox', { name: /五个柱洞/ }).uncheck()
+  await scope.selectOption('site')
+  await expect(text).toHaveValue(siteNote)
+  await expect(cited).toHaveCount(3)
+  await button(page, '关闭窗口').click()
+  await page.getByRole('link', { name: '调查案卷', exact: true }).click()
+  await page.reload()
+  await expect(text).toHaveValue(siteNote)
+  await expect(cited).toHaveCount(3)
+  await save.click()
+  await expect(page.getByText('已保存，可随新发现修订。')).toBeVisible()
+  await scope.selectOption('F3')
+  await expect(text).toHaveValue(roomNote)
+  await expect(cited).toHaveCount(2)
+  await save.click()
+  await expect(page.getByText('已保存，可随新发现修订。')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('paragraph').filter({ hasText: siteNote })).toHaveText(siteNote)
+  await expect(text).toHaveValue(siteNote)
+  await scope.selectOption('F3')
+  await expect(text).toHaveValue(roomNote)
+  await expect(cited).toHaveCount(2)
+  await expect(page.locator('option', { hasText: '有草稿' })).toHaveCount(0)
+})
+
+test('会话存储不可用且入卷失败，现场手记能保留文字和引用并原地重试', async ({ page }) => {
+  await page.addInitScript(offlineRenderer)
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', {
+      get() { throw new DOMException('blocked', 'SecurityError') },
+    })
+  })
+  await page.goto('/?case=dazuizi#home')
+  await button(page, '定位 F3').click()
+  await button(page, '陶片断面').click()
+  await register(page)
+  await button(page, '写下用途推测').click()
+  const dialog = page.getByRole('dialog')
+  const note = '这户人家可能在此储存粮食。'
+  const text = page.getByLabel('这些发现让你怎样解释这里？')
+  const citation = page.getByRole('checkbox', { name: /破罐与炭化谷物/ })
+  const save = button(page, '保存用途推测')
+  await text.fill(note)
+  await citation.check()
+  await expect(dialog).toContainText('草稿仅保留在本页')
+  await button(page, '关闭窗口').click()
+  await button(page, '写下用途推测').click()
+  await expect(text).toHaveValue(note)
+  await expect(citation).toBeChecked()
+  await page.evaluate(() => {
+    const set = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (this === localStorage && key === 'tanfang-dazuizi-f3-v1') {
+        Storage.prototype.setItem = set
+        throw new DOMException('storage full', 'QuotaExceededError')
+      }
+      set.call(this, key, value)
+    }
+  })
+  await save.click()
+  await expect(dialog.getByRole('alert')).toContainText('未能入卷，文字和勾选还在本页')
+  await expect(dialog.getByRole('alert')).toBeInViewport()
+  await expect(button(page, '临时试玩')).toHaveCount(0)
+  await expect(text).toHaveValue(note)
+  await expect(citation).toBeChecked()
+  await save.click()
+  await expect(dialog).toContainText('已保存，可随新发现修订。')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await button(page, '关闭窗口').click()
+  await page.getByRole('link', { name: '调查案卷', exact: true }).click()
+  await page.reload()
+  await expect(text).toHaveValue(note)
+  await expect(citation).toBeChecked()
+  await expect(page.getByRole('paragraph').filter({ hasText: note })).toHaveText(note)
+})
+
+test.describe('F3 实测图选点', () => {
+  test.use({ hasTouch: true })
+  test('F3 实测图的圆圈和菱形都能像编号一样选中证据', async ({ page }) => {
+    await page.goto('/?case=dazuizi#settlement/F3/plan')
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+      const sheet = page.getByRole('group', { name: 'F3 发掘图点位' })
+      const canvas = sheet.locator('canvas')
+      await expect(canvas).toBeVisible()
+      const size = (await canvas.boundingBox())!
+      const scale = Math.min((size.width - 102) / 745, (size.height - 74) / 745)
+      for (const { id, pixel: [x, y] } of [...plan.postholes, ...plan.finds]) {
+        const position = {
+          x: size.width / 2 + (x - plan.originPx[0]) * scale,
+          y: size.height / 2 + (y - plan.originPx[1]) * scale,
+        }
+        if (width === 390) await canvas.tap({ position })
+        else await canvas.click({ position })
+        await expect(sheet.getByRole('button', { name: new RegExp('原图 ' + id + ' 号') })).toHaveAttribute('aria-pressed', 'true')
+      }
+    }
+  })
+})
+
 for (const [width, height] of [[1366, 768], [1440, 900]] as const) {
   test('可选的首次调查从 F3 原位到自己的案卷 ' + width, async ({ page }) => {
     test.setTimeout(90000)
@@ -104,6 +235,27 @@ for (const [width, height] of [[1366, 768], [1440, 900]] as const) {
     await save.click()
     await expect(guide.getByRole('heading', { name: '这次调查已入卷' })).toBeInViewport()
     await expect(guide.getByRole('link', { name: '继续探索' })).toBeVisible()
+    await expect(guide.getByRole('link', { name: /鱼骨罐能归到 F11/ })).toBeVisible()
+    const review = page.getByRole('region', { name: /专用粮仓/ })
+    const contrast = await review.evaluate((card) => {
+      const luminance = (css: string) => {
+        const [r, g, b] = css.match(/\d+/g)!.map((v) => Number(v) / 255)
+          .map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const text = luminance(getComputedStyle(card.querySelector('h3')!).color)
+      const background = luminance(getComputedStyle(card).backgroundColor)
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05)
+    })
+    expect(contrast).toBeGreaterThanOrEqual(4.5)
+    await review.getByRole('button', { name: /排除其他用途/ }).click()
+    await expect(review).toContainText('居住或加工食物')
+    await review.getByRole('button', { name: /六只教学罐/ }).click()
+    await expect(review).toContainText('样品记录')
+    await review.getByRole('button', { name: /比较灶具/ }).click()
+    await expect(review).toContainText('有依据')
+    await expect(text).toHaveValue(judgment)
+    await expect(evidence).toBeChecked()
     if (width === 1366) await photo(page, 'first-route-filed-1366')
     if (width === 1366) {
       await guide.getByRole('link', { name: '查看本次案卷' }).click()

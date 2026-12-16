@@ -38,6 +38,7 @@ export function Handle({
   pose,
   aspect,
   title,
+  switchTo,
   compact = false,
   onUse,
 }: {
@@ -45,6 +46,7 @@ export function Handle({
   pose: Pose
   aspect: number
   title: string
+  switchTo?: string
   compact?: boolean
   onUse(): void
 }) {
@@ -55,11 +57,12 @@ export function Handle({
       className={'nh-handle' + (uv.u > 0.65 ? ' left' : '') + (compact ? ' compact' : '')}
       style={{ left: uv.u * 100 + '%', top: uv.v * 100 + '%' }}
       aria-label={title}
-      title={title}
+      aria-description={switchTo && '切到' + switchTo}
+      title={switchTo ? title + ' · 切到' + switchTo : title}
       onClick={onUse}
     >
-      <i aria-hidden="true">＋</i>
-      <span>{title}</span>
+      <i aria-hidden="true">{switchTo ? '↗' : '＋'}</i>
+      <span>{title}{switchTo && <small>切到{switchTo}</small>}</span>
     </button>
   )
 }

@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { cultureSource, museum, photo, provenance, siteSource } from './catalog'
+import { useState, type ReactNode } from 'react'
+import { EvidenceQuestion } from '../EvidenceQuestion'
+import { cultureSource, museum, photo, pieces, provenance, siteSource } from './catalog'
+import type { State } from './journal'
 import { Inspection } from './ModelView'
 
 const photoNotes: Record<string, string> = {
@@ -88,20 +90,70 @@ export function MuseumPhotos() {
     </div>
   )
 }
-export function Restored() {
+export function Restored({ state, children }: { state: State; children: ReactNode }) {
+  const { joins, finds } = state
+  const [review, setReview] = useState(false)
+  const [index, setIndex] = useState(0)
+  const pair = review ? joins[index] : undefined
   return (
-    <div className="mj-columns mj-exhibit">
-      <section className="mj-result">
-        <Inspection />
-        <div className="mj-museum-label">
-          <h2>半山彩陶壶</h2>
-          <p>
-            {museum.culture}　{museum.date}　器高 {museum.heightCm} cm
-          </p>
-          <small>打开接缝，沿壶肩追踪同一道黑彩。再转到侧面，观察两只环耳如何从腹壁展开。彩带、器壁弧度和断缘提供三种相互印证的线索。</small>
-        </div>
-      </section>
-      <MuseumPhotos />
-    </div>
+    <>
+      <div className="mj-review-bar">
+        <button className="mj-outline" aria-expanded={!!pair} onClick={() => setReview(!review)}>
+          {pair ? '返回整壶与原照' : '复查接缝 · 选做'}
+        </button>
+        {pair && (
+          <select aria-label="选择已拼合的接缝" value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+            {joins.map(({ a, b }, i) => (
+              <option key={i} value={i}>第 {i + 1} 次 · {pieces[a].id} × {pieces[b].id}</option>
+            ))}
+          </select>
+        )}
+        {children}
+      </div>
+      <div className="mj-columns mj-exhibit">
+        <section className="mj-result">
+          <Inspection key={pair ? index : 'all'} pair={pair} />
+          <div className="mj-museum-label">
+            {pair ? (
+              <>
+                <h2>{pieces[pair.a].name}与{pieces[pair.b].name}</h2>
+                <p>这是你第 {index + 1} 次拼合的两片。转到内壁，试试合拢和分开，观察接缝两侧。</p>
+                <small>这两片来自同一个教学模型。馆藏原照可供对照，断口、格号和埋深为模拟。</small>
+              </>
+            ) : (
+              <>
+                <h2>半山彩陶壶</h2>
+                <p>
+                  {museum.culture}　{museum.date}　器高 {museum.heightCm} cm
+                </p>
+                <small>打开接缝，沿壶肩追踪同一道黑彩。再转到侧面，观察两只环耳如何从腹壁展开。彩带、器壁弧度和断缘提供三种相互印证的线索。</small>
+              </>
+            )}
+          </div>
+        </section>
+        {pair ? (
+          <EvidenceQuestion
+            key={index}
+            question="遮住黑彩，还能凭什么判断两片相邻？"
+            options={[
+              {
+                label: '两片的胎色接近，厚度也相仿。',
+                reason: '同一把壶上许多地方的胎色、厚度都相似，仍需找到能接上的那一段断缘。',
+              },
+              {
+                label: '断口的凹凸互补，合拢后器壁弧度连续。',
+                correct: true,
+                reason: '看一边的凸处能否嵌入另一边，再沿内壁检查转折。遇到素面陶片，也能这样核对。',
+              },
+              {
+                label: '按出土的格号和埋深，挑位置最接近的两片。',
+                reason: pieces[pair.a].id + ' 出自 ' + finds[pair.a].record?.grid + '，'
+                  + pieces[pair.b].id + ' 出自 ' + finds[pair.b].record?.grid + '。格号帮助找回原位，接缝还要看器壁与断缘。',
+              },
+            ]}
+          />
+        ) : <MuseumPhotos />}
+      </div>
+    </>
   )
 }

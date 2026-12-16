@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { emptyDig } from './digRecord'
 import { byId, evidenceFor, portableFind, titleOf } from './landscape'
 import { catalog, type Survey } from './record'
@@ -40,7 +41,15 @@ export function EvidenceLog({ survey }: { survey: Survey }) {
     </section>
   )
 }
-export function PreviousNotes({ survey }: { survey: Survey }) {
+export function PreviousNotes({ survey, focusStudy }: { survey: Survey; focusStudy?: string }) {
+  const selected = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const record = selected.current
+    if (!record) return
+    const details = record.closest('details')
+    if (details) details.open = true
+    record.focus()
+  }, [focusStudy])
   const prior = studies.filter((s) => survey.studies?.[s.id])
   if (
     !survey.jars.length &&
@@ -81,7 +90,7 @@ export function PreviousNotes({ survey }: { survey: Survey }) {
       )}
       {survey.note && <p>{survey.note}</p>}
       {prior.map((s) => (
-        <article key={s.id}>
+        <article key={s.id} ref={s.id === focusStudy ? selected : undefined} tabIndex={-1}>
           <h3>{s.label}</h3>
           <p>{survey.studies?.[s.id]?.note || s.finding}</p>
           <a href={studyLink(s.id)}>回看对照资料</a>

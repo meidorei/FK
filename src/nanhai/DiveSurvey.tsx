@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { sourceFor } from './catalog'
-import { degrees, sight, visibility, wrap, type Pose, type Station } from './dive'
+import { degrees, sight, visibility, wrap, type Pose, type Reading, type Station } from './dive'
 import { bedDistance, fromLine, lineLength, reelPoint, type BedPoint } from './baseline'
 import { DiveCamera, lastView, type DiveControls } from './DiveCamera'
 import { DivePlan } from './DivePlan'
@@ -51,12 +51,13 @@ import {
   type Moment,
   type Operation,
   type Placement,
+  type Repeat,
   type UV,
   type Step,
   type TaskId,
   type Touch,
 } from './fieldwork'
-import type { Act, Survey } from './journal'
+import { notebook, type Act, type Survey } from './journal'
 import './dive.css'
 
 const guide: Record<Step, [title: string, explanation: string]> = {
@@ -263,7 +264,7 @@ function navigationHint(pose: Pose, target: Station, aspect: number) {
 }
 function draftText() {
   try {
-    return JSON.parse(sessionStorage.getItem('nanhai-handover-draft') ?? '{}') as {
+    return JSON.parse(notebook.session.getItem('nanhai-handover-draft') ?? '{}') as {
       known?: string
       open?: string
     }
@@ -330,8 +331,38 @@ function SlateOptions<T extends string>({
     </fieldset>
   )
 }
+function RepeatComparison({ first, last }: { first: Reading; last: Repeat }) {
+  const along = tenth(Math.abs(first.chainage - last.a))
+  const across = tenth(Math.abs(first.offset - last.offset))
+  return (
+    <div className="nh-repeat">
+      <table aria-label="同一零端下的初测和复测，单位米">
+        <thead>
+          <tr><th scope="col">单位 m</th><th scope="col">初测</th><th scope="col">复测</th><th scope="col">相差</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">距零端</th>
+            <td>{first.chainage.toFixed(1)}</td><td>{last.a.toFixed(1)}</td>
+            <td data-larger={along > across}>{along.toFixed(1)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{first.side}侧垂距</th>
+            <td>{first.offset.toFixed(1)}</td><td>{last.offset.toFixed(1)}</td>
+            <td data-larger={across > along}>{across.toFixed(1)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div>
+        复测从四米端量得 {last.b.toFixed(1)} m，已换算到零端。
+        沿尺和垂距相互垂直，两个差值作直角边，斜边就是平面偏差 {last.delta.toFixed(2)} m。
+      </div>
+    </div>
+  )
+}
 export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act; checkpoint?: Pose }) {
   const [selection, setSelection] = useState(readChoice)
+  const [sceneReturn, setSceneReturn] = useState<{ selection: typeof selection; name: string }>()
   const [tasksOpen, setTasksOpen] = useState(false)
   const workbook = useRef<HTMLDivElement>(null)
   const { task: choice, resume } = selection
@@ -414,7 +445,8 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
           ? 'slide'
           : null
   const moment = recordStep ?? 'before'
-  const lastRepeat = w.repeats.at(-1),
+  const firstReading = readingFor(w, old, 'rim'),
+    lastRepeat = w.repeats.at(-1),
     tube = w.tubes.at(-1)
   const hole = working && near && step === 'label' && tube && !behindSection(pose)
     ? project(pose, wallPoint(tube.point), aspect)
@@ -455,16 +487,22 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
   }, [])
   useEffect(() => {
     try {
-      sessionStorage.setItem('nanhai-handover-draft', JSON.stringify(draft))
+      notebook.session.setItem('nanhai-handover-draft', JSON.stringify(draft))
     } catch {
       /* optional draft */
     }
   }, [draft])
   function choose(task: TaskId | null, resume: TaskId | null = null) {
+    setSceneReturn(undefined)
     setTasksOpen(false)
     setFeedback('')
     setNotice('')
     setSelection({ task, resume })
+  }
+  function switchFromScene(target: Step) {
+    const task = taskOf(target)
+    choose(task.id)
+    if (task.id !== topic.id) setSceneReturn({ selection, name: topic.name })
   }
   function send(op: Operation, view = cam.current?.pose() ?? pose) {
     setNotice('')
@@ -477,7 +515,10 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
     }
     const next = applyWork(w, old, action)
     setFeedback(next.hint)
-    if (next.work !== w) void act(action)
+    if (next.work !== w) {
+      if (sceneReturn && taskStep(topic.id, next.work, old) !== step) setSceneReturn(undefined)
+      void act(action)
+    }
     return next.work !== w
   }
   function checkContact() {
@@ -505,7 +546,7 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
       markPin()
       return
     }
-    if (send({ op: 'touch', target }) && (doneChoice || step !== target)) choose(taskOf(target).id)
+    if (send({ op: 'touch', target }) && (doneChoice || step !== target)) switchFromScene(target)
   }
   function aimDrop(view: Pose, uv: UV, ratio: number) {
     if (!placing) return false
@@ -547,8 +588,8 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
   }
   if (!hint && working && (step === 'sample' || step === 'label') && behindSection(pose)) hint = faceSection
   if (working && step === 'end' && lastRepeat) {
-    const retry = lastRepeat.end === 'rim' ? '断口选对了，再搭尺量一次垂距。' : '重新选靠黄尺的断口。'
-    hint = '上次偏差 ' + lastRepeat.delta.toFixed(2) + ' m。' + (hint || retry)
+    const retry = lastRepeat.end === 'rim' ? '断口选对了，再搭尺量一次垂距。' : '选到了远侧断端，请改选靠黄尺的断口。'
+    hint = '上次偏差 ' + lastRepeat.delta.toFixed(2) + ' m。' + retry + hint
   }
   if (!hint && tape && !aligned)
     hint = '尺带还斜着，往' + (alignment === 'towardsEnd' ? '四米端' : '零端') + '移。'
@@ -719,8 +760,9 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                     pose={pose}
                     aspect={aspect}
                     title={label}
+                    switchTo={!direct && topic.id !== taskOf(s).id ? taskOf(s).name : undefined}
                     compact={!active && (s !== 'pin' || near)}
-                    onUse={() => (direct ? touch(s as Touch) : choose(taskOf(s).id))}
+                    onUse={() => (direct ? touch(s as Touch) : switchFromScene(s))}
                   />
                 )
               })}
@@ -838,6 +880,17 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
               onPick={choose}
             >
               <div className="nh-lesson" aria-live="polite">
+                {sceneReturn && !tasksOpen && step !== 'done' && (
+                  <div className="nh-scene-return">
+                    <span>已切到{topic.name}</span>
+                    <button
+                      className="nh-small"
+                      onClick={() => choose(sceneReturn.selection.task, sceneReturn.selection.resume)}
+                    >
+                      返回{sceneReturn.name}
+                    </button>
+                  </div>
+                )}
                 <div className="nh-step-line">
                   <h2>{topic.name}</h2>
                   {doneChoice || step === 'done' ? (
@@ -1047,11 +1100,8 @@ export function DiveSurvey({ state, act, checkpoint }: { state: Survey; act: Act
                   label={sampleLabel}
                 />
               )}
-              {working && step === 'end' && lastRepeat && (
-                <p>
-                  初测 {(readingFor(w, old, 'rim')?.chainage ?? 0).toFixed(1)} m · 上次换算{' '}
-                  {lastRepeat.a.toFixed(1)} m
-                </p>
+              {working && step === 'end' && firstReading && lastRepeat && (
+                <RepeatComparison first={firstReading} last={lastRepeat} />
               )}
               {compareBefore && before && (
                 <figure className="nh-comparison">

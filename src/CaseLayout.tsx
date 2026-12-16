@@ -86,7 +86,9 @@ export function CaseLayout({
       <div id="main-content" tabIndex={-1}>{children}</div>
       <footer className="site-footer">
         <div className="wrap">
-          <span>探方</span>
+          {page === 'archive' && (id === 'majiayao' || id === 'dazuizi' || id === 'nanhai') ? (
+            <a className="link" href="./">返回探方列表</a>
+          ) : <span>探方</span>}
           <button onClick={onCredit}>数据来源与署名</button>
         </div>
       </footer>

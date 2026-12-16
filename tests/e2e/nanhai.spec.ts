@@ -400,6 +400,52 @@ for (const touch of [false, true]) {
     }
   })
 }
+for (const touch of [false, true]) {
+  test('散片托取误选拨泥工具后原路返回 · ' + (touch ? '触屏' : '桌面'), async ({ browser }) => {
+    test.setTimeout(100000)
+    const ctx = await browser.newContext({
+      viewport: touch ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+      hasTouch: touch,
+      isMobile: touch,
+      reducedMotion: 'reduce',
+      baseURL: 'http://127.0.0.1:4173',
+    })
+    try {
+      const p = await ctx.newPage()
+      const d = new Diver(p, touch, await ctx.newCDPSession(p))
+      if (touch) await withoutGL(p)
+      await p.goto('/?case=nanhai#dive')
+      await d.step('zero')
+      await d.placeBaseline()
+      await d.pickTask('回收交接')
+      await d.use('先做瓷片定位')
+      await d.measureRim()
+      await d.swim(-0.88, 2.56, 1.0, PATCH)
+      await d.use('标记散落瓷片')
+      await d.use('继续原状记录')
+      await d.placeFrameAndScale()
+      await d.use('按快门')
+      await d.use('继续散片托取')
+      await d.step('review')
+      await expect(button(p, '使用拨泥工具')).toHaveAccessibleDescription('切到清理与剖面')
+      const slate = () => p.evaluate(() => sessionStorage.getItem('tanfang-nanhai-slate-choice'))
+      const before = await slate()
+      await d.use('使用拨泥工具')
+      await d.step('clean')
+      await expect(p.getByText('已切到清理与剖面')).toBeVisible()
+      await expect(button(p, '返回散片托取')).toBeInViewport({ ratio: 1 })
+      await d.use('返回散片托取')
+      await d.step('review')
+      await expect.poll(slate).toEqual(before)
+      await expect(d.taskToggle()).toContainText('3 / 9')
+      await expect(button(p, '返回散片托取')).toHaveCount(0)
+      await d.use('核对原位散片')
+      await d.step('tray')
+    } finally {
+      await ctx.close()
+    }
+  })
+}
 for (const [name, width, height, touch, fallback, sketch] of [
   ['宽屏现场摄影', 1440, 900, false, false, false],
   ['桌面无 WebGL 草图', 1366, 768, false, true, true],
@@ -680,6 +726,11 @@ for (const [name, width, height, touch, fallback, sketch] of [
       await d.read()
       await d.step('end')
       await expect(p.getByRole('status')).toContainText('偏差')
+      const readings = p.getByRole('table', { name: /初测和复测/ })
+      await expect(readings.getByRole('row', { name: /距零端/ }).getByRole('cell')).toHaveText(['3.3', '3.4', '0.1'])
+      await expect(readings.getByRole('row', { name: /垂距/ }).getByRole('cell')).toHaveText(['0.6', '0.9', '0.3'])
+      await expect(p.getByText(/斜边就是平面偏差/)).toContainText('0.32 m')
+      await expect(p.getByRole('status')).toContainText('0.32 m')
       await d.look(RIM)
       await d.use('选近黄尺的断端')
       await d.step('repeatTape')
@@ -740,6 +791,27 @@ for (const [name, width, height, touch, fallback, sketch] of [
       await expect(p.getByText(/瓷沿旁的上层泥/)).toBeVisible()
       await expect(p.getByText(/水下交接已完成/)).toBeVisible()
       await expect(p.getByText(/第 1 次 · 远侧断端/)).toBeVisible()
+      await expect(p.getByText(/第 2 次 · 近黄尺断端/)).toBeVisible()
+      await p.locator('.nh-review summary').click()
+      const wallReview = button(p, '教学泥壁局部，点选位置')
+      const box = (await wallReview.boundingBox())!
+      const pick = async (height: number) => {
+        const position = { x: box.width / 2, y: box.height * height }
+        if (touch) await wallReview.tap({ position })
+        else await wallReview.click({ position })
+      }
+      await pick(0.8)
+      await expect(p.locator('.nh-review')).toContainText('向上找')
+      await pick(0.48)
+      await expect(p.locator('.nh-review')).toContainText('再点一处')
+      await pick(0.48)
+      await expect(p.locator('.nh-review')).toContainText('混入两层泥')
+      await pick(0.85)
+      await expect(p.locator('.nh-review')).toContainText('含砂的下层')
+      await pick(0.2)
+      await expect(p.locator('.nh-review')).toContainText('核对管签')
+      await expect(p.getByRole('link', { name: '返回探方列表' })).toBeVisible()
+      await p.reload()
       await expect(p.getByText(/第 2 次 · 近黄尺断端/)).toBeVisible()
       const section = p.getByRole('img', { name: '实描的层界和泥样取样点' })
       await expect(p.getByText(/上层细泥均匀，下层可见砂粒/)).toBeVisible()

@@ -285,6 +285,9 @@ function Worktable({ state, act }: Game) {
       ? placeAtPointer(group, camera, w, h, point.x - rect.left, point.y - rect.top)
       : placementPose(group, groups)
     select(ids[0])
+    if (point && groups.length) {
+      setNotice('已放上台面。再拖动台上的陶片试拼，两条金线亮起时松手。')
+    }
     // 点取时可平移取景以看见新片，拖入时保持指针下的投影不动。
     if (!point) reveal({ ids, pose })
     transfer({ type: 'table-take', ids, pose })
@@ -467,8 +470,12 @@ function Worktable({ state, act }: Game) {
           ) : (
             <span>
               <Icon name={empty ? 'box' : 'compare'} size={16} />
-              {empty ? (groupCount ? '点击取片 · 拖入指定位置' : '等待陶片入室') : (
-                <>{groups.length === 1 ? '拖动陶片查看' : '拖动陶片试拼'} <i>·</i> 右拖转动</>
+              {empty ? (groupCount ? '点击取片 · 拖入只放置' : '等待陶片入室') : (
+                <>
+                  {groups.length === 1 ? '拖动陶片查看' : '拖动陶片试拼'} <i>·</i>
+                  <span className="mj-turn-mouse">右拖转动</span>
+                  <span className="mj-turn-touch">点「旋转」</span>
+                </>
               )}
             </span>
           )}
@@ -544,7 +551,7 @@ function Worktable({ state, act }: Game) {
           <p>
             从标本盘点取或拖入一片，点「在台」标本切换选中对象。点击「放回标本盘」可整组收好。
             点陶片编号旁的「旋转」，拖红环前后翻、绿环左右转、蓝环面内旋转。点轴标后可在下方微调 15°，也可翻面或摆正。
-            拖空白处环绕，滚轮缩放。右拖陶片，横向左右转、纵向前后翻。
+            拖空白处环绕，点 − 或 ＋ 缩放。用鼠标也可滚轮缩放，右拖陶片左右转或前后翻。
             选中台上标本后，方向键移动，A / D 左右转，W / S 前后翻，Q / E 面内旋转，回车拼合，Esc 取消试拼。
           </p>
         </details>
@@ -569,12 +576,11 @@ export function Bench(game: Game) {
         </span>
       </div>
       {done ? (
-        <>
-          <Restored />
+        <Restored state={state}>
           <a className="mj-text-btn" href="#archive">
             阅读本次复原案卷 <Icon name="chevron" size={15} />
           </a>
-        </>
+        </Restored>
       ) : (
         <Worktable {...game} />
       )}
