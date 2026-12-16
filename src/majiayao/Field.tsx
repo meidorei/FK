@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Modal } from '../ui'
 import { Icon } from '../icons'
 import { useCaseLabel } from '../caseCatalog'
-import { exposurePercent, guidedTrail, initialDepth, strokeField, type Sample } from '../excavation/brush'
-import { guideMark, makeTeachingBed, WORLD_H, WORLD_W } from '../excavation/closeupPaint'
+import { cluePoint, exposurePercent, guidedTrail, initialDepth, remainingSoil, strokeField, type Sample } from '../excavation/brush'
+import { makeTeachingBed, WORLD_H, WORLD_W } from '../excavation/closeupPaint'
 import { useSurfaceDrag } from '../useSurfaceDrag'
 import { FieldCameraFrame, useFieldCamera, type GroundCamera } from '../excavation/FieldCamera'
 import { fieldOrder, museum, pieces } from './catalog'
@@ -30,7 +30,12 @@ async function bedFor(id: number) {
   ceramic.getContext('2d')!.drawImage(plateRenderer.canvas, 0, 0)
   return makeTeachingBed(pieces[id].id, ceramic, { x: 0, y: 0, w: 1, h: 1 })
 }
-function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => void; camera: GroundCamera } & Game) {
+function Dig({ id, state, act, inspect, camera, showRecord }: {
+  id: number
+  inspect: () => void
+  camera: GroundCamera
+  showRecord: () => void
+} & Game) {
   const surface = fieldView(id).surface,
     f = state.finds[id]
   const { painted, unavailable, moving } = camera
@@ -56,6 +61,12 @@ function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => v
   }, [])
   const [refresh, setRefresh] = useState(0)
   const exposed = exposurePercent(live, surface)
+  const scale = Math.max(size.w / WORLD_W, size.h / WORLD_H) * zoom
+  const remaining = exposed >= 90 && exposed < 100 && !f.lifted ? remainingSoil(live, surface) : null
+  const mark = remaining?.point ?? (exposed < 3 && !f.lifted ? cluePoint(surface) : null)
+  const left = mark && 50 + ((mark[0] - 0.5) * WORLD_W * scale * 100) / size.w
+  const top = mark && 50 + ((mark[1] - 0.5) * WORLD_H * scale * 100) / size.h
+  const inView = left !== null && top !== null && left >= 3 && left <= 97 && top >= 3 && top <= 97
   const lastRevealed = useRef(f.exposed === 100)
   useEffect(() => {
     let active = true
@@ -90,17 +101,14 @@ function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => v
       ctx = el?.getContext('2d')
     if (!bed || !el || !ctx) return
     ctx.save()
-    const scale = Math.max(el.width / WORLD_W, el.height / WORLD_H) * zoom
     ctx.setTransform(scale, 0, 0, scale, (el.width - WORLD_W * scale) / 2, (el.height - WORLD_H * scale) / 2)
     bed.paint(ctx, live, f.lifted)
-    if (exposed < 3 && !f.lifted) guideMark(ctx, surface)
     ctx.restore()
     painted(spotId, el)
-  }, [live, bed, zoom, f.lifted, size, exposed, surface, spotId, painted])
+  }, [live, bed, scale, f.lifted, size, spotId, painted])
   function sample(x: number, y: number): Sample {
     const el = canvas.current!,
       r = el.getBoundingClientRect()
-    const scale = Math.max(el.width / WORLD_W, el.height / WORLD_H) * zoom
     const bound = (v: number) => Math.max(0, Math.min(1, v))
     return [
       bound(0.5 + (((x - r.left) / r.width - 0.5) * el.width) / scale / WORLD_W),
@@ -164,6 +172,7 @@ function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => v
           tabIndex={0}
           aria-label="半山探方清扫土面"
           data-ready={!!bed && !moving}
+          data-finished={f.exposed === 100}
           {...pointer}
           onKeyDown={(e) => {
             if (e.code === 'Space') {
@@ -172,6 +181,11 @@ function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => v
             }
           }}
         />
+        {bed && inView && (
+          <span className="mj-soil-ring" aria-hidden="true" style={{ left: left + '%', top: top + '%' }}>
+            {!remaining && <span>从这里轻扫</span>}
+          </span>
+        )}
         <span className="mj-coordinate">
           {pieces[id].grid} <i /> {pieces[id].id}
         </span>
@@ -215,10 +229,24 @@ function Dig({ id, state, act, inspect, camera }: { id: number; inspect: () => v
           {f.lifted ? '标本已取出' : '陶面出露'} <b>{exposed}%</b>
         </span>
         <progress aria-label="陶面出露" value={exposed} max={100} />
-        <button disabled={!bed || exposed === 100} onClick={assist}>
-          辅助清扫
-        </button>
+        {f.exposed === 100 ? (
+          <button onClick={showRecord}>
+            {f.lifted ? '查看登记' : f.record ? '去提取' : '去登记'}
+          </button>
+        ) : (
+          <button disabled={!bed || exposed === 100} onClick={assist}>辅助清扫</button>
+        )}
       </div>
+      <p className="mj-instruction" aria-live="polite">
+        {f.lifted ? '陶片已放进标本盘，可继续发掘或前往拼合台。'
+          : f.record ? '位置已记入案卷，可以提取这片陶片了。'
+          : exposed === 100 ? '陶面已完全出露。先登记格号和埋深，再提取。'
+          : mark && !inView
+            ? <><button className="mj-text-btn" onClick={() => setZoom(1)}>缩回 1×</button> 找到画面外的虚线圈，或用辅助清扫。</>
+          : remaining
+            ? <>跟着虚线圈来回刷，一笔能扫过多个点。还剩 {remaining.count} 个清扫点，也可用辅助清扫。</>
+          : '按住露出的陶面向外轻扫，松开或移出土面停笔。出露 100% 后可登记。'}
+      </p>
     </section>
   )
 }
@@ -234,6 +262,19 @@ export function Field({ state, act }: Game) {
     return index >= 0 ? index : nextPoint
   })
   const [modal, setModal] = useState<'inspect' | 'pit' | null>(null)
+  const record = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  function showRecord() {
+    const panel = record.current
+    if (!panel) return
+    panel.focus({ preventScroll: true })
+    const rect = panel.getBoundingClientRect()
+    if (rect.top < 0 || rect.bottom > window.innerHeight) panel.scrollIntoView({ block: 'center' })
+  }
+  function returnToField() {
+    setModal(null)
+    requestAnimationFrame(showRecord)
+  }
   const [angle, turn] = useState(1.21)
   const camera = useFieldCamera()
   const piece = pieces[id],
@@ -246,6 +287,9 @@ export function Field({ state, act }: Game) {
     history.replaceState(null, '', url)
     setId(i)
     setModal(null)
+    if (stage.current && stage.current.getBoundingClientRect().top < 0) {
+      stage.current.scrollIntoView({ block: 'start' })
+    }
   }
   return (
     <main className="wrap mj-main">
@@ -260,21 +304,22 @@ export function Field({ state, act }: Game) {
         </button>
       </div>
       <div className="mj-columns">
-        <div>
+        <div ref={stage}>
           <FieldCameraFrame camera={camera}>
-            <Dig key={id} id={id} state={state} act={act} camera={camera} inspect={() => setModal('inspect')} />
+            <Dig key={id} id={id} state={state} act={act} camera={camera} inspect={() => setModal('inspect')} showRecord={showRecord} />
           </FieldCameraFrame>
-          <p className="mj-instruction">按住左键，沿露出的陶面向外轻扫。松开或离开土面即可停笔。</p>
         </div>
         <aside className="mj-aside">
           <SurveyMap finds={state.finds} selected={id} select={select} angle={angle} turn={turn} />
-          <div className="mj-panel mj-find">
+          <div className="mj-panel mj-find" ref={record} tabIndex={-1}>
             <small className="mj-kicker">
               {piece.id} · {piece.grid}
             </small>
             <h2>{find.exposed === 100 ? piece.name : '陶片露头'}</h2>
             <p>
-              {find.exposed === 100 ? piece.lesson : '先保留边缘周围的土，顺着已经显露的一小段陶面判断轮廓。'}
+              {find.exposed === 100 ? piece.lesson : find.exposed >= 90
+                ? '断缘附近仍有浮土。刷完虚线圈提示的位置，陶面全部出露后就能登记。'
+                : '先保留边缘周围的土，顺着已经显露的一小段陶面判断轮廓。'}
             </p>
             {find.exposed === 100 && (
               <button className="mj-text-btn" onClick={() => setModal('inspect')}>
@@ -305,7 +350,7 @@ export function Field({ state, act }: Game) {
               </Button>
             )}
             {taken > 0 && (
-              <a className="mj-text-btn" href="#lab">
+              <a className={taken === pieces.length ? 'btn primary' : 'mj-text-btn'} href="#lab">
                 前往拼合台 <Icon name="chevron" size={15} />
               </a>
             )}
@@ -320,12 +365,14 @@ export function Field({ state, act }: Game) {
         </p>
       </section>
       {modal === 'inspect' && (
-        <Modal title={piece.id + ' · ' + piece.name} onClose={() => setModal(null)}>
+        <Modal title={piece.id + ' · ' + piece.name} onClose={returnToField}>
           <Inspection key={id} id={id}>
             <p>{piece.lesson}</p>
             {!find.record && <p>看完回到探方，先登记这片陶片的出土位置，再提取。</p>}
           </Inspection>
-          <Button onClick={() => setModal(null)}>返回探方</Button>
+          <div className="mj-inspect-actions">
+            <Button onClick={returnToField}>返回探方</Button>
+          </div>
         </Modal>
       )}
       {modal === 'pit' && (

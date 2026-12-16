@@ -31,7 +31,10 @@ export type Observation =
   | { kind: 'synthesize'; citations: CitationId[]; text: string }
 export const blankSurvey = (): Survey => ({ margins: [], jars: [], samples: [], note: '' })
 export function canCite(state: Survey, id: CitationId) {
-  return id === 'f3' ? state.samples.length > 0 : !!findStudy(id) && !!state.studies?.[id]
+  if (id !== 'f3') return !!findStudy(id) && !!state.studies?.[id]
+  return state.samples.length > 0 || (
+    !!state.dig?.discoveries.includes('F3/grain') && !!state.dig.observations?.['F3/grain']?.trim()
+  )
 }
 export function observe(state: Survey, action: Observation): Survey {
   if (action.kind === 'brush-site' || action.kind === 'register-find' || action.kind === 'site-interpretation' || action.kind === 'observe-find') {
@@ -98,6 +101,6 @@ export function observe(state: Survey, action: Observation): Survey {
       : {}),
   }
 }
-const change = createNotebook<Survey>('tanfang-dazuizi-f3-v1', blankSurvey)
-export const readSurvey = () => change((s) => s)
-export const saveObservation = (action: Observation) => change((s) => observe(s, action))
+export const notebook = createNotebook<Survey>('tanfang-dazuizi-f3-v1', blankSurvey)
+export const readSurvey = () => notebook((s) => s)
+export const saveObservation = (action: Observation) => notebook((s) => observe(s, action))

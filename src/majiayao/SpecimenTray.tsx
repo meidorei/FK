@@ -147,7 +147,7 @@ export function SpecimenTray({ groups, onTable, selected, disabled, take, select
       {carry && (
         <div className="mj-carry" aria-hidden="true" style={{ left: carry.x, top: carry.y }}>
           <img src={images.get(carry.ids.join('.'))} alt="" />
-          {pieces[carry.ids[0]].id}
+          {pieces[carry.ids[0]].id} · 松手放置
         </div>
       )}
     </section>

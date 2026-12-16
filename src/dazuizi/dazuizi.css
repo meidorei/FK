@@ -20,6 +20,18 @@
 .dz-route-actions { flex-wrap: wrap; gap: 18px; }
 .dz-route-actions a { color: #f2d19c; text-decoration: underline; text-underline-offset: 4px; }
 .dz-route-actions button { color: #d0cdbf; font-size: 13px; }
+.dz-route-invite {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: #f2d19c;
+  margin-bottom: 12px;
+  padding-block: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dz-route-invite:hover { color: #fff2d9; }
 .dz-main h1,
 .dz-main h2,
 .dz-main h3 {

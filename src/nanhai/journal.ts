@@ -120,11 +120,11 @@ export function reduce(s: Survey, a: Action): Survey {
 }
 export const replay = (j: Journal) => j.entries.reduce(reduce, blank())
 export const key = 'tanfang-nanhai-v1'
-const change = createNotebook<Journal>(key, () => ({ entries: [] }))
-export const readJournal = () => change((j) => j)
-export const writeView = (view: Pose) => change((j) => (validPose(view) ? { ...j, view } : j))
+export const notebook = createNotebook<Journal>(key, () => ({ entries: [] }))
+export const readJournal = () => notebook((j) => j)
+export const writeView = (view: Pose) => notebook((j) => (validPose(view) ? { ...j, view } : j))
 export const writeAction = (a: Action) =>
-  change((j) => {
+  notebook((j) => {
     const before = replay(j)
     return reduce(before, a) === before ? j : { ...j, entries: [...j.entries, a] }
   })

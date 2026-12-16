@@ -117,14 +117,40 @@
 }
 .mj-viewport {
   position: relative;
+  container-type: inline-size;
   background: #504432;
 }
 .mj-viewport canvas {
   width: 100%;
   display: block;
-  height: clamp(340px, 53vh, 565px);
+  /* 1× 时完整容纳陶面，刷子和余土圈都能到达最外侧的断口。 */
+  height: clamp(49cqw, clamp(340px, 53vh, 565px), 83cqw);
   touch-action: none;
   cursor: crosshair;
+}
+.mj-viewport canvas[data-finished="true"] {
+  touch-action: auto;
+  cursor: default;
+}
+.mj-soil-ring {
+  position: absolute;
+  pointer-events: none;
+  width: clamp(30px, 6cqw, 56px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px dashed #fff5cc;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #33200da6, 0 0 0 2px #33200da6;
+}
+.mj-soil-ring > span {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  padding: 3px 7px;
+  background: #30251bd9;
+  color: #fff2d0;
+  font: 13px/1.5 var(--sans);
+  white-space: nowrap;
 }
 .mj-coordinate,
 .mj-stage-label,
@@ -214,6 +240,15 @@
   color: #c5bcaa;
   font-size: 13px;
 }
+.mj-instruction {
+  margin: 0;
+  background: #282920;
+  padding: 0 14px 10px;
+  line-height: 1.6;
+}
+.mj-instruction .mj-text-btn {
+  margin: 0;
+}
 .mj-board,
 .mj-studio {
   position: relative;
@@ -255,6 +290,31 @@
 }
 .mj-result {
   background: #24271f;
+}
+.mj-review-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mj-review-bar select {
+  color: #e8ddc9;
+  background: #282920;
+  padding: 7px;
+  border: 1px solid #67614f;
+  border-radius: 3px;
+  font: 13px var(--mono), var(--sans);
+}
+.mj-review-bar .mj-text-btn {
+  margin: 0 0 0 auto;
+  min-height: 36px;
+}
+.mj-exhibit:has(.evidence-question) {
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+}
+.mj-paper h2 {
+  scroll-margin-top: 60px;
 }
 .mj-result .mj-studio {
   border: 0;
@@ -365,6 +425,14 @@
 .mj-events li {
   margin: 3px 0;
 }
+.mj-events b {
+  font-family: var(--mono);
+}
+.mj-events span {
+  display: inline-block;
+  min-width: 13em;
+  margin-left: 1.5em;
+}
 .mj-source-note {
   margin-top: 16px;
   border-top: 1px solid #99896f;
@@ -378,6 +446,23 @@
 }
 .mj-inspection .mj-model {
   max-height: 410px;
+}
+.dialog[open]:has(.mj-inspect-actions) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 28px);
+}
+.dialog:has(.mj-inspect-actions) .mj-inspection {
+  overflow-y: auto;
+}
+.dialog:has(.mj-inspect-actions) .mj-model {
+  height: clamp(165px, 100dvh - 385px, 375px);
+}
+.mj-inspect-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
 }
 .mj-manual h3:not(:first-child) {
   margin-top: 13px;
@@ -735,7 +820,9 @@
 }
 .mj-return-field {
   color: #ffdb98;
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  min-height: 32px;
   align-items: center;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -925,6 +1012,17 @@
     display: none;
   }
 }
+.mj-turn-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .mj-turn-mouse {
+    display: none;
+  }
+  .mj-turn-touch {
+    display: inline;
+  }
+}
 @media (any-pointer: coarse) {
   .mj-rotate::after {
     content: '';
@@ -977,7 +1075,8 @@
   .mj-tray-pieces button {
     max-width: 96px;
   }
-  .mj-columns {
+  .mj-columns,
+  .mj-exhibit:has(.evidence-question) {
     grid-template-columns: 1fr;
   }
   .mj-aside {
@@ -988,6 +1087,9 @@
   }
 }
 @media (max-width: 570px) {
+  .dialog:has(.mj-inspect-actions) .mj-model {
+    height: clamp(150px, 100dvh - 420px, 310px);
+  }
   .mj-heading {
     align-items: end;
   }
@@ -1004,6 +1106,7 @@
 @media print {
   .mj-app .topbar,
   .mj-app .site-footer,
+  .mj-review-bar,
   .mj-heading button,
   .mj-exhibit,
   .mj-app .case-switch {

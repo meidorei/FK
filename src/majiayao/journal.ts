@@ -190,7 +190,7 @@ const pendingKey = key + '-pending'
 let memoryPending: PendingEntry[] = []
 function readPending(): PendingEntry[] {
   try {
-    const raw = sessionStorage.getItem(pendingKey)
+    const raw = changeJournal.session.getItem(pendingKey)
     return raw ? JSON.parse(raw) : memoryPending
   } catch {
     return memoryPending
@@ -199,8 +199,8 @@ function readPending(): PendingEntry[] {
 function keepPending(entries: PendingEntry[]) {
   memoryPending = entries
   try {
-    if (entries.length) sessionStorage.setItem(pendingKey, JSON.stringify(entries))
-    else sessionStorage.removeItem(pendingKey)
+    if (entries.length) changeJournal.session.setItem(pendingKey, JSON.stringify(entries))
+    else changeJournal.session.removeItem(pendingKey)
   } catch {
     // In a restricted tab IndexedDB can still commit the in-memory queue.
   }

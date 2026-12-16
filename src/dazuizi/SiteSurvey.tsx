@@ -22,9 +22,11 @@ import { hasHouseModel } from './siteMesh'
 import { labLink } from './specimens'
 import { studyLink } from './siteRoutes'
 import { RoomViews } from './RoomViews'
+import type { useNoteDrafts } from './useNoteDrafts'
 import './siteSurvey.css'
 
 type Save = (action: Observation) => Promise<Survey | undefined>
+type NoteDrafts = ReturnType<typeof useNoteDrafts>
 const visit = (l: Locus) => {
   location.hash = 'settlement/' + l.id
 }
@@ -86,11 +88,13 @@ function Directory({
 export function DigNotes({
   book,
   save,
-  initialScope = 'site',
+  noteDrafts,
+  initialScope,
   focusTarget,
 }: {
   book: DigBook
   save: Save
+  noteDrafts: NoteDrafts
   initialScope?: string
   focusTarget?: 'entry' | 'write'
 }) {
@@ -99,19 +103,37 @@ export function DigNotes({
   useEffect(() => {
     if (focusTarget) (focusTarget === 'entry' ? entry.current : heading.current)?.focus()
   }, [focusTarget])
-  const [scope, setScope] = useState(initialScope),
-    [message, setMessage] = useState('')
-  const previous = book.hypotheses[scope],
-    [draft, setDraft] = useState<string>(),
-    [refs, setRefs] = useState<string[]>()
   const recorded = [...new Set(book.discoveries.map((key) => key.split('/')[0]))]
-  const citations = refs ?? previous?.citations ?? [],
-    text = draft ?? previous?.text ?? ''
+  const { drafts, edit, saved, pageOnly } = noteDrafts
+  const [scope, setScope] = useState(() => initialScope ??
+    (recorded.length === 1 && !drafts.site && !book.hypotheses.site ? recorded[0] : 'site'))
+  const [outcome, setOutcome] = useState<{ scope: string; success: boolean }>()
+  const [copyFrom, setCopyFrom] = useState<string>()
+  const draft = drafts[scope]
+  const current = draft ?? book.hypotheses[scope]
+  const citations = current?.citations.filter((id) => book.discoveries.includes(id)) ?? []
+  const text = current?.text ?? ''
+  const missing = !citations.length ? '先勾选至少一条原位发现。' : !text.trim() ? '请写下你的判断。' : ''
+  const failed = outcome?.scope === scope && !outcome.success
+  const draftHint = pageOnly ? '草稿仅保留在本页，刷新后会丢失。' : '草稿按范围保留，保存后才会入卷。'
+  const source = copyFrom && drafts[copyFrom]
+  const scopeName = (id: string) => id === 'site' ? '整片大嘴子遗址' : titleOf(byId.get(id)!)
+  function update(value: string, refs: string[]) {
+    edit(scope, { text: value, citations: refs })
+    setOutcome(undefined)
+  }
   function changeScope(value: string) {
+    setCopyFrom(draft && (text.trim() || citations.length) ? scope : undefined)
     setScope(value)
-    setDraft(undefined)
-    setRefs(undefined)
-    setMessage('')
+    setOutcome(undefined)
+  }
+  async function submit() {
+    const result = await save({ kind: 'site-interpretation', locus: scope, text, citations })
+    const filed = result?.dig?.hypotheses[scope]
+    const success = filed?.text === text.trim() && filed.citations.length === citations.length
+      && filed.citations.every((citation, i) => citation === citations[i])
+    if (success) saved(scope, draft)
+    setOutcome({ scope, success })
   }
   return (
     <section className="site-notes">
@@ -123,14 +145,21 @@ export function DigNotes({
           <label>
             解释的范围
             <select value={scope} onChange={(e) => changeScope(e.target.value)}>
-              <option value="site">整片大嘴子遗址</option>
-              {[...new Set([...recorded, ...(initialScope === 'site' ? [] : [initialScope])])].map((id) => (
+              {[...new Set(['site', ...recorded, ...(initialScope ? [initialScope] : [])])].map((id) => (
                 <option key={id} value={id}>
-                  {titleOf(byId.get(id)!)}
+                  {scopeName(id)}{drafts[id] ? ' · 有草稿' : ''}
                 </option>
               ))}
             </select>
           </label>
+          {copyFrom && source && !current && (
+            <p className="site-copy">
+              已保留「{scopeName(copyFrom)}」的草稿。
+              <button type="button" onClick={() => update(source.text, source.citations)}>
+                复制文字和引用到这里
+              </button>
+            </p>
+          )}
           <fieldset>
             <legend>引用亲手登记的发现</legend>
             {book.discoveries.map((id) => {
@@ -141,10 +170,7 @@ export function DigNotes({
                   <input
                     type="checkbox"
                     checked={citations.includes(id)}
-                    onChange={(e) => {
-                      setRefs(e.target.checked ? [...citations, id] : citations.filter((x) => x !== id))
-                      setMessage('')
-                    }}
+                    onChange={(e) => update(text, e.target.checked ? [...citations, id] : citations.filter((x) => x !== id))}
                   />
                   <b>{titleOf(byId.get(id.split('/')[0])!)}</b> {f.title}
                   {book.observations?.[id] && (
@@ -161,27 +187,19 @@ export function DigNotes({
               maxLength={600}
               rows={3}
               placeholder="写下你的判断、依据，或还想去哪里验证。"
-              onChange={(e) => {
-                setDraft(e.target.value)
-                setMessage('')
-              }}
+              onChange={(e) => update(e.target.value, citations)}
             />
           </label>
-          <Button
-            icon="save"
-            disabled={!citations.length || !text.trim()}
-            onClick={async () => {
-              const result = await save({ kind: 'site-interpretation', locus: scope, text, citations })
-              if (result?.dig?.hypotheses[scope]) {
-                setDraft(undefined)
-                setRefs(undefined)
-                setMessage('已保存，可随新发现修订。')
-              }
-            }}
-          >
-            保存用途推测
-          </Button>
-          {message && <p role="status">{message}</p>}
+          <div className="site-note-actions">
+            <Button icon="save" disabled={!!missing} onClick={submit}>保存用途推测</Button>
+            {failed ? (
+              <p role="alert">未能入卷，文字和勾选还在本页。请检查存储权限和剩余空间，再点保存。</p>
+            ) : (
+              <p role="status">
+                {missing || (draft ? draftHint : outcome?.scope === scope ? '已保存，可随新发现修订。' : '')}
+              </p>
+            )}
+          </div>
         </>
       )}
       {Object.entries(book.hypotheses).length > 0 && (
@@ -204,6 +222,7 @@ export function DigNotes({
 }
 export function SiteSurvey({
   guide,
+  noteDrafts,
   requested,
   initialClue,
   buildingClue,
@@ -214,6 +233,7 @@ export function SiteSurvey({
   sources,
 }: {
   guide: ReactNode
+  noteDrafts: NoteDrafts
   requested?: Locus
   initialClue?: string
   buildingClue?: string
@@ -311,10 +331,13 @@ export function SiteSurvey({
             )}
           </h1>
         </div>
-        <button className="site-directory" onClick={() => setDir(true)}>
-          <Icon name="layers" size={17} />
-          地点索引 <strong>39 座房址</strong>
-        </button>
+        <div className="site-entries">
+          {!focus && <a href={studyLink('houses')}><Icon name="book" size={16} />聚落专题 · 4 项</a>}
+          <button className="site-directory" onClick={() => setDir(true)}>
+            <Icon name="layers" size={17} />
+            地点索引 <strong>39 座房址</strong>
+          </button>
+        </div>
       </header>
       {guide}
       {focus?.id === 'F3' && <RoomViews active="field" />}
@@ -529,6 +552,14 @@ export function SiteSurvey({
                       拿到文物台观察 <Icon name="chevron" size={14} />
                     </a>
                   )}
+                  {recorded && ['F34', 'F35', 'F11', 'WA', 'WB'].includes(focus.id) && (
+                    <a
+                      className="site-text-action site-study-link"
+                      href={studyLink(focus.id === 'F11' ? 'fishing' : focus.id.startsWith('W') ? 'walls' : 'houses')}
+                    >
+                      对照相关发掘资料 →
+                    </a>
+                  )}
                   {known && <FindSources locus={focus} feature={feature} />}
                 </div>
                 {children.length > 0 &&
@@ -548,16 +579,6 @@ export function SiteSurvey({
                   <button className="site-text-action" onClick={() => pick(byId.get(focus.neighbor!)!)}>
                     到 {titleOf(byId.get(focus.neighbor)!)} 对照边界 <Icon name="arrow" size={15} />
                   </button>
-                )}
-                {recorded && ['F34', 'F35', 'F11', 'WA', 'WB'].includes(focus.id) && (
-                  <a
-                    className="site-text-action"
-                    href={studyLink(
-                      focus.id === 'F11' ? 'fishing' : focus.id.startsWith('W') ? 'walls' : 'houses',
-                    )}
-                  >
-                    对照相关发掘资料 →
-                  </a>
                 )}
                 {changed && (
                   <small className="site-muted" role="status">
@@ -605,7 +626,7 @@ export function SiteSurvey({
       {dir && <Directory area={activeArea} book={book} pick={pick} close={() => setDir(false)} />}
       {notes && (
         <Modal wide title="现场手记" onClose={() => setNotes(false)}>
-          <DigNotes book={book} save={save} initialScope={focus?.id ?? 'site'} />
+          <DigNotes book={book} save={save} noteDrafts={noteDrafts} initialScope={focus?.id} />
         </Modal>
       )}
     </section>

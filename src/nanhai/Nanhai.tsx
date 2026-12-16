@@ -7,7 +7,8 @@ import { Archive } from './Archive'
 import { images, sourceFor, sources } from './catalog'
 import { DiveSurvey } from './DiveSurvey'
 import { water } from './dive'
-import { key, readJournal, replay, writeAction, type Act, type Journal } from './journal'
+import { key, notebook, readJournal, replay, writeAction, type Act, type Journal } from './journal'
+import { NotebookStatus, withNotebook, type Session } from '../NotebookStatus'
 import './nanhai.css'
 
 function route() {
@@ -111,7 +112,8 @@ function Credits() {
     </div>
   )
 }
-export default function Nanhai() {
+export default withNotebook(notebook, Nanhai)
+function Nanhai(session: Session) {
   const [where, setWhere] = useState(route),
     [journal, setJournal] = useState<Journal>(),
     [error, setError] = useState('')
@@ -142,8 +144,8 @@ export default function Nanhai() {
       if (e.key === key) sync()
     }
     window.addEventListener('hashchange', navigate)
-    window.addEventListener('storage', storage)
-    if ('BroadcastChannel' in window) {
+    if (!session.temporary) window.addEventListener('storage', storage)
+    if (!session.temporary && 'BroadcastChannel' in window) {
       channel.current = new BroadcastChannel(key)
       channel.current.onmessage = sync
     }
@@ -178,13 +180,9 @@ export default function Nanhai() {
       onCredit={() => setModal('credit')}
       onManual={() => setModal('manual')}
     >
-      {error && (
-        <div className="error-bar" role="alert">
-          {error} <button onClick={() => location.reload()}>重新读取</button>
-        </div>
-      )}
+      <NotebookStatus session={session} error={error} ready={!!state} />
       {!state ? (
-        <main className="wrap loading">正在打开沉船案卷…</main>
+        !error && <main className="wrap loading">正在打开沉船案卷…</main>
       ) : where.page === 'intro' ? (
         <Overview />
       ) : where.page === 'dive' ? (
@@ -207,6 +205,7 @@ export default function Nanhai() {
               </p>
               <p>
                 手板在电脑视野右侧、手机视野下方。想换顺序时点「任务清单」。如果缺记录，点「先做」去补齐，再点「继续」回来。
+                海床上的小箭头可换到另一项工具。误点后，用手板上的「返回」回到刚才的任务。
               </p>
               <h3>游动与转头</h3>
               <p>
@@ -221,6 +220,7 @@ export default function Nanhai() {
               </p>
               <p>
                 搭尺后沿黄尺拖动尺端，也可以点手板上的按钮逐格微调。看到直角标记再登记。靠近钢钎后，点杆身、入木点或标签即可侧照并记录。
+                复测要找到同一个断口。手板把初测与复测都换算到零端，沿尺位置和垂距的差异都会影响平面偏差。
               </p>
               <p>
                 用 Tab 聚焦作业面后，方向键移动标点，回车落点，描线时用回车选定两端。按 Esc 回到视野。

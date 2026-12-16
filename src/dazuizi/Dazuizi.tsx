@@ -7,7 +7,8 @@ import { Icon } from '../icons'
 import { Exhibit } from './Exhibit'
 import { PlanSheet, SectionProfile } from './PlanSheet'
 import { plan, sitePoint } from './plan'
-import { catalog, readSurvey, saveObservation, type Observation, type Survey } from './record'
+import { catalog, notebook, readSurvey, saveObservation, type Observation, type Survey } from './record'
+import { NotebookStatus, withNotebook, type Session } from '../NotebookStatus'
 import { Settlement } from './Settlement'
 import { siteRoute } from './siteRoutes'
 import { SpecimenLab } from './SpecimenLab'
@@ -17,6 +18,8 @@ import { SiteSurvey, DigNotes } from './SiteSurvey'
 import { atlas, byId } from './landscape'
 import { emptyDig } from './digRecord'
 import { FirstSurveyGuide, firstSurveyKey } from './FirstSurveyGuide'
+import { EvidenceQuestion } from '../EvidenceQuestion'
+import { useNoteDrafts } from './useNoteDrafts'
 import './dazuizi.css'
 
 function Sources() {
@@ -110,7 +113,8 @@ function Overview({ open }: { open: () => void }) {
 function readRoute() {
   return siteRoute(location.hash)
 }
-export default function Dazuizi() {
+export default withNotebook(notebook, Dazuizi)
+function Dazuizi(session: Session) {
   const label = useCaseLabel('dazuizi')
   const [{ page, place, panel, arg, collection, study, redirect }, setRoute] = useState(readRoute),
     [survey, setSurvey] = useState<Survey>()
@@ -119,14 +123,15 @@ export default function Dazuizi() {
   const [jar, setJar] = useState(0),
     [restore, setRestore] = useState(68)
   const [practice, setPractice] = useState(false)
+  const noteDrafts = useNoteDrafts()
   const [firstSurvey, setFirstSurvey] = useState(() => {
-    try { return sessionStorage.getItem(firstSurveyKey) === 'active' } catch { return false }
+    try { return notebook.session.getItem(firstSurveyKey) === 'active' } catch { return false }
   })
   function toggleFirstSurvey(enabled: boolean) {
     setFirstSurvey(enabled)
     try {
-      if (enabled) sessionStorage.setItem(firstSurveyKey, 'active')
-      else sessionStorage.removeItem(firstSurveyKey)
+      if (enabled) notebook.session.setItem(firstSurveyKey, 'active')
+      else notebook.session.removeItem(firstSurveyKey)
     } catch { /* The route stays available in memory. */ }
   }
   const [answer, setAnswer] = useState(''),
@@ -162,8 +167,8 @@ export default function Dazuizi() {
             }
           }
         })
-        .catch((e) => {
-          if (live.current) setError(String(e))
+        .catch(() => {
+          if (live.current) setError('本机案卷读取失败，请检查浏览器的存储设置。')
         })
     const nav = () => {
       setRoute(readRoute())
@@ -172,8 +177,8 @@ export default function Dazuizi() {
     }
     void sync()
     window.addEventListener('hashchange', nav)
-    window.addEventListener('storage', sync)
-    if ('BroadcastChannel' in window) {
+    if (!session.temporary) window.addEventListener('storage', sync)
+    if (!session.temporary && 'BroadcastChannel' in window) {
       channel.current = new BroadcastChannel('tanfang-dazuizi-f3')
       channel.current.onmessage = sync
     }
@@ -193,8 +198,8 @@ export default function Dazuizi() {
         channel.current?.postMessage('saved')
       }
       return saved
-    } catch (e) {
-      if (live.current) setError('案卷读写失败。' + String(e))
+    } catch {
+      if (live.current) setError('本次记录未能写入，请检查浏览器存储后重试。')
       return undefined
     }
   }
@@ -235,13 +240,9 @@ export default function Dazuizi() {
       onManual={() => setDialog('manual')}
       onCredit={() => setDialog('sources')}
     >
-      {error && (
-        <p role="alert" className="error-bar">
-          {error} <button onClick={() => location.reload()}>重新读取</button>
-        </p>
-      )}
+      <NotebookStatus session={session} error={error} ready={!!survey} />
       {!survey ? (
-        <main className="wrap loading">正在调取大嘴子调查记录…</main>
+        !error && <main className="wrap loading">正在调取大嘴子调查记录…</main>
       ) : page === 'intro' ? (
         <Overview open={() => setDialog('sources')} />
       ) : (
@@ -249,6 +250,7 @@ export default function Dazuizi() {
           {fieldSurvey && (
             <SiteSurvey
               guide={guide}
+              noteDrafts={noteDrafts}
               requested={place ? byId.get(place) : undefined}
               initialClue={panel}
               buildingClue={panel === 'building' ? arg : undefined}
@@ -533,14 +535,35 @@ export default function Dazuizi() {
                 </Button>
               </div>
               {guide}
+              {survey.dig?.hypotheses.F3?.citations.includes('F3/grain') && (
+                <EvidenceQuestion
+                  question="F3 的破罐里发现了炭化谷物，能据此认定它是专用粮仓吗？"
+                  options={[
+                    {
+                      label: '能。屋内有谷物，就可以排除其他用途。',
+                      reason: '居住或加工食物的房屋里也可能存放谷物。还要找其他活动的痕迹，并和邻屋比较。',
+                    },
+                    {
+                      label: '可以推测存放过谷物，还需比较灶具等活动痕迹。',
+                      correct: true,
+                      reason: '容器里的谷物支持储存的推测。“专用”还要排除其他用途。入卷保留你的判断，发现新证据后仍可修订。',
+                    },
+                    {
+                      label: '先按六只教学罐的位置，把每种谷物分到各罐。',
+                      reason: '教学摆位只用于练习。要将某种谷物对应到某一只罐，必须有能追到该罐的样品记录。',
+                    },
+                  ]}
+                />
+              )}
               <EvidenceLog survey={survey} />
               {!!survey.dig?.discoveries.length && <DigNotes
                 key={place === 'F3' ? 'F3' : 'archive'}
                 book={survey.dig} save={act}
-                initialScope={place === 'F3' || (firstSurvey && survey.dig.discoveries.includes('F3/grain')) ? 'F3' : 'site'}
+                noteDrafts={noteDrafts}
+                initialScope={place === 'F3' || (firstSurvey && survey.dig.discoveries.includes('F3/grain')) ? 'F3' : undefined}
                 focusTarget={place === 'F3' && (panel === 'entry' || panel === 'write') ? panel : undefined}
               />}
-              <PreviousNotes survey={survey} />
+              <PreviousNotes survey={survey} focusStudy={place === 'study' ? panel : undefined} />
             </section>
           )}
         </main>
@@ -570,8 +593,12 @@ export default function Dazuizi() {
               </p>
               <h3>写下判断，再回现场</h3>
               <p>
-                调查案卷汇集自己的原位发现与器物观察。勾选证据并写下用途推测，每条发现都可以返回原位。F3
-                的实测图、柱洞和建筑复原在遗址全景的 F3 现场。
+                调查案卷汇集自己的原位发现与器物观察。选好解释范围，勾选证据并写下用途推测。换范围时各自保留草稿，点「保存用途推测」才入卷。
+                在 F3 实测图上，点菱形、圆圈或旁边的编号都能查到对应位置。
+              </p>
+              <h3>对读四项聚落专题</h3>
+              <p>
+                从「遗址全景」点「聚落专题」，比较房址叠压、渔获、石墙和邻址。引用两项已归档的记录就能写聚落小结，也可选用已保存的 F3 谷粒观察。
               </p>
             </div>
           )}

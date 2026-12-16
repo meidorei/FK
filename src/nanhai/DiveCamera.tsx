@@ -3,19 +3,19 @@ import { clamp, entryPose, face, swim, validPose, wrap, type Pose, type Station 
 import type { Tape } from './diveMesh'
 import { underwaterRenderer } from './underwaterRenderer'
 import type { UV, Work } from './fieldwork'
-import { writeView } from './journal'
+import { notebook, writeView } from './journal'
 
 const poseKey = 'tanfang-nanhai-dive-view-1'
 export function lastView(checkpoint?: Pose): Pose {
   try {
-    const p = JSON.parse(sessionStorage.getItem(poseKey) ?? 'null')
+    const p = JSON.parse(notebook.session.getItem(poseKey) ?? 'null')
     if (validPose(p)) return p
   } catch {
     /* IndexedDB may still have a checkpoint. */
   }
   if (validPose(checkpoint)) return checkpoint
   try {
-    const p = JSON.parse(localStorage.getItem(poseKey) ?? 'null')
+    const p = notebook.isTemporary() ? null : JSON.parse(localStorage.getItem(poseKey) ?? 'null')
     if (validPose(p)) return p
   } catch {
     /* A private tab can still run the survey. */
@@ -192,8 +192,8 @@ export const DiveCamera = forwardRef<DiveControls, Props>(function DiveCamera(pr
       const view = pose.current
       if (saved !== view) {
         try {
-          sessionStorage.setItem(poseKey, JSON.stringify(view))
-          localStorage.setItem(poseKey, JSON.stringify(view))
+          notebook.session.setItem(poseKey, JSON.stringify(view))
+          if (!notebook.isTemporary()) localStorage.setItem(poseKey, JSON.stringify(view))
           saved = view
         } catch {
           /* The notebook is also checkpointed below. */

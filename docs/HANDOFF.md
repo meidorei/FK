@@ -39,7 +39,7 @@
 | 案例 | 数据库名或 localStorage 键 | 另存或暂存的内容 |
 | --- | --- | --- |
 | [半山](../src/majiayao/journal.ts) | `tanfang-majiayao-v1` | 待写入的动作暂存于 sessionStorage 的 `tanfang-majiayao-v1-pending`。 |
-| [大嘴子](../src/dazuizi/record.ts) | `tanfang-dazuizi-f3-v1` | [首次路线](../src/dazuizi/Dazuizi.tsx)用 sessionStorage 的 `tanfang-dazuizi-first-survey` 记录是否正在引导。 |
+| [大嘴子](../src/dazuizi/record.ts) | `tanfang-dazuizi-f3-v1` | sessionStorage 的 `tanfang-dazuizi-first-survey` 记录是否正在引导，`tanfang-dazuizi-hypothesis-drafts` 按解释范围存放[文字和引用草稿](../src/dazuizi/useNoteDrafts.ts)。 |
 | [南海Ⅰ号](../src/nanhai/journal.ts) | `tanfang-nanhai-v1` | 作业记录和已提交手记随日志恢复。视角、任务与草稿见下文。 |
 | [H690](../src/storage.ts) | `tanfang-h690-v1` | 旧链接返回首页时，原存档保留。 |
 | [良渚玉璧](../src/liangzhu/Liangzhu.tsx) | `tanfang-liangzhu-v1` | [磨制进度](../src/liangzhu/store.ts)另存于 `tanfang-liangzhu-craft-v1`。形制观察的勾选会重置。 |
@@ -50,6 +50,7 @@
 | [居延汉简](../src/study/Slips.tsx) | `tanfang-juyan-v1` | 保存简序、编联状态、所选结余和案卷。 |
 
 - 半山、大嘴子、南海Ⅰ号、编钟、藻井、汉简和 H690 由[存档模块](../src/notebook.ts)打开 IndexedDB，在 `notebook` 对象仓库中读写 `state`。打开失败才回退到同名 localStorage 键。两处没有自动迁移。若打开成功但写入失败，检查事务错误。
+- 半山、大嘴子和南海Ⅰ号在首次读取失败时可选[临时试玩](../src/NotebookStatus.tsx)。该页使用独立的空白内存案卷和会话数据，不同步其他标签页。刷新回到正常读取流程。用[隔离测试](../tests/e2e/first-visit.spec.ts)复核原待写动作、草稿和视角未变。已有案卷打开后的写入失败仍显示错误，不自动转入试玩。
 - 南海Ⅰ号的[视角](../src/nanhai/DiveCamera.tsx)按顺序取第一个有效值。先读 sessionStorage 的 `tanfang-nanhai-dive-view-1`，再查日志的 `view`，最后查 localStorage 同名键。都无效时回到入水视角。
 - 手板的 `tanfang-nanhai-slate-choice` 和手记草稿 `nanhai-handover-draft` 只写 sessionStorage。同一标签页刷新可继续。确认交接完成应查看案卷里的两栏手记。
 - 三件器物的文字记录直接写入 localStorage。小测答案和未保存的文字随页面切换清空。若保存后刷新看不到记录，检查站点存储权限。

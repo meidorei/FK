@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '../ui'
 import { Icon } from '../icons'
 import { canCite, type CitationId, type Observation, type Survey } from './record'
@@ -9,7 +9,13 @@ import './settlement.css'
 
 type Save = (action: Observation) => Promise<Survey | undefined>
 
-function StudyForm({ study, entry, save }: { study: Study; entry?: StudyEntry; save: Save }) {
+function StudyForm({ study, entry, save, openSummary, summaryLabel }: {
+  study: Study
+  entry?: StudyEntry
+  save: Save
+  openSummary: () => void
+  summaryLabel?: string
+}) {
   const [draft, setDraft] = useState<string[]>()
   const [draftNote, setDraftNote] = useState<string>()
   const [message, setMessage] = useState('')
@@ -49,15 +55,27 @@ function StudyForm({ study, entry, save }: { study: Study; entry?: StudyEntry; s
         </label>
         <div className="dz-file-actions">
           <Button type="submit" icon="save">{entry ? '更新记录' : '收入案卷'}</Button>
-          <a href="#archive">查看案卷 <Icon name="chevron" size={14} /></a>
+          <a href={entry ? '#archive/study/' + study.id : '#archive'}>查看案卷 <Icon name="chevron" size={14} /></a>
         </div>
         <p role="status" className="dz-feedback">{message || (entry ? '这项调查已有记录。' : '')}</p>
+        {entry && (summaryLabel ? (
+          <button type="button" className="dz-text" onClick={openSummary}>{summaryLabel} →</button>
+        ) : <p>再完成一项专题，就能引用两项记录写聚落小结。</p>)}
       </form>
     </section>
   )
 }
 
 export function Settlement({ study, survey, save }: { study: Study; survey: Survey; save: Save }) {
+  const history = useRef<HTMLDetailsElement>(null)
+  const ready = studies.filter((s) => canCite(survey, s.id)).length + Number(canCite(survey, 'f3')) >= 2
+  const summaryLabel = survey.synthesis ? '修订聚落小结' : '写聚落小结'
+  function openSummary() {
+    const details = history.current
+    if (!details) return
+    details.open = true
+    details.querySelector<HTMLElement>('.dz-synthesis h3')?.focus()
+  }
   return (
     <>
       <div className="dz-heading">
@@ -73,9 +91,17 @@ export function Settlement({ study, survey, save }: { study: Study; survey: Surv
       </nav>
       <div className="dz-study-work" key={study.id}>
         <StudyPlate study={study} />
-        <StudyForm study={study} entry={survey.studies?.[study.id]} save={save} />
+        <StudyForm
+          study={study} entry={survey.studies?.[study.id]} save={save}
+          openSummary={openSummary} summaryLabel={ready ? summaryLabel : undefined}
+        />
       </div>
-      {(survey.studies || survey.synthesis) && <details className="site-study-history"><summary>修订资料对读小结</summary><SettlementArchive survey={survey} save={save}/></details>}
+      {(survey.studies || survey.synthesis) && (
+        <details className="site-study-history" ref={history}>
+          <summary>{ready ? '专题手记与聚落小结' : '查看专题手记'}</summary>
+          <SettlementArchive survey={survey} save={save} />
+        </details>
+      )}
     </>
   )
 }
@@ -112,10 +138,10 @@ export function SettlementArchive({ survey, save }: { survey: Survey; save: Save
           ))}
         </div>
       }
-      <a className="dz-text" href="#settlement">打开聚落调查 <Icon name="arrow" size={15} /></a>
+      <a className="dz-text" href="#home">返回遗址全景 <Icon name="arrow" size={15} /></a>
       {choices.length >= 2 && (
         <form className="dz-synthesis" onSubmit={(e) => { e.preventDefault(); void sign() }}>
-          <h3>聚落小结</h3>
+          <h3 tabIndex={-1}>聚落小结</h3>
           <p>选择至少两项记录。把它们放在一起，你能讲出这座聚落怎样的生活？</p>
           <fieldset>
             <legend>引用调查记录</legend>

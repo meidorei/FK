@@ -1,4 +1,5 @@
 import { DivePlan } from './DivePlan'
+import { SectionReview } from './SectionReview'
 import { ViewRecord } from './FieldTools'
 import { degrees, water, type SiteId } from './dive'
 import { loose, readingFor, type Work } from './fieldwork'
@@ -77,6 +78,7 @@ export function Archive({ state }: { state: Survey }) {
           </button>
         </div>
       </header>
+      {w.handover && <SectionReview />}
       <div className="nh-log-grid">
         <section className="nh-log-sheet">
           <h2>原位测绘</h2>
