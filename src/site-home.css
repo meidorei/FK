@@ -8,6 +8,17 @@
 }
 .portal-header { height: var(--header-height); border-bottom: 1px solid #393b32; }
 .portal-header .wrap { height: 100%; display: flex; align-items: center; }
+.portal-cover-link {
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1px solid #4a4b40;
+  border-radius: 2px;
+  font: 11px/1.5 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  transition: color 0.2s, border-color 0.2s;
+}
+.portal-cover-link:hover { color: var(--ivory); border-color: var(--copper); }
 .portal-main {
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100svh - var(--header-height));

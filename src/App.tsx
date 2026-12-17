@@ -15,8 +15,12 @@ const scenes = {
   juyan: lazy(() => import('./study/Study').then((m) => ({ default: m.Juyan }))),
 }
 
-export default function App({ cases, active }: { cases: CaseId[]; active?: CaseId }) {
-  if (!active) return <SiteHome cases={cases} />
+export default function App({ cases, active, onShowCover }: {
+  cases: CaseId[]
+  active?: CaseId
+  onShowCover?: () => void
+}) {
+  if (!active) return <SiteHome cases={cases} onShowCover={onShowCover} />
   const Scene = scenes[active]
   return (
     <OpenCases.Provider value={cases}>

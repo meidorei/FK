@@ -1,11 +1,13 @@
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { loadOpenCases, type CaseId } from './caseCatalog'
+import { CoverLanding } from './CoverLanding'
+import { hasEntered, isDeepLink, markEntered } from './coverSession'
 import './style.css'
 
 const root = createRoot(document.getElementById('root')!)
 
-function showPage(cases: CaseId[]) {
+function showPage(cases: CaseId[], onShowCover: () => void) {
   const url = new URL(location.href)
   const requested = url.searchParams.get('case')
   let active = cases.find((id) => id === requested)
@@ -21,7 +23,7 @@ function showPage(cases: CaseId[]) {
     }
     if (url.href !== location.href) history.replaceState(history.state, '', url)
   }
-  root.render(<App cases={cases} active={active} />)
+  root.render(<App cases={cases} active={active} onShowCover={onShowCover} />)
 }
 
 async function openSite() {
@@ -32,8 +34,19 @@ async function openSite() {
       root.render(<main className="wrap loading">当前没有开放的探方。</main>)
       return
     }
-    showPage(cases)
-    window.addEventListener('hashchange', () => showPage(cases))
+    const showCover = () => {
+      root.render(<CoverLanding onEnter={() => {
+        markEntered()
+        showPage(cases, showCover)
+      }} />)
+      window.scrollTo(0, 0)
+    }
+    if (!isDeepLink(new URL(location.href), cases) && !hasEntered()) {
+      showCover()
+    } else {
+      showPage(cases, showCover)
+    }
+    window.addEventListener('hashchange', () => showPage(cases, showCover))
   } catch {
     root.render(
       <main className="wrap loading" role="alert">

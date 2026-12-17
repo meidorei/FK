@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { caseCards, caseLabels, type CaseId } from './caseCatalog'
+import { coverConfig } from './coverConfig'
 import { Icon } from './icons'
 import { SiteBrand } from './SiteBrand'
 import './site-home.css'
@@ -11,7 +12,7 @@ function hideBrokenImage(event: SyntheticEvent<HTMLImageElement>) {
   event.currentTarget.hidden = true
 }
 
-export function SiteHome({ cases }: { cases: readonly CaseId[] }) {
+export function SiteHome({ cases, onShowCover }: { cases: readonly CaseId[]; onShowCover?: () => void }) {
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(() => !window.matchMedia(motionPreference).matches)
   const [visible, setVisible] = useState(() => !document.hidden)
@@ -46,6 +47,9 @@ export function SiteHome({ cases }: { cases: readonly CaseId[] }) {
       <header className="portal-header">
         <div className="wrap">
           <SiteBrand />
+          {onShowCover && (
+            <button type="button" className="portal-cover-link" onClick={onShowCover}>{coverConfig.backToCover}</button>
+          )}
         </div>
       </header>
       <main className="portal-main">
