@@ -42,7 +42,7 @@ export function CaseLayout({
   const pages = 'introTarget' in caseCards[id] ? { intro: routes.home, ...caseRoutes[id] } : caseRoutes[id]
   const extra = (id === 'majiayao' ? ' mj-app' : '') + (id === 'liangzhu' || id === 'blue-white-vase' || id === 'bronze-mirror' ? ' lz-app' : '')
   return (
-    <div className={'app page-' + page + extra}>
+    <div className={'app page-' + page + extra} data-case={id}>
       <a
         className="skip"
         href="#main-content"

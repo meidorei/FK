@@ -266,17 +266,7 @@
 .lz-hero-art {
   position: relative;
   height: 240px;
-  background: #353630;
   overflow: hidden;
-}
-.lz-hero-art img {
-  /* 三张 16:9 封面都把馆藏照片置于中央，隐藏四周的浅色衬底。 */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(427px, 100%, 500px);
-  clip-path: inset(6.2% 25.4%);
 }
 .lz-facts {
   display: grid;
