@@ -80,8 +80,36 @@
   width: clamp(85px, 7.6vw, 118px); height: 67px; background: #34362b; color: #a99a7b;
 }
 .portal-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 76% 42%; transform: scale(1.45); transform-origin: 74% 49%; }
-.portal-entry:is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror]) .portal-thumb img {
-  object-position: center; transform-origin: center; transform: scale(1.25);
+/* 浅色衬边在原图内。取照片中央方形后，按各自器缘的半径和圆心裁切。 */
+.portal [data-case=liangzhu] { --rim: 36.9% 37% at 50.1% 50.6%; }
+.portal [data-case=blue-white-vase] { --rim: 37.6% 36.6% at 50% 51.1%; }
+.portal [data-case=bronze-mirror] { --rim: 33.3% 33.4% at 48.5% 50.5%; }
+.portal :is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror]) {
+  & .portal-plate, & .portal-thumb img {
+    inset: 50% auto auto 50%;
+    width: auto;
+    height: 120%;
+    aspect-ratio: 1;
+    object-position: center;
+    transform: translate(-50%, -50%);
+    mask-image: radial-gradient(ellipse var(--rim), #000 99%, transparent 101%);
+  }
+  & .portal-plate {
+    top: 45%;
+    left: 70%;
+    height: min(109%, 58vw);
+  }
+  &.portal-slide {
+    background: radial-gradient(ellipse 42% 95% at 70% 50%, #57574d, #1b1d19);
+  }
+  @media (min-width: 481px) and (max-width: 760px) {
+    & .portal-plate { left: 75%; }
+    & .portal-context { max-width: 52%; font-size: 12px; }
+  }
+  @media (max-width: 480px) {
+    & .portal-plate { left: 50%; top: 23.5%; height: 57%; }
+    &.portal-slide { background: radial-gradient(ellipse 70% 50% at 50% 24%, #57574d, #1b1d19); }
+  }
 }
 .portal-entry-copy { min-width: 0; display: grid; gap: 4px; }
 .portal-entry-copy small { font: 12px/1.5 var(--sans); color: #c6ac86; letter-spacing: .055em; }

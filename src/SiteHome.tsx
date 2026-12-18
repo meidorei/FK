@@ -70,7 +70,7 @@ export function SiteHome({ cases, onShowCover }: { cases: readonly CaseId[]; onS
             const entry = caseCards[id]
             const current = i === index
             return (
-              <article key={id} className={'portal-slide' + (current ? ' current' : '')}
+              <article key={id} data-case={id} className={'portal-slide' + (current ? ' current' : '')}
                 aria-hidden={!current} inert={!current} aria-label={entry.headline}>
                 <img className="portal-plate" src={entry.cover} alt={entry.alt}
                   fetchPriority={i === 0 ? 'high' : 'low'} onError={hideBrokenImage} />
