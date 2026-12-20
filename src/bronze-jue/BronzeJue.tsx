@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { CaseLayout, type CasePage } from '../CaseLayout'
 import { useCaseLabel } from '../caseCatalog'
+import { CaseOverview } from '../CaseOverview'
+import { ArtifactHeading } from '../liangzhu/ArtifactHeading'
 import { Modal } from '../ui'
 import Knowledge from '../liangzhu/Knowledge'
 import ObservationGame from './ObservationGame'
 import { evidenceOf, initialObservation, isComplete, type ObservationState } from './observation'
-import { distinctions, facts, source, steps, vessel } from './data'
+import { distinctions, facts, source, steps } from './data'
 import '../liangzhu/liangzhu.css'
 import './bronze-jue.css'
 
 const KEY = 'tanfang-bronze-jue-v2'
-const BASE = import.meta.env.BASE_URL
 const PAGES = ['home', 'lab', 'knowledge', 'archive']
 type Entry = { savedAt: number; evidence: string; observation: string; inference: string }
 
@@ -40,7 +41,6 @@ function save(list: Entry[]): boolean {
 }
 
 function Lab({ journal, onChange }: { journal: Entry[]; onChange: (list: Entry[]) => void }) {
-  const label = useCaseLabel('bronze-jue')
   const [state, setState] = useState<ObservationState>(initialObservation)
   const [observation, setObservation] = useState('')
   const [inference, setInference] = useState('')
@@ -71,13 +71,7 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (list: Entry[]
 
   return (
     <main className="wrap lz-main jue-lab">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 青铜爵 · 部位观察</span>
-        <h1>认识青铜爵</h1>
-        <p className="lz-sub">
-          旋转真实青铜爵三维模型，点击橙色热点标注流、尾、鋬、柱、三足和纹饰带。每识别一个部位，了解它在铸造中的工艺含义。全部标注完成后，写下你的观察与推测。
-        </p>
-      </div>
+      <ArtifactHeading id="bronze-jue" title="认识青铜爵" records={journal.length} />
       <ObservationGame value={state} onChange={setState} />
       <section className="lz-block jue-record" aria-label="记录">
         <h2>记录（观察 / 推测分开）</h2>
@@ -102,7 +96,7 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (list: Entry[]
               onChange={(event) => setInference(event.target.value)}
               rows={3}
               maxLength={500}
-              placeholder="如：三足外撇是为了稳定，足端朝上浇铸是因为足最粗壮"
+              placeholder="如：三足外撇可能有助于器物站稳"
             />
           </label>
         </div>
@@ -120,14 +114,11 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (list: Entry[]
 }
 
 function Archive({ journal }: { journal: Entry[] }) {
-  const label = useCaseLabel('bronze-jue')
   return (
     <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 观察案卷</span>
-        <h1>青铜爵 · 观察案卷</h1>
-        <button className="lz-outline" onClick={() => window.print()}>打印案卷</button>
-      </div>
+      <ArtifactHeading id="bronze-jue" title="观察案卷">
+        <button onClick={() => window.print()}>打印案卷</button>
+      </ArtifactHeading>
       <div className="lz-paper">
         <header>
           <div>
@@ -137,7 +128,7 @@ function Archive({ journal }: { journal: Entry[] }) {
           <span>{journal.length} 条</span>
         </header>
         {journal.length === 0 ? (
-          <p className="lz-empty">还没有记录。回到「部位观察」标注全部部位后，写下你的观察与推测。</p>
+          <p className="lz-empty">还没有记录。<a href="#lab">回到部位观察</a>，标注六个部位后写下观察与推测。</p>
         ) : (
           <table>
             <thead>
@@ -161,7 +152,7 @@ function Archive({ journal }: { journal: Entry[] }) {
           </table>
         )}
         <div className="lz-source">
-          {source.note} 来源：{source.museum}；三维扫描模型：2020:31.1（CC BY）。{' '}
+          {source.note} {source.museum}（{source.license}）。{' '}
           <a href={source.url} target="_blank" rel="noreferrer">模型来源 ↗</a>
         </div>
       </div>
@@ -193,40 +184,30 @@ export default function BronzeJue() {
       ) : page === 'archive' ? (
         <Archive journal={journal} />
       ) : (
-        <main className="wrap lz-main lz-home jue-home">
-          <section className="lz-hero">
-            <div className="lz-hero-copy">
-              <span className="lz-kicker">{label} / {vessel.period}</span>
-              <h1>青铜爵</h1>
+        <CaseOverview
+          variant="artifact"
+          id="bronze-jue"
+          context="青铜酒器 · 部位观察"
+          actionText="开始观察"
+          introduction={
+            <>
               <h2>认识器形，理解铸造</h2>
-              <p>
-                青铜爵是商代祭祀与宴饮中的礼器。三足、前流、后尾、带鋬的器形不能靠打磨成型，而要先用陶范做出外范与内范，再合范浇铸。旋转真实扫描模型，标注每个部位，看看它们在铸造中的工艺含义。
-              </p>
-              <div className="lz-hero-actions">
-                <a className="lz-primary" href="#lab">开始观察</a>
-                <a className="lz-text" href="#knowledge">文物知识</a>
-                <a className="lz-text" href="#archive">查看案卷</a>
-              </div>
-            </div>
-            <div className="lz-hero-art">
-              <img src={`${BASE}cases/bronze-jue/cover.jpg`} alt="商代青铜爵：三足、前有流、后有鋬，器身有纹饰" />
-            </div>
-          </section>
-          <div className="lz-facts">
-            {facts.map(([key, value]) => (
-              <div key={key}><small>{key}</small><b>{value}</b></div>
-            ))}
-          </div>
+              <p>转动青铜爵，找出流、尾、鋬、柱、三足和纹饰带。想一想，工匠怎样用几块陶范铸出这样复杂的形状？</p>
+            </>
+          }
+          facts={facts}
+        >
           <section className="case-reading" aria-label="青铜爵与范铸">
             <div>
-              <h2>三足与流：一件酒器的形</h2>
-              <p>
-                爵有三条外撇的尖足，前有槽形流，后有尖尾，旁有半环鋬，口沿上还立着两枚伞状柱。器身与足、流、鋬一次铸成，体现出商代青铜铸造对器形与范块分合的精确安排。
-              </p>
+              <h2>沿着爵口看器形</h2>
+              <p>爵口一端伸出槽形的流，另一端收为尖尾。找一找口沿上的两根柱，再看侧面的鋬和向外张开的三足。</p>
             </div>
-
+            <div>
+              <h2>对照两件青铜爵</h2>
+              <p>{source.note} 观察时请分开记录两件器物的细节。热点位置与铸造步骤用于教学演示。</p>
+            </div>
           </section>
-        </main>
+        </CaseOverview>
       )}
       {modal === 'manual' && (
         <Modal title="青铜爵部位观察手册" onClose={() => setModal(null)}>
@@ -236,8 +217,8 @@ export default function BronzeJue() {
               <p key={step.id}><b>{step.id}. {step.name}</b>：{step.points.join('；')}。</p>
             ))}
             <h3>完成判定</h3>
-            <p>六个部位（流、尾、鋬、柱、三足、纹饰带）全部标注完成后，页面会显示「全部部位已识别，可以写入案卷」，「写入案卷」随之开放。</p>
-            <h3>与既有案例的区分</h3>
+            <p>标注流、尾、鋬、柱、三足和纹饰带后，填写观察和推测两栏即可写入案卷。</p>
+            <h3>观察依据</h3>
             <ul>{distinctions.map((line) => <li key={line}>{line}</li>)}</ul>
             <h3>重新观察</h3>
             <p>点击「重新观察」只重置本轮标注，已入卷的观察记录保留。</p>
@@ -249,8 +230,8 @@ export default function BronzeJue() {
           <div className="lz-credit">
             <b>{source.title}</b>
             <p>{source.note}</p>
-            <p>{source.scale}。{vessel.relic}，{vessel.museum}藏品资料。</p>
-            <p>三维扫描模型：Jordan Schnitzer Museum of Art 藏品 2020:31.1，CC BY 授权。</p>
+            <p><a href={source.photoUrl} target="_blank" rel="noreferrer">馆藏照片 1960.78</a>（CC0），约公元前 1200 年，20.3 × 19.7 厘米。</p>
+            <p>三维模型由 {source.museum} 提供，采用 {source.license} 授权。</p>
             <p>学术推测：爵用于祭祀祖先的斟酒礼仪，具体礼制组合仍有讨论。</p>
             <p>教学模拟：部位位置与铸造工艺说明为教学复原，基于公开资料整理。</p>
             <a href={source.url} target="_blank" rel="noreferrer">模型来源 ↗</a>

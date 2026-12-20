@@ -1,6 +1,6 @@
 {
   "id": "bronze-jue",
-  "title": "青铜爵合范",
+  "title": "青铜爵部位观察",
   "version": 1,
   "vessel": {
     "relic": "商代青铜爵（克利夫兰艺术博物馆 1960.78）",
@@ -8,7 +8,7 @@
     "heightCm": 20.3,
     "widthCm": 19.7,
     "museum": "克利夫兰艺术博物馆",
-    "note": "器形据馆藏照片整理；三维为程序化教学复原，非精确测绘。"
+    "note": "本节为照片中的器物，三维模型对应另一件馆藏。"
   },
   "source": {
     "title": "Wine Cups (Jue), c. 1200 BCE",
@@ -23,9 +23,18 @@
     "license": "CC0 1.0 Public Domain",
     "url": "https://www.clevelandart.org/art/1960.78"
   },
+  "model": {
+    "path": "model/2020-31-1_3d.glb",
+    "title": "Ritual Wine Vessel (Jue)",
+    "museum": "Jordan Schnitzer Museum of Art",
+    "accession": "2020:31.1",
+    "url": "https://sketchfab.com/3d-models/ritual-wine-vessel-jue-2fcf0bc0ce374fd493f1203a2e70c36a",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "三维扫描模型。展示姿态、部位热点和工艺说明用于教学。"
+  },
   "license": {
-    "model": "程序化多部件网格 · 本项目原创",
-    "texture": "馆藏照片与自制教学绘制",
+    "model": "Jordan Schnitzer Museum of Art · 2020:31.1 · CC BY 4.0",
+    "texture": "三维贴图随模型，馆藏照片 CC0，教学图为项目自绘",
     "text": "教学改写"
   },
   "casts": {

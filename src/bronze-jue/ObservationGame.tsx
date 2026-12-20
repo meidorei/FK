@@ -7,7 +7,6 @@ import {
   selectPart,
   type ObservationState,
   type PartId,
-  PART_NAMES,
 } from './observation'
 import { PART_DETAILS } from './data'
 
@@ -36,10 +35,7 @@ export default function ObservationGame({
   return (
     <section className="jue-game" data-testid="jue-observation" aria-label="青铜爵部位观察">
       <div className="jue-game-head">
-        <div>
-          <span className="jue-kicker">第十探方 / 部位观察</span>
-          <h2>认识青铜爵</h2>
-        </div>
+        <p className="lz-sub">点选图中热点或部位名称，查看器形和铸造工艺说明。</p>
         <span className="jue-count">已识别 {value.identified.length}/{ALL_PARTS.length}</span>
       </div>
       <div className="jue-game-grid">
@@ -56,6 +52,7 @@ export default function ObservationGame({
                   key={part.id}
                   type="button"
                   className={`jue-part-btn ${identified ? 'identified' : ''} ${selected ? 'selected' : ''}`}
+                  aria-pressed={identified}
                   onClick={() => handleIdentify(part.id)}
                   onMouseEnter={() => handleSelect(part.id)}
                 >
@@ -78,7 +75,7 @@ export default function ObservationGame({
           )}
           {complete && (
             <p className="jue-complete" data-testid="jue-complete">
-              全部部位已识别，可以写入案卷
+              已标注六个部位，填好观察和推测即可入卷。
             </p>
           )}
           <div className="jue-actions">

@@ -6,51 +6,39 @@ import { ALL_PARTS, type ObservationState, type PartId, PART_NAMES } from './obs
 
 const BASE = import.meta.env.BASE_URL
 
-const HOTSPOT_RATIOS: Record<PartId, [number, number, number]> = {
-  spout: [0, 0.56, 0.7],
-  tail: [0, 0.56, -0.7],
-  handle: [0.85, 0.0, 0],
-  pillars: [0, 0.9, 0.3],
-  legs: [0, -0.8, 0],
-  decor: [0, -0.16, 0],
+// 2020:31.1 扫描网格的局部坐标。选点仅作教学标注，不代表实物测量值。
+const hotspots3D: Record<PartId, [number, number, number]> = {
+  spout: [0.737, -0.078, -5.570],
+  tail: [-0.799, -0.212, -5.236],
+  handle: [-0.342, 0.556, -5.931],
+  pillars: [0.073, 0.201, -5.129],
+  legs: [-0.601, 0.560, -6.901],
+  decor: [-0.158, 0.208, -6.109],
 }
 
-const LABEL_OFFSET_RATIOS: Record<PartId, [number, number, number]> = {
-  spout: [0, 0.18, 0.28],
-  tail: [0, 0.18, -0.28],
-  handle: [0.35, 0.08, 0],
-  pillars: [0.18, 0.28, 0.05],
-  legs: [0, -0.22, 0.18],
-  decor: [-0.35, 0, 0],
+const labelOffsets: Record<PartId, [number, number, number]> = {
+  spout: [-0.24, 0.14, 0],
+  tail: [0.24, 0.14, 0],
+  handle: [0.36, 0, 0],
+  pillars: [0, 0.18, 0],
+  legs: [0.34, -0.06, 0],
+  decor: [-0.48, -0.02, 0],
 }
 
 function createLabelSprite(text: string): THREE.Sprite {
   const canvas = document.createElement('canvas')
-  canvas.width = 128
-  canvas.height = 36
+  canvas.width = text.length * 28 + 28
+  canvas.height = 48
   const ctx = canvas.getContext('2d')!
-  const radius = 6
-  ctx.fillStyle = 'rgba(27, 23, 16, 0.85)'
+  ctx.fillStyle = 'rgba(27, 23, 16, 0.92)'
   ctx.beginPath()
-  ctx.moveTo(radius, 0)
-  ctx.lineTo(128 - radius, 0)
-  ctx.quadraticCurveTo(128, 0, 128, radius)
-  ctx.lineTo(128, 36 - radius)
-  ctx.quadraticCurveTo(128, 36, 128 - radius, 36)
-  ctx.lineTo(radius, 36)
-  ctx.quadraticCurveTo(0, 36, 0, 36 - radius)
-  ctx.lineTo(0, radius)
-  ctx.quadraticCurveTo(0, 0, radius, 0)
-  ctx.closePath()
+  ctx.roundRect(0, 0, canvas.width, canvas.height, 8)
   ctx.fill()
-  ctx.strokeStyle = 'rgba(220, 184, 121, 0.5)'
-  ctx.lineWidth = 1
-  ctx.stroke()
-  ctx.fillStyle = '#f3e6cd'
-  ctx.font = 'bold 16px sans-serif'
+  ctx.fillStyle = '#fff4d8'
+  ctx.font = 'bold 28px sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(text, 64, 18)
+  ctx.fillText(text, canvas.width / 2, 25)
   const texture = new THREE.CanvasTexture(canvas)
   texture.minFilter = THREE.LinearFilter
   const material = new THREE.SpriteMaterial({
@@ -59,7 +47,7 @@ function createLabelSprite(text: string): THREE.Sprite {
     depthTest: false,
   })
   const sprite = new THREE.Sprite(material)
-  sprite.scale.set(0.5, 0.14, 1)
+  sprite.scale.set(canvas.width / 220, canvas.height / 220, 1)
   sprite.renderOrder = 1000
   return sprite
 }
@@ -71,18 +59,19 @@ function JueViewer2D({
   state: ObservationState
   onIdentify: (part: PartId) => void
 }) {
-  const positions: Record<PartId, string> = {
-    spout: 'left: 28%; top: 30%',
-    tail: 'right: 25%; top: 30%',
-    handle: 'right: 8%; top: 55%',
-    pillars: 'left: 38%; top: 12%',
-    legs: 'left: 50%; top: 85%; transform: translate(-50%, -50%)',
-    decor: 'left: 50%; top: 52%; transform: translate(-50%, -50%)',
+  // 兼容显示对应克利夫兰 1960.78 的完整照片。
+  const positions: Record<PartId, [number, number]> = {
+    spout: [22, 30],
+    tail: [73, 26],
+    handle: [73, 47],
+    pillars: [40, 24],
+    legs: [42, 76],
+    decor: [49, 50],
   }
   return (
     <div className="jue-2d" data-testid="jue-3d" data-degraded="true">
       <div className="jue-2d-stage">
-        <img src={`${BASE}cases/bronze-jue/cover.jpg`} alt="商代青铜爵" />
+        <img src={`${BASE}cases/bronze-jue/1960.78_web.jpg`} alt="商代青铜爵" />
         <div className="jue-2d-hits" aria-label="点击部位标注">
           {ALL_PARTS.map((part) => {
             const identified = state.identified.includes(part)
@@ -91,11 +80,7 @@ function JueViewer2D({
                 key={part}
                 type="button"
                 className={`jue-2d-part ${identified ? 'identified' : ''}`}
-                style={{ position: 'absolute', ...positions[part].split(';').reduce((acc, s) => {
-                  const [k, v] = s.split(':').map((t) => t.trim())
-                  acc[k] = v
-                  return acc
-                }, {} as Record<string, string>) }}
+                style={{ left: positions[part][0] + '%', top: positions[part][1] + '%' }}
                 aria-label={PART_NAMES[part]}
                 onClick={() => onIdentify(part)}
               >
@@ -105,7 +90,7 @@ function JueViewer2D({
           })}
         </div>
       </div>
-      <p className="jue-2d-note">当前浏览器不支持三维显示，已切换为兼容显示。</p>
+      <p className="jue-2d-note">三维暂不可用，已切换到馆藏照片 1960.78。</p>
     </div>
   )
 }
@@ -120,12 +105,12 @@ export default function JueViewer({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<{
-    renderer: THREE.WebGLRenderer
+    updateCamera: () => void
     camera: THREE.PerspectiveCamera
     hotspots: THREE.Mesh[]
   } | null>(null)
-  const yaw = useRef(0.15)
-  const pitch = useRef(0.24)
+  const yaw = useRef(-0.66)
+  const pitch = useRef(0.11)
   const distance = useRef(5.7)
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const stateRef = useRef(state)
@@ -138,7 +123,8 @@ export default function JueViewer({
   useEffect(() => {
     const canvas = canvasRef.current
     const host = hostRef.current
-    if (!canvas || !host) return
+    if (!canvas || !host || degraded) return
+    let disposed = false
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
@@ -158,12 +144,23 @@ export default function JueViewer({
     scene.background = null
     scene.fog = null
     const pmrem = new THREE.PMREMGenerator(renderer)
-    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    const room = new RoomEnvironment()
+    const environment = pmrem.fromScene(room, 0.04)
+    room.dispose()
     scene.environment = environment.texture
     scene.environmentIntensity = 0.9
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40)
 
-    let realModel: THREE.Object3D | null = null
+    const releaseMeshes = (root: THREE.Object3D) => {
+      root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh || obj instanceof THREE.Sprite || obj instanceof THREE.Line)) return
+        obj.geometry.dispose()
+        for (const material of [obj.material].flat()) {
+          material.map?.dispose()
+          material.dispose()
+        }
+      })
+    }
     const hotspots: THREE.Mesh[] = []
     const labels: THREE.Sprite[] = []
     const lines: THREE.Line[] = []
@@ -171,22 +168,26 @@ export default function JueViewer({
     loader.load(
       `${BASE}cases/bronze-jue/model/2020-31-1_3d.glb`,
       (gltf) => {
-        realModel = gltf.scene
+        const realModel = gltf.scene
+        if (disposed) return releaseMeshes(realModel)
 
-        const rawBox = new THREE.Box3().setFromObject(realModel)
-        const rawCenter = new THREE.Vector3()
-        const rawSize = new THREE.Vector3()
-        rawBox.getCenter(rawCenter)
-        rawBox.getSize(rawSize)
-        canvas.dataset.rawSize = `${rawSize.x.toFixed(2)},${rawSize.y.toFixed(2)},${rawSize.z.toFixed(2)}`
+        // 用三足所在平面的法向校正扫描姿态，流与尾确定左右方向。
+        const up = new THREE.Vector3(0.232, -0.167, 1).normalize()
+        const front = new THREE.Vector3().subVectors(
+          new THREE.Vector3(...hotspots3D.tail), new THREE.Vector3(...hotspots3D.spout),
+        ).cross(up).normalize()
+        const right = new THREE.Vector3().crossVectors(up, front)
+        const basis = new THREE.Matrix4().makeBasis(right, up, front)
+        realModel.setRotationFromMatrix(basis.clone().transpose())
+        const box = new THREE.Box3().setFromObject(realModel, true)
+        const size = box.getSize(new THREE.Vector3())
+        const center = box.getCenter(new THREE.Vector3())
+        const scale = 2.3 / Math.max(size.x, size.y, size.z)
+        realModel.scale.setScalar(scale)
+        realModel.position.set(-center.x * scale, -1.2 - box.min.y * scale, -center.z * scale)
 
         for (const partId of ALL_PARTS) {
-          const ratio = HOTSPOT_RATIOS[partId]
-          const pos = new THREE.Vector3(
-            rawCenter.x + ratio[0] * rawSize.x * 0.5,
-            rawCenter.y + ratio[1] * rawSize.y * 0.5,
-            rawCenter.z + ratio[2] * rawSize.z * 0.5,
-          )
+          const pos = new THREE.Vector3(...hotspots3D[partId])
           const geometry = new THREE.SphereGeometry(0.05, 16, 16)
           const material = new THREE.MeshBasicMaterial({
             color: 0xe8a040,
@@ -201,12 +202,7 @@ export default function JueViewer({
           realModel.add(mesh)
           hotspots.push(mesh)
 
-          const labelRatio = LABEL_OFFSET_RATIOS[partId]
-          const labelPos = new THREE.Vector3(
-            pos.x + labelRatio[0] * rawSize.x * 0.5,
-            pos.y + labelRatio[1] * rawSize.y * 0.5,
-            pos.z + labelRatio[2] * rawSize.z * 0.5,
-          )
+          const labelPos = new THREE.Vector3(...labelOffsets[partId]).applyMatrix4(basis).add(pos)
           const sprite = createLabelSprite(PART_NAMES[partId])
           sprite.position.copy(labelPos)
           realModel.add(sprite)
@@ -225,9 +221,8 @@ export default function JueViewer({
           lines.push(line)
         }
 
-        realModel.rotation.set(-Math.PI / 2, 0, 0)
         realModel.traverse((object) => {
-          if (object instanceof THREE.Mesh) {
+          if (object instanceof THREE.Mesh && !object.userData.partId) {
             object.castShadow = true
             object.receiveShadow = true
             const materials = Array.isArray(object.material) ? object.material : [object.material]
@@ -236,21 +231,12 @@ export default function JueViewer({
             }
           }
         })
-        const box = new THREE.Box3().setFromObject(realModel)
-        const size = new THREE.Vector3()
-        const center = new THREE.Vector3()
-        box.getSize(size)
-        box.getCenter(center)
-        canvas.dataset.modelSize = `${size.x.toFixed(2)},${size.y.toFixed(2)},${size.z.toFixed(2)}`
-        const scale = 2.3 / Math.max(size.x, size.y, size.z)
-        realModel.scale.setScalar(scale)
-        realModel.position.set(-center.x * scale, -0.95 - box.min.y * scale, -center.z * scale)
         scene.add(realModel)
         canvas.dataset.model = 'real'
       },
       undefined,
       () => {
-        setDegraded(true)
+        if (!disposed) setDegraded(true)
       },
     )
 
@@ -291,7 +277,14 @@ export default function JueViewer({
     }
     updateCamera()
 
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault()
+      distance.current = Math.max(2.7, Math.min(7.2, distance.current * (1 + event.deltaY * 0.001)))
+      updateCamera()
+    }
+    canvas.addEventListener('wheel', wheel, { passive: false })
     const clock = new THREE.Clock()
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let raf = 0
     const animate = () => {
       const time = clock.getElapsedTime()
@@ -312,7 +305,7 @@ export default function JueViewer({
         } else {
           material.color.setHex(0xe8a040)
           material.opacity = 0.85
-          const pulse = 1 + Math.sin(time * 3) * 0.15
+          const pulse = reduceMotion.matches ? 1 : 1 + Math.sin(time * 3) * 0.15
           hotspot.scale.setScalar(pulse)
           label.visible = true
           line.visible = true
@@ -337,19 +330,21 @@ export default function JueViewer({
     observer.observe(host)
 
     canvas.dataset.renderer = 'webgl'
-    sceneRef.current = { renderer, camera, hotspots }
+    sceneRef.current = { updateCamera, camera, hotspots }
 
     return () => {
+      disposed = true
+      canvas.removeEventListener('wheel', wheel)
       cancelAnimationFrame(raf)
       observer.disconnect()
-      if (realModel) scene.remove(realModel)
+      releaseMeshes(scene)
+      key.shadow.dispose()
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()
       sceneRef.current = null
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [degraded])
 
   const pick = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const scene = sceneRef.current
@@ -393,16 +388,7 @@ export default function JueViewer({
             pitch.current = Math.max(-0.15, Math.min(1.25, pitch.current + dy * 0.008))
             current.x = event.clientX
             current.y = event.clientY
-            const scene = sceneRef.current
-            if (scene) {
-              const cp = Math.cos(pitch.current)
-              scene.camera.position.set(
-                Math.sin(yaw.current) * cp * distance.current,
-                Math.sin(pitch.current) * distance.current + 0.45,
-                Math.cos(yaw.current) * cp * distance.current,
-              )
-              scene.camera.lookAt(0, 0.05, 0)
-            }
+            sceneRef.current?.updateCamera()
           }
         }}
         onPointerUp={(event) => {
@@ -411,20 +397,7 @@ export default function JueViewer({
           if (current && !current.moved) pick(event)
           event.currentTarget.releasePointerCapture(event.pointerId)
         }}
-        onWheel={(event) => {
-          event.preventDefault()
-          distance.current = Math.max(2.7, Math.min(7.2, distance.current * (1 + event.deltaY * 0.001)))
-          const scene = sceneRef.current
-          if (scene) {
-            const cp = Math.cos(pitch.current)
-            scene.camera.position.set(
-              Math.sin(yaw.current) * cp * distance.current,
-              Math.sin(pitch.current) * distance.current + 0.45,
-              Math.cos(yaw.current) * cp * distance.current,
-            )
-            scene.camera.lookAt(0, 0.05, 0)
-          }
-        }}
+        onPointerCancel={() => { drag.current = null }}
         onKeyDown={(event) => {
           const step = 0.12
           if (event.key === 'ArrowLeft') yaw.current -= step
@@ -433,16 +406,7 @@ export default function JueViewer({
           else if (event.key === 'ArrowDown') pitch.current = Math.min(1.25, pitch.current + 0.08)
           else return
           event.preventDefault()
-          const scene = sceneRef.current
-          if (scene) {
-            const cp = Math.cos(pitch.current)
-            scene.camera.position.set(
-              Math.sin(yaw.current) * cp * distance.current,
-              Math.sin(pitch.current) * distance.current + 0.45,
-              Math.cos(yaw.current) * cp * distance.current,
-            )
-            scene.camera.lookAt(0, 0.05, 0)
-          }
+          sceneRef.current?.updateCamera()
         }}
       />
       <p className="jue-viewer-hint">

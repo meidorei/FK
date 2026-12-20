@@ -1,21 +1,12 @@
 import type { PartId } from './observation'
 
-export const vessel = {
-  relic: '商代青铜爵（Jordan Schnitzer Museum of Art 2020:31.1）',
-  period: '商代晚期 · 约公元前 1200 年',
-  heightCm: 20.3,
-  widthCm: 19.7,
-  museum: 'Jordan Schnitzer Museum of Art',
-  note: '三维扫描模型 · CC BY',
-}
-
 export const source = {
   title: '青铜爵 · 部位观察',
-  museum: 'Jordan Schnitzer Museum of Art · 商代',
-  scale: '通高约 20.3cm，宽约 19.7cm',
-  note: '三维模型为博物馆公开扫描数据；器形与纹饰据模型和公开资料整理。',
-  url: 'https://sketchfab.com/3d-models/ritual-wine-vessel-jue-2020-31-1',
-  license: 'CC BY',
+  museum: 'Jordan Schnitzer Museum of Art · 2020:31.1',
+  note: '照片为克利夫兰艺术博物馆藏 1960.78，三维模型为 Jordan Schnitzer Museum of Art 藏 2020:31.1。',
+  photoUrl: 'https://www.clevelandart.org/art/1960.78',
+  url: 'https://sketchfab.com/3d-models/ritual-wine-vessel-jue-2fcf0bc0ce374fd493f1203a2e70c36a',
+  license: 'CC BY 4.0',
 }
 
 export type CastStep = { id: number; name: string; points: string[] }
@@ -27,16 +18,16 @@ export const steps: CastStep[] = [
 ]
 
 export const facts = [
-  ['器物年代', vessel.period],
+  ['照片中器物的年代', '商代晚期 · 约公元前 1200 年'],
   ['形制', '三足 · 前流 · 后尾 · 带鋬'],
-  ['工艺', '陶范分铸 · 一范一器'],
+  ['工艺', '陶范铸造'],
   ['体验时长', '约 5 分钟'],
-]
+] as const
 
 export const distinctions = [
-  '对象：观察的是真实青铜爵扫描模型，不是教学示意或程序化复原。',
+  '三维模式显示馆藏扫描模型，兼容模式使用另一件青铜爵的馆藏照片。',
   '依据：看器形各部位的形态与位置，理解每个部位在铸造中的工艺含义。',
-  '目标：认识青铜爵的结构，理解范铸法如何一次铸成复杂器形。',
+  '工艺讲解采用教学示意，浇口位置和浇铸顺序属于模拟。',
 ]
 
 export type PartDetail = {

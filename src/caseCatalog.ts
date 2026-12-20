@@ -16,6 +16,7 @@ export const caseCards = {
     caption: '大都会艺术博物馆藏 · 1992.165.9',
   },
   dazuizi: {
+    introTarget: '#home',
     site: '大连大嘴子', title: '大嘴子聚落调查', headline: '大嘴子聚落', context: '青铜时代 · 大连湾',
     question: '这片海边台地上，人们曾在不同房屋里做过什么？',
     summary: '从 39 座房址寻找聚落生活的证据',
@@ -23,7 +24,7 @@ export const caseCards = {
     caption: '据《大嘴子》1987 年发掘分布图转绘',
   },
   nanhai: {
-    visit: '进入海底调查',
+    introTarget: '#dive', visit: '进入海底调查',
     site: '广东阳江', title: '南海Ⅰ号沉船调查', headline: '南海Ⅰ号沉船', context: '南宋商船 · 广东海上丝绸之路博物馆',
     question: '一片瓷片离开海床后，怎样找回它出土的位置？',
     summary: '下潜测绘，取样并托起瓷片',
@@ -34,25 +35,25 @@ export const caseCards = {
     site: '浙江余杭', title: '良渚玉璧三维观察', headline: '良渚玉璧', context: '新石器时代 · 良渚文化 · 世界遗产',
     question: '外圆内孔之间，玉璧为何是礼天之器？',
     summary: '磨制玉璧，转动观察器形',
-    cover: './cases/liangzhu/cover-portal-v3.jpg', alt: '良渚文化玉璧实物：圆盘状、中有穿孔',
+    cover: './cases/liangzhu/cover.jpg', alt: '良渚文化玉璧实物：圆盘状、中有穿孔',
     caption: '玉璧 · 克利夫兰艺术博物馆藏 1917.974 · CC0',
   },
   'blue-white-vase': {
-    site: '江西景德镇', title: '青花瓷盘绘青花', headline: '青花瓷盘绘青花', context: '明晚期 · 釉下钴蓝',
+    site: '江西景德镇', title: '青花瓷盘', headline: '青花瓷盘', context: '明晚期 · 釉下钴蓝',
     question: '钴料如何在盘面分层绘出青花？',
     summary: '绘制纹样，在三维瓷盘上看成品',
-    cover: './cases/blue-white-vase/cover-portal-v3.jpg', alt: '青花凤凰牡丹盘实物：白地青花',
+    cover: './cases/blue-white-vase/cover.jpg', alt: '青花凤凰牡丹盘实物：白地青花',
     caption: '青花凤凰牡丹盘 · 克利夫兰艺术博物馆藏 1954.579 · CC0',
   },
   'bronze-mirror': {
-    site: '汉 · 中原', title: '中国铜镜磨镜照容', headline: '中国铜镜磨镜照容', context: '公元 9 年至 23 年 · 多乳丁 TLV 纹',
+    site: '汉 · 中原', title: '中国铜镜', headline: '中国铜镜', context: '公元 9 年至 23 年 · 多乳丁 TLV 纹',
     question: '铜镜两面各有什么讲究？',
     summary: '打磨镜面，翻看背面纹饰',
-    cover: './cases/bronze-mirror/cover-portal-v3.jpg', alt: '中国铜镜实物：圆盘，背面有纹饰',
+    cover: './cases/bronze-mirror/cover.jpg', alt: '中国铜镜实物：圆盘，背面有纹饰',
     caption: '多乳丁 TLV 纹铜镜 · 克利夫兰艺术博物馆藏 1995.298 · CC0',
   },
   bianzhong: {
-    visit: '开始听辨',
+    introTarget: '#home', visit: '开始听辨',
     site: '湖北随州', title: '曾侯乙编钟听辨', headline: '一钟双音', context: '战国早期 · 曾侯乙墓',
     question: '敲击同一口钟的不同位置，会听到几个音？',
     summary: '敲响三口钟，听辨并复奏四个音',
@@ -60,7 +61,7 @@ export const caseCards = {
     caption: '曾侯乙编钟 · 教学绘制与合成音',
   },
   dunhuang: {
-    visit: '开始复原',
+    introTarget: '#home', visit: '开始复原',
     site: '甘肃敦煌', title: '敦煌藻井复原', headline: '莲花藻井', context: '莫高窟 · 窟顶纹样',
     question: '怎样沿着断开的花瓣，找回井心的秩序？',
     summary: '转动三圈莲瓣，接续断开的纹样',
@@ -68,7 +69,7 @@ export const caseCards = {
     caption: '莫高窟莲花纹样 · 教学重绘',
   },
   juyan: {
-    visit: '开始编联',
+    introTarget: '#home', visit: '开始编联',
     site: '额济纳河流域', title: '居延汉简编联', headline: '居延汉简', context: '汉代 · 边塞仓储文书',
     question: '五枚散简，能否拼出一整月的粮仓收支？',
     summary: '编排五枚散简，推算仓粟结余',
@@ -76,15 +77,15 @@ export const caseCards = {
     caption: '居延简牍 · 自拟账文与教学木简',
   },
   'bronze-jue': {
-    site: '河南安阳', title: '青铜爵合范', headline: '青铜爵', context: '商代晚期 · 青铜礼器',
-    question: '同一次浇铸，范缝与浇口的位置怎样决定成败？',
-    summary: '装配陶范，找准范缝与浇口',
-    cover: './cases/bronze-jue/cover.jpg',
-    alt: '商代青铜爵：三足、前有流、后有鋬，器身有云雷纹与兽面纹',
+    site: '商代酒器', title: '青铜爵部位观察', headline: '青铜爵', context: '商代 · 青铜礼器',
+    question: '从流到尾，青铜爵的六个部位各在哪里？',
+    summary: '转动青铜爵，标注六个部位',
+    cover: './cases/bronze-jue/cover.jpg', alt: '青铜爵正面的纹饰、口沿双柱与一侧的鋬',
     caption: '青铜爵 · 克利夫兰艺术博物馆藏 1960.78 · CC0',
   },
 }
 export type CaseId = keyof typeof caseCards
+export type ArtifactId = 'liangzhu' | 'blue-white-vase' | 'bronze-mirror' | 'bronze-jue'
 export const OpenCases = createContext<readonly CaseId[]>([])
 export const caseLabels = Array.from('一二三四五六七八九十', (n) => '第' + n + '探方')
 export function useCaseLabel(id: CaseId) {

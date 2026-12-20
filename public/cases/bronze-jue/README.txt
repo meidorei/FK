@@ -1,4 +1,4 @@
-青铜爵合范 · 素材清单与授权登记
+青铜爵部位观察 · 素材清单与授权登记
 
 1. 馆藏照片
    文件：1960.78_print.jpg、1960.78_web.jpg
@@ -24,10 +24,19 @@
 
 4. 器形与尺寸
    通高约 20.3cm，宽约 19.7cm（馆方记录）
-   三维网格为程序化教学复原，非精确测绘。
+   以上尺寸和年代仅用于克利夫兰藏品 1960.78。
    器形为非圆盘、非旋转体；与良渚玉璧、青花瓷盘、中国铜镜的盘状/旋转展示方式不同。
 
-5. 待人工核对
+5. 三维模型
+   文件：model/2020-31-1_3d.glb 和 model/textures/ 中的贴图
+   作者：Jordan Schnitzer Museum of Art
+   名称：Ritual Wine Vessel (Jue)，馆藏编号 2020:31.1
+   来源：https://sketchfab.com/3d-models/ritual-wine-vessel-jue-2fcf0bc0ce374fd493f1203a2e70c36a
+   许可：CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
+   页面调整展示方向、缩放和光照，另加六个教学标注。模型与照片对应两件不同藏品。
+   馆方展览说明：https://jsma.uoregon.edu/art/exhibition/collecting-stories/elizabeth-carney
+
+6. 待人工核对
    - 商代晚期具体分期与年代范围
    - 爵的礼制用途与组合关系的学术表述
    - 纹饰名称与陶范分块数的教学简化说明
