@@ -1,0 +1,35 @@
+{
+  "id": "bronze-jue",
+  "title": "青铜爵合范",
+  "version": 1,
+  "vessel": {
+    "relic": "商代青铜爵（克利夫兰艺术博物馆 1960.78）",
+    "period": "商代晚期 · 约公元前 1200 年",
+    "heightCm": 20.3,
+    "widthCm": 19.7,
+    "museum": "克利夫兰艺术博物馆",
+    "note": "器形据馆藏照片整理；三维为程序化教学复原，非精确测绘。"
+  },
+  "source": {
+    "title": "Wine Cups (Jue), c. 1200 BCE",
+    "institutions": ["克利夫兰艺术博物馆"],
+    "url": "https://www.clevelandart.org/art/1960.78",
+    "note": "馆藏编号 1960.78；年代、尺寸为馆方记录；陶范块数与浇口位置为教学模拟。"
+  },
+  "image": {
+    "photo": "1960.78_print.jpg",
+    "cover": "cover.jpg",
+    "source": "Cleveland Museum of Art · 1960.78 Wine Cups (Jue)",
+    "license": "CC0 1.0 Public Domain",
+    "url": "https://www.clevelandart.org/art/1960.78"
+  },
+  "license": {
+    "model": "程序化多部件网格 · 本项目原创",
+    "texture": "馆藏照片与自制教学绘制",
+    "text": "教学改写"
+  },
+  "casts": {
+    "outerFans": 4,
+    "note": "四块外范与一块内范芯为教学简化；真实商代陶范分块依器形而变。"
+  }
+}

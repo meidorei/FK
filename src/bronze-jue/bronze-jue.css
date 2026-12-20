@@ -1,0 +1,293 @@
+/* 青铜爵部位观察 · 案例样式 */
+.jue-game {
+  background: #fffdf7;
+  border: 1px solid #e6dcc2;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.jue-game-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.jue-game-head h2 {
+  margin: 3px 0 0;
+  font-size: 22px;
+}
+.jue-kicker {
+  font-size: 12px;
+  color: #8a6a2f;
+  letter-spacing: 0.08em;
+}
+.jue-count {
+  border: 1px solid #ddceac;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #6b4f1d;
+  white-space: nowrap;
+}
+.jue-game-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+.jue-stage-panel {
+  min-width: 0;
+}
+.jue-viewer {
+  position: relative;
+  height: min(58vh, 540px);
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 30%, #5a4c38 0%, #2b2920 44%, #131411 100%);
+  touch-action: none;
+}
+.jue-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+  cursor: grab;
+}
+.jue-canvas:active {
+  cursor: grabbing;
+}
+.jue-canvas:focus-visible {
+  outline: 2px solid #b98a2e;
+  outline-offset: 2px;
+}
+.jue-viewer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.58);
+}
+.jue-viewer-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: #181812cc;
+  color: #efe4cf;
+  font-size: 12px;
+  pointer-events: none;
+}
+.jue-controls {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jue-part-list {
+  display: grid;
+  gap: 6px;
+}
+.jue-part-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #cbb98d;
+  background: #fffef9;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: #241f15;
+  cursor: pointer;
+  text-align: left;
+}
+.jue-part-btn:hover:not(.identified) {
+  border-color: #b98a2e;
+  background: #faf3df;
+}
+.jue-part-btn.identified {
+  border-color: #c7d1a8;
+  background: #eef1df;
+  color: #5f7040;
+}
+.jue-part-btn.selected {
+  border-color: #b98a2e;
+  background: #faf3df;
+}
+.jue-part-name {
+  font-weight: 600;
+  min-width: 2.5em;
+}
+.jue-part-hint {
+  font-size: 12px;
+  color: #8a7a5a;
+  flex: 1;
+}
+.jue-part-btn.identified .jue-part-hint {
+  color: #6b7a45;
+}
+.jue-part-check {
+  color: #5f7040;
+  font-weight: 600;
+}
+.jue-part-detail {
+  background: #fbf7ec;
+  border: 1px solid #e6dcc2;
+  border-radius: 10px;
+  padding: 13px;
+}
+.jue-part-detail h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+}
+.jue-part-detail p {
+  margin: 0 0 10px;
+  color: #4f4737;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.jue-cast-note {
+  border-top: 1px solid #e6dcc2;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.jue-cast-note small {
+  color: #8a6a2f;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.jue-cast-note p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.jue-complete {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed #cbb98d;
+  border-radius: 8px;
+  background: #f4e7c7;
+  color: #6b4f1d;
+  font-weight: 600;
+  font-size: 14px;
+}
+.jue-actions {
+  display: flex;
+  gap: 8px;
+}
+.jue-record {
+  margin-top: 0;
+}
+.jue-record-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0 12px;
+}
+.jue-record-hint {
+  margin: 0;
+  color: #6b604a;
+  font-size: 13px;
+}
+.jue-record-notice {
+  margin: 10px 0 0;
+  color: #6b4f1d;
+  font-size: 13px;
+}
+.jue-2d {
+  height: min(58vh, 540px);
+  border: 1px solid #e6dcc2;
+  border-radius: 10px;
+  background: #f8f1e1;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.jue-2d-stage {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.jue-2d-stage > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.jue-2d-hits {
+  position: absolute;
+  inset: 0;
+}
+.jue-2d-part {
+  position: absolute;
+  min-width: 32px;
+  height: 28px;
+  border-radius: 14px;
+  border: 1px solid #8a5f14;
+  background: #e8b45a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.jue-2d-part.identified {
+  border-color: #5f7040;
+  background: #8db45a;
+}
+.jue-2d-part:hover:not(.identified) {
+  background: #f0c070;
+}
+.jue-2d-note {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  margin: 0;
+  font-size: 11px;
+  color: #6b604a;
+}
+.jue-home .lz-hero-art {
+  background: transparent;
+  aspect-ratio: 4 / 3;
+}
+.jue-home .lz-hero-art img {
+  object-fit: contain;
+  min-height: 180px;
+}
+
+@media (max-width: 900px) {
+  .jue-game-grid {
+    grid-template-columns: 1fr;
+  }
+  .jue-record-fields {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .jue-game {
+    padding: 12px;
+  }
+  .jue-viewer,
+  .jue-2d {
+    height: 340px;
+  }
+  .jue-part-btn {
+    font-size: 14px;
+    padding: 10px 11px;
+  }
+  .jue-part-detail p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .jue-record-hint {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jue-canvas {
+    cursor: default;
+  }
+}
