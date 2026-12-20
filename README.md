@@ -1,30 +1,37 @@
 # 探方
 
-《探方》开放九个考古教学案例。你可以根据断口拼回彩陶壶，从房址里的谷粒推测房屋用途，或用五枚木简核对一笔粮仓账。桌面浏览器和触屏均可使用，无需登录。**进度和案卷保存在本机浏览器中，各案独立。**
+《探方》开放十个考古教学案例。你可以根据断口拼回彩陶壶，从房址里的谷粒推测房屋用途，或用五枚木简核对一笔粮仓账。桌面浏览器和触屏均可使用，无需登录。**案卷按案例保存在本机浏览器中。** 青花画稿和磨镜进度只在操作页保留，换页前请先[保存观察记录](#器物观察与小测)。
 
 [选择探方](#选择探方) · [本地运行与续玩](#本地运行与续玩) · [第一次调查](#第一次调查) · [器物观察与小测](#器物观察与小测) · [编钟、藻井与汉简](#编钟藻井与汉简) · [开发与验证](#开发与验证) · [开发交接](docs/HANDOFF.md) · [课程材料与体验报告](#课程材料与体验报告)
 
+| 十案目录 | 第五探方 · 绘青花 |
+| --- | --- |
+| ![桌面目录上方展示半山彩陶壶，下方分两行列出十案](specs/portal/evidence/desktop-1440.png) | ![绘青花工作台左侧是画盘，右侧可选分区、浓淡和四种纹样](specs/blue-white-vase/evidence/painting-1440.png) |
+
 ## 选择探方
 
-首次打开[封面](specs/portal/evidence/cover-1440.png)时按下「进入」印章。用键盘也可以按 Tab 选中印章，再按 Enter。进入后，在「选择探方」点缩略图或名称先看本案概览，无需等待轮播。点页眉「返回封面」可再次查看封面。大嘴子、南海Ⅰ号、编钟、藻井和汉简的概览使用 `#intro`，下表保留原来的直达书签。[桌面首页](specs/portal/evidence/desktop-1440.png)在 1366×768 和 1440×900 下分三行三列。[手机首页](specs/portal/evidence/mobile-390.png)向下滚动可见全部九案。
+首次打开[封面](specs/portal/evidence/cover-1440.png)，点「进入」印章，或按 Tab 选中印章后按 Enter。进入目录后，直接点「选择探方」下的缩略图或名称即可查看[案例概览](specs/portal/evidence/overview-1440.png)。点页眉「返回封面」可再次查看封面。[手机目录](specs/portal/evidence/mobile-390.png)向下滚动可见全部十案。
 
-| 探方 | 案例与场景规格 | 直达地址后缀 | 第一次可以做什么 |
+**制作课堂书签**时，把下表中的地址后缀接在站点根地址后。课前导读可从[瓷盘概览](http://127.0.0.1:4173/?case=blue-white-vase#home)开始，课堂演示可直达[绘青花工作台](http://127.0.0.1:4173/?case=blue-white-vase#lab)。示例使用本机预览地址，分享前请换成学生能访问的站点地址。
+
+| 探方与场景规格 | 概览地址后缀 | 操作地址后缀 | 第一次可以做什么 |
 | --- | --- | --- | --- |
-| 01 | [半山彩陶壶复原](specs/majiayao/requirements.md) | `?case=majiayao#home` | 登记八块陶片的模拟出土位置，按断口与黑彩拼回整壶。 |
-| 02 | [大嘴子聚落调查](specs/dazuizi/requirements.md) | `?case=dazuizi#home` | 从全景选房，跟随 F3 路线，用破罐和谷粒解释房屋用途。 |
-| 03 | [南海Ⅰ号沉船调查](specs/nanhai/requirements.md) | `?case=nanhai#dive` | 布尺复测、取泥样、托取散片，提交交接手记。 |
-| 04 | [良渚玉璧三维观察](specs/liangzhu/requirements.md) | `?case=liangzhu#home` | 完成四道磨璧工序，翻看玉璧的内孔、外缘和表面。 |
-| 05 | [青花瓷盘](specs/blue-white-vase/requirements.md) | `?case=blue-white-vase#home` | 在盘心、内壁和口沿分区绘画，查看自己的三维瓷盘。 |
-| 06 | [中国铜镜](specs/bronze-mirror/requirements.md) | `?case=bronze-mirror#home` | 擦亮模拟镜面，翻到背面，找出镜钮与 TLV 纹。 |
-| 07 | [曾侯乙编钟听辨](specs/bianzhong/requirements.md) | `?case=bianzhong#home` | 比较三口钟的正鼓和侧鼓，听示范后复奏四个音。 |
-| 08 | [敦煌藻井复原](specs/dunhuang/requirements.md) | `?case=dunhuang#home` | 沿圆周拖动三圈莲瓣，对照参考图接续纹样。 |
-| 09 | [居延汉简编联](specs/juyan/requirements.md) | `?case=juyan#home` | 从右向左编排五枚木简，按出入账补写月末结余。 |
+| 01 [半山彩陶壶复原](specs/majiayao/requirements.md) | `?case=majiayao#home` | `?case=majiayao#field` | 登记八块陶片的模拟出土位置，按断口与黑彩拼回整壶。 |
+| 02 [大嘴子聚落调查](specs/dazuizi/requirements.md) | `?case=dazuizi#intro` | `?case=dazuizi#home` | 从全景选房，跟随 F3 路线，用破罐和谷粒解释房屋用途。 |
+| 03 [南海Ⅰ号沉船调查](specs/nanhai/requirements.md) | `?case=nanhai#intro` | `?case=nanhai#dive` | 布尺复测、取泥样、托取散片，提交交接手记。 |
+| 04 [良渚玉璧三维观察](specs/liangzhu/requirements.md) | `?case=liangzhu#home` | `?case=liangzhu#lab` | 完成四道磨璧工序，翻看玉璧的内孔、外缘和表面。 |
+| 05 [青花瓷盘](specs/blue-white-vase/requirements.md) | `?case=blue-white-vase#home` | `?case=blue-white-vase#lab` | 在盘心、内壁和口沿分区绘画，查看自己的三维瓷盘。 |
+| 06 [中国铜镜](specs/bronze-mirror/requirements.md) | `?case=bronze-mirror#home` | `?case=bronze-mirror#lab` | 擦亮模拟镜面，翻到背面，找出镜钮与 TLV 纹。 |
+| 07 [曾侯乙编钟听辨](specs/bianzhong/requirements.md) | `?case=bianzhong#intro` | `?case=bianzhong#home` | 比较三口钟的正鼓和侧鼓，听示范后复奏四个音。 |
+| 08 [敦煌藻井复原](specs/dunhuang/requirements.md) | `?case=dunhuang#intro` | `?case=dunhuang#home` | 沿圆周拖动三圈莲瓣，对照参考图接续纹样。 |
+| 09 [居延汉简编联](specs/juyan/requirements.md) | `?case=juyan#intro` | `?case=juyan#home` | 从右向左编排五枚木简，按出入账补写月末结余。 |
+| 10 [青铜爵部位观察](specs/bronze-jue/requirements.md) | `?case=bronze-jue#home` | `?case=bronze-jue#lab` | 转动青铜爵，标注六个部位，分栏记录观察与推测。 |
 
-**课堂选案**　01–03 练习[现场调查](#第一次调查)，04–06 可做[器物观察与小测](#器物观察与小测)，07–09 在[编钟、藻井与汉简操作台](#编钟藻井与汉简)练习。最后三案无需 WebGL，编钟还可静音练习。编号随[开放清单](public/cases/index.json)变化，制作书签时请用表中的案例 ID。
+**课堂选案**　01–03 练习[现场调查](#第一次调查)，04–06 和 10 可做[器物观察与小测](#器物观察与小测)，07–09 在[编钟、藻井与汉简操作台](#编钟藻井与汉简)练习。这三项练习无需 WebGL，编钟还可静音练习。编号随[开放清单](public/cases/index.json)变化，制作书签时请用表中的案例 ID。
 
 目录上方的轮播每 7 秒换图。进入轮播区后按左右方向键或点「上一张」「下一张」会暂停轮播。按 Tab 进入轮播区也会暂停，点「播放轮播」可恢复。用 Tab 选中「跳到探方入口」，按 Enter 直达目录。系统开启「减少动态效果」时默认暂停。
 
-进入案例后可点「操作手册」查看步骤，在页脚点「数据来源与署名」查阅出处。点左上角「探方」返回首页。[大辛庄 H690](specs/h690/requirements.md) 暂停开放，旧链接会返回首页。
+各案概览都有「查看案卷」入口。操作中可点「操作手册」查看步骤，关闭后回到原处。手机上点右上角「页面导航」切换页面。页脚「数据来源与署名」列出出处，左上角「探方」返回目录。[大辛庄 H690](specs/h690/requirements.md) 暂停开放，旧链接会返回首页。
 
 ## 本地运行与续玩
 
@@ -38,9 +45,9 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 依赖就绪后，在仓库根目录运行 `pnpm dev`，打开终端显示的地址。要预览构建结果，依次运行 `pnpm build` 和 `pnpm preview`。构建会先检查 TypeScript，再生成 `dist/`。
 
-**制作课堂书签时**，可让学生跳过封面直达案例。把表中的后缀加在站点地址后，例如[在本地预览中打开大嘴子](http://127.0.0.1:4173/?case=dazuizi#home)。保留 `?case=...` 才能指定案例。单独使用 `#field`、`#lab` 或 `#archive` 会打开清单中的第一案。链接只定位页面，个人案卷保存在本机。
+**打开已有案卷**时，保留 `?case=...`，把页名换成 `#archive`，例如[大嘴子调查案卷](http://127.0.0.1:4173/?case=dazuizi#archive)。链接只定位页面，不携带个人记录。单独使用 `#field`、`#lab` 或 `#archive` 会打开清单中的第一案。
 
-**继续调查时**，请使用同一浏览器配置、协议、主机和端口重新打开。每个案例独立保存。`localhost` 和 `127.0.0.1` 各有一份存档，开发服务与预览服务使用不同端口时也一样。清除站点数据会移除案卷。
+**继续调查时**，请使用同一浏览器配置、协议、主机和端口重新打开。`localhost` 和 `127.0.0.1` 各有一份存档，开发服务与预览服务使用不同端口时也一样。清除站点数据会移除案卷。
 
 | 案例 | 换页或刷新后可继续 | 需要留意 |
 | --- | --- | --- |
@@ -49,8 +56,9 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 | 良渚玉璧 | 磨制工序、已保存的文字记录 | 「形制观察」的勾选进度只在当前页面保留。 |
 | 青花瓷盘、中国铜镜 | 已保存的文字记录 | 青花画稿、烧成效果和磨镜进度会在离开操作页时重置。 |
 | 编钟、藻井、汉简 | 操作进度与已写入的案卷 | 「重新练习」会清空本轮操作与草稿，保留已入卷的记录。 |
+| 青铜爵 | 已入卷的部位标注、观察与推测 | 离开操作页会重置本轮标注和未保存文字。 |
 
-**交作业前先检查案卷。** 玉璧、瓷盘和铜镜的观察与推测至少填一栏，点「保存记录」后再换页或答题。编钟、藻井和汉简需先完成练习，两栏都填写后才能保存。未保存的文字和小测答案不会随刷新恢复。可用「打印案卷」留存已写入的记录。若器物记录提示未能保存到本机，请在刷新或离开本案前点「重试保存」或打印留存。
+**交作业前先检查案卷。** 玉璧、瓷盘和铜镜的观察与推测至少填一栏，点「保存记录」后再换页或答题。编钟、藻井和汉简需先完成练习，青铜爵需先标注全部六处。这四案都要填好两栏才能入卷。未保存的文字和小测答案不会随刷新恢复。可用「打印案卷」留存已写入的记录。保存失败时，玉璧、瓷盘和铜镜可点「重试保存」或打印留存。青铜爵会保留当前输入，请先复制文字，再重试「写入案卷」。
 
 | 页面提示或现象 | 如何处理 |
 | --- | --- |
@@ -65,7 +73,7 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ### 马家窑 · 半山彩陶壶复原
 
-1. 在概览点「进入第一探方」。新调查从 C1 的 `BS05` 开始，也可在 3×4 布方小图或「放大全景」中选点。用鼠标或手指按住陶面向外扫，移出土面即停笔，再按下才能继续。临近完成时跟着虚线圈来回刷，一笔能清理多个点。也可聚焦土面后按空格辅助清扫。
+1. 在概览点「进入第一探方」。已有出露或提取记录时点「继续发掘」，整壶拼好后可点「观看复原整壶」。新调查从 C1 的 `BS05` 开始，也可在 3×4 布方小图或「放大全景」中选点。用鼠标或手指按住陶面向外扫，移出土面即停笔，再按下才能继续。临近完成时跟着虚线圈来回刷，一笔能清理多个点。也可聚焦土面后按空格辅助清扫。
 2. 陶面出露达到 100% 后，翻看模型，点「返回探方」，依次点「登记出土位置」「提取陶片」。点「前往下一探点」继续发掘，默认第二片在 C3，编号为 `BS02`。
 3. 点「前往拼合台」，从[标本盘](specs/majiayao/evidence/bench-empty.png)里依次点取两片，放到空白工作垫上。若只提取了一片，点「返回发掘现场，再取一片来比对」即可继续发掘。
 4. 对照黑彩、器壁弧度和断口。拖近相配的断缘，看到[两条金线和半透明落位轮廓](specs/majiayao/evidence/bench-fit-preview.png)后，在台内松手。八片合拢后点「复查接缝」可单独对照自己拼过的两片。打开「调查案卷」，点「看登记与拼合经过」回看八条登记和七次拼合。
@@ -84,10 +92,10 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ### 大连大嘴子 · 聚落调查
 
-首次可在「遗址全景」点「去 F3 看破罐里留下了什么」，也可自由选房。直接从地图进入 F3 时，点「跟着破罐做一次调查」也能接入路线。沿这条路线完成以下三步即可入卷。
+从概览点「进入第二探方」，在「遗址全景」点「去 F3 看破罐里留下了什么」，也可自由选房。直接从地图进入 F3 时，点「跟着破罐做一次调查」也能接入路线。沿这条路线完成以下三步即可入卷。
 
 1. 在 F3 选「陶片断面」，沿痕迹轻刷或点「沿线索清理一笔」。破罐出露后点**「登记原位发现」**。
-2. 点「去文物台观察谷粒」，依次点「放大谷粒」「写下谷粒观察」。写下自己看到的颜色或形状，点「保存器物观察」。
+2. 点「去文物台观察谷粒」，点「放大谷粒」对照[样本表](specs/dazuizi/evidence/grain-study-1366.png)，再点「写下谷粒观察」。写下自己看到的颜色或形状，点「保存器物观察」。
 3. 点「去案卷写 F3 的判断」。在「我的用途推测」中，**把解释范围选为 F3**，勾选「破罐与炭化谷物」，写下判断并点「保存用途推测」。出现「这次调查已入卷」后，可查看案卷或继续探索。针对整个遗址的推测会单独保存。
 
 切换范围时，文字和勾选按范围分别暂存。目标范围还没有草稿或记录时，可以主动复制上一份草稿。入卷后可试答谷物证据能否证明「专用粮仓」。想进一步比较房址、渔具、石墙和邻址，可从全景的「聚落专题」进入，引用两项记录写聚落小结。
@@ -98,7 +106,7 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ### 广东阳江 · 南海Ⅰ号沉船调查
 
-进入海底后，用 WASD 游动，Q 上浮、E 下潜，拖动空白处或用方向键环顾，L 切换潜水灯。触屏可滑动转头、按住游动键。[桌面手板](specs/nanhai/evidence/dive-guide-1440.png)在视野右侧，[手机手板](specs/nanhai/evidence/dive-guide-390.png)在视野下方。
+从概览点「进入第三探方」到达海床。用 WASD 游动，Q 上浮、E 下潜，拖动空白处或用方向键环顾，L 切换潜水灯。触屏可滑动转头、按住游动键。[桌面手板](specs/nanhai/evidence/dive-guide-1440.png)在视野右侧，[手机手板](specs/nanhai/evidence/dive-guide-390.png)在视野下方。
 
 第一次潜水跟着手板即可。找不到作业点时，看测绘图上的金圈，点「转向目标」再自行游近。打开[任务清单](specs/nanhai/evidence/dive-tasks-1440.png)可随时换项，收起清单后朝向不变。手板按 9 个主项计进度，钢钎观察和第二管对照样选做。若某项缺少记录，点「先做…」补齐，再点「继续…」回到原任务。下面是手板推荐的路线，换序时可查[交接条件](specs/nanhai/requirements.md#任务清单与交接条件)。
 
@@ -115,25 +123,29 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ## 器物观察与小测
 
-良渚玉璧、青花瓷盘和中国铜镜都能从概览进入操作页，也可直接用 `#lab`、`#knowledge` 和 `#archive` 打开操作、文物知识和观察案卷。书签要保留案例参数，例如[本地预览中的铜镜知识页](http://127.0.0.1:4173/?case=bronze-mirror#knowledge)。
+良渚玉璧、青花瓷盘、中国铜镜和青铜爵都从概览进入操作页。查看三维器物时，拖动可旋转，鼠标放在画布内滚动可缩放，移出画布后可滚动页面。
 
-- **良渚玉璧**　点「开始磨璧」，依次选料、切割成圆、管钻中孔、打磨抛光。选错后根据提示重试。到[成品观察](specs/liangzhu/evidence/observation-1440.png)拖动或用方向键转动玉璧，滚轮缩放。在「形制观察」逐一点击八个部位。右侧「观察分区」可单独选取要记录的位置。
-- **青花瓷盘**　点「开始绘青花」，可以先看[四种纹样](specs/blue-white-vase/evidence/painting-1440.png)，也可以从空盘起笔。选盘心、内壁或口沿，调「分水浓淡」并按住拖画。点「分区线」可隐藏参考线，画稿不受影响。**套用样式、随机样式和清空都会覆盖整张画稿**。点「入窑烧成」看[三维瓷盘](specs/blue-white-vase/evidence/plate-1440.png)。改画后再烧一次。底足只供观察和记录。
-- **中国铜镜**　点「开始磨镜」，在圆内来回擦拭，[进度](specs/bronze-mirror/evidence/polishing-1440.png)达到 55% 后点「镜成」。选「钮」或「内区纹饰」查看[镜背](specs/bronze-mirror/evidence/mirror-1440.png)，选「镜面」回到正面。照镜功能可选，需在 HTTPS 或本机安全环境中主动开启。拒绝授权仍可观察、记录和答题。
+- **良渚玉璧**　点「开始磨璧」，依次选料、切割成圆、管钻中孔、打磨抛光。选错可重试。完成后点「去看成品玉璧」，可直接用方向键转动[玉璧](specs/liangzhu/evidence/observation-1440.png)。在「形制观察」逐一点击八个部位，也可在「观察分区」单独选取要记录的位置。
+- **青花瓷盘**　点「开始绘青花」，可从空盘起笔，或先选[传统样式](specs/blue-white-vase/evidence/painting-1440.png)再补画。**套用样式、随机样式和清空都会覆盖整张画稿。** 选盘心、内壁或口沿，调节「分水浓淡」（共五档），在所选区域按住拖画。点「分区线」可隐藏或重新显示参考线。点「入窑烧成」查看[三维瓷盘](specs/blue-white-vase/evidence/plate-1440.png)，成品上只显示画稿。改画后再烧一次即可更新成品。
+- **中国铜镜**　点「开始磨镜」，在圆内来回擦拭。[已擦亮面积](specs/bronze-mirror/evidence/polishing-1440.png)达到 55% 后点「镜成」。选「钮」或「内区纹饰」查看[镜背](specs/bronze-mirror/evidence/mirror-1440.png)，选「镜面」回到正面。需要照镜时，在 HTTPS 或本机安全环境中主动点「开启摄像头照镜」。关闭照镜或离开操作页会停止视频。拒绝授权仍可观察、记录和答题。
+- **青铜爵**　点「开始观察」，在[三维模型](specs/bronze-jue/evidence/observation-1366.png)上点选流、尾、鋬、柱、三足和纹饰带，也可直接点部位名称。三维显示不可用时，改在馆藏照片上标注。标满六处，写下观察和推测，点「写入案卷」。
 
-**怎样写一条记录**　先选分区。以铜镜为例，在观察栏写“镜背中央有一个凸起”，在推测栏写“它可能用来系绳”。至少填一栏再点「保存记录」。切换到「观察案卷」核对分区和两栏文字，可以继续添加或打印。
+**玉璧、瓷盘和铜镜怎样写记录**　先核对记录部位。瓷盘的「盘面部位」与画笔分区分别选择，底足也可记录。铜镜翻面只改变视角，记录镜钮时要在「记录部位」选「钮」。例如，观察栏写“镜背中央有一个凸起”，推测栏写“它可能用来系绳”。至少填一栏，点「保存记录」。
 
-**怎样做小测**　每案的「文物知识」有六张知识卡和六道题。可点页首「知识小测」直接跳到题目，每题选一个答案。答完全部题目才能提交，随后可看分数和逐题解析。点「重做」会清空本轮答案并重新打乱选项，案卷保留。
+**如需保留画稿或成品图，请在换页前截图。** 文字案卷不包含图像、磨镜进度或小测答案。点页首「我的案卷」，可核对已保存的部位和文字，再点「打印案卷」留存。
+
+**怎样做小测**　每案的[文物知识](specs/portal/evidence/knowledge-1440.png)有六张知识卡和六道题。可点页首「知识小测 · 6 题」直接跳到题目，每题选一个答案。答完全部题目才能提交，随后可看分数和逐题解析。点「重做」会清空本轮答案并重新打乱选项，案卷保留。
 
 ### 馆藏照片与教学模拟
 
-三件器物的参考照片来自克利夫兰艺术博物馆的 [CC0 开放馆藏](https://www.clevelandart.org/open-access)。三维器形、工艺步骤和互动效果用于教学。课堂引用实物尺寸与产地时，请使用下表的馆方记录。
+四案的参考照片来自克利夫兰艺术博物馆的 [CC0 开放馆藏](https://www.clevelandart.org/open-access)。三维器形、工艺步骤和互动效果用于教学。课堂引用实物尺寸与产地时，请使用下表的馆方记录。
 
 | 馆藏记录 | 实物资料 | 页面与模型的区别 |
 | --- | --- | --- |
 | [良渚玉璧 1917.974](https://www.clevelandart.org/art/1917.974) | 外径 32 厘米，厚 1 厘米，孔径 5.4 厘米 | 教学资料依次标为 22.4、0.9、5.2 厘米。模型两面共用一张原照。 |
 | [青花凤凰牡丹盘 1954.579](https://www.clevelandart.org/art/1954.579) | 明代，16 世纪末至 17 世纪初，福建南部，直径 47.3 厘米 | 页面标有景德镇和约 28 厘米。三维盘面采用自己的画稿。 |
 | [多乳丁 TLV 纹铜镜 1995.298](https://www.clevelandart.org/art/1995.298) | 公元 9 年至 23 年，直径 16.9 厘米 | 项目标为约 16 厘米。镜背用馆藏照片，正面和锈层由程序生成。 |
+| [青铜爵 1960.78](https://www.clevelandart.org/art/1960.78) | 商代晚期，约公元前 1200 年，20.3 × 19.7 厘米 | 封面与二维观察用这件爵的照片。三维模型来自 Jordan Schnitzer Museum of Art 的另一件[青铜爵 2020:31.1](specs/bronze-jue/requirements.md#图像依据)。部位标注和铸造步骤用于教学。 |
 
 ## 编钟、藻井与汉简
 
@@ -187,13 +199,15 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 | 良渚玉璧 | [观察页](src/liangzhu/Liangzhu.tsx) · [工序](src/liangzhu/craft.ts) · [模型](src/liangzhu/biModel.ts) | [场景](specs/liangzhu/requirements.md) · [浏览器测试](tests/e2e/liangzhu.spec.ts) |
 | 青花瓷盘 | [操作页](src/blue-white-vase/BlueWhiteVase.tsx) · [画布](src/blue-white-vase/PaintGame.tsx) · [模型](src/blue-white-vase/plateModel.ts) | [场景](specs/blue-white-vase/requirements.md) |
 | 中国铜镜 | [操作页](src/bronze-mirror/Mirror.tsx) · [磨镜](src/bronze-mirror/PolishGame.tsx) · [照镜](src/bronze-mirror/useCamera.ts) | [场景](specs/bronze-mirror/requirements.md) · [年代测试](tests/e2e/bronze-mirror.spec.ts) |
-| 三件器物的共用功能 | [记录与案卷](src/liangzhu/ArtifactJournal.tsx) · [记录框样式](src/liangzhu/liangzhu.css) · [知识卡与小测](src/liangzhu/Knowledge.tsx) · [数据校验](src/liangzhu/knowledgeTypes.ts) | [案卷与小测验收](specs/portal/requirements.md#器物案例的共用检查) · [浏览器测试](tests/e2e/artifact-pages.spec.ts) |
+| 青铜爵 | [观察与案卷](src/bronze-jue/BronzeJue.tsx) · [三维与照片标注](src/bronze-jue/JueViewer.tsx) · [部位判定](src/bronze-jue/observation.ts) | [场景与来源](specs/bronze-jue/requirements.md) · [浏览器测试](tests/e2e/bronze-jue.spec.ts) |
+| 玉璧、瓷盘和铜镜的操作页 | [共用标题](src/liangzhu/ArtifactHeading.tsx) · [内页布局](src/liangzhu/liangzhu.css) · [绘青花与磨镜](src/blue-white-vase/bw.css) · [三维取景与缩放](src/liangzhu/artifactView.ts) | [贴图测试](src/liangzhu/artifactView.test.ts) · [浏览器测试](tests/e2e/artifact-pages.spec.ts) |
+| 器物记录与小测 | [玉璧、瓷盘与铜镜案卷](src/liangzhu/ArtifactJournal.tsx) · [四案知识卡与小测](src/liangzhu/Knowledge.tsx) · [数据校验](src/liangzhu/knowledgeTypes.ts) | [案卷与小测验收](specs/portal/requirements.md#器物案例的共用检查) |
 | 编钟、藻井、汉简 | [操作台与案卷](src/study/Study.tsx) · [判定与证据](src/study/rules.ts) · [敲钟](src/study/Bells.tsx) · [转动莲瓣](src/study/Lotus.tsx) · [编简](src/study/Slips.tsx) · [布局](src/study/study.css) | [三案共用检查](specs/portal/requirements.md#编钟藻井和汉简的共用检查) · [规则测试](src/study/rules.test.ts) · [浏览器测试](tests/e2e/study.spec.ts) |
 | H690 | [现场](src/excavation/) · [实验台](src/lab/) · [案卷](src/archive/) · [证据规则](src/investigation.ts) | [规格](specs/h690/requirements.md) · [设计](specs/h690/design.md) · [验收记录](specs/h690/tasks.md) |
 
-半山、大嘴子、南海Ⅰ号、编钟、藻井、汉简和 H690 通过[存档模块](src/notebook.ts)分案打开 IndexedDB，打开失败时回退到 localStorage。两者之间不会自动迁移。玉璧、瓷盘、铜镜直接将文字记录写入各自的 localStorage 键，玉璧另存[磨制进度](src/liangzhu/store.ts)。各案存档键、刷新后的恢复顺序和排查步骤见[开发交接](docs/HANDOFF.md#排查存档与续玩)。
+半山、大嘴子、南海Ⅰ号、编钟、藻井、汉简和 H690 通过[存档模块](src/notebook.ts)分案打开 IndexedDB，打开失败时回退到 localStorage。两者之间不会自动迁移。玉璧、瓷盘、铜镜和青铜爵直接将文字记录写入各自的 localStorage 键，玉璧另存[磨制进度](src/liangzhu/store.ts)。各案存档键、刷新后的恢复顺序和排查步骤见[开发交接](docs/HANDOFF.md#排查存档与续玩)。
 
-**只核验资料**时，在仓库根目录用已有的 Node.js 24 运行下方命令。[核验脚本](.agents/skills/check-sherd-evidence/scripts/check-case.mjs)检查四个现场案例的本地记录和铜镜知识卡配图。三件器物的馆藏号、年代、尺寸、图片来源和题目仍需按[证据核对说明](.agents/skills/check-sherd-evidence/SKILL.md)核实。[编钟](public/cases/bianzhong/case.json)、[藻井](public/cases/dunhuang/case.json)和[汉简](public/cases/juyan/case.json)的背景资料与教学说明需分别对照各案列出的出处。
+**只核验资料**时，在仓库根目录用已有的 Node.js 24 运行下方命令。[核验脚本](.agents/skills/check-sherd-evidence/scripts/check-case.mjs)检查四个现场案例的本地记录和铜镜知识卡配图。玉璧、瓷盘、铜镜和青铜爵的馆藏号、年代、尺寸、图片来源和题目仍需按[证据核对说明](.agents/skills/check-sherd-evidence/SKILL.md)核实。青铜爵另查[照片和模型的署名](public/cases/bronze-jue/README.txt)。[编钟](public/cases/bianzhong/case.json)、[藻井](public/cases/dunhuang/case.json)和[汉简](public/cases/juyan/case.json)的背景资料与教学说明需分别对照各案列出的出处。
 
 ```powershell
 node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
@@ -205,13 +219,13 @@ node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
 | --- | --- |
 | `pnpm check:case` | 与上面的 Node.js 命令二选一。核对馆藏照片、房址图版和标本、沉船调查依据与图像授权、H690 原照与专家配对、铜镜知识卡配图。 |
 | `node scripts/check-contrast.mjs` | 检查[脚本](scripts/check-contrast.mjs)读取的主题色与预设配色。玉璧、瓷盘和铜镜记录框的文字和光标另按[共用检查](specs/portal/requirements.md#器物案例的共用检查)在浏览器里核对。 |
-| `pnpm test` | 用 Vitest 运行 `src/**/*.test.ts`，检查登记、拼合、推测引用、潜水作业、旧档回放，以及复奏、对齐、编联和入卷条件。 |
+| `pnpm test` | 用 Vitest 运行 `src/**/*.test.ts`，检查登记、拼合、推测引用、潜水作业、旧档回放、器物贴图、青铜爵部位标注，以及复奏、对齐、编联和入卷条件。 |
 | `pnpm build` | 运行 `tsc --noEmit` 和 Vite 构建，更新 `dist/`。 |
-| `pnpm test:e2e cover-landing.spec.ts case-catalog.spec.ts study.spec.ts` | 对最新构建检查首访封面、九案目录、旧链接、三个操作台、存档恢复和异常提示。 |
-| `pnpm test:e2e artifact-pages.spec.ts liangzhu.spec.ts bronze-mirror.spec.ts` | 检查器物分区、绘制、烧成、磨镜、模拟视频流、知识页重试与案卷。 |
+| `pnpm test:e2e cover-landing.spec.ts case-catalog.spec.ts study.spec.ts` | 检查首访封面、十案目录、概览与操作面板、旧链接、三个练习、存档恢复和异常提示。 |
+| `pnpm test:e2e artifact-pages.spec.ts liangzhu.spec.ts bronze-mirror.spec.ts bronze-jue.spec.ts` | 检查内页标题、纹样预览、分区落笔、烧成、磨镜、模拟视频流、青铜爵标注与照片降级、小测跳转、资料重试与案卷。 |
 | `pnpm test:e2e` | 运行完整 [Playwright 套件](tests/e2e/)。测试会启动或复用 `127.0.0.1:4173` 上的预览服务，默认使用本机 Edge。 |
 
-浏览器验收前先运行 `pnpm build`，确认 4173 端口空闲或正在提供本项目的最新构建。[Playwright 配置](playwright.config.ts)在本地允许复用服务。[南海Ⅰ号测试](tests/e2e/nanhai.spec.ts)中有用例直接访问 `127.0.0.1:4173`，只改全局 `baseURL` 会让这些用例连到其他服务或连接失败。在已安装 Chrome 的电脑上，可在 PowerShell 当前会话设置 `$env:PLAYWRIGHT_CHANNEL = 'chrome'`。九案合并时的定向测试与覆盖范围见[开发交接](docs/HANDOFF.md#复现本轮检查)。
+浏览器验收前先运行 `pnpm build`，确认 4173 端口空闲或正在提供本项目的最新构建。[Playwright 配置](playwright.config.ts)在本地允许复用服务。[南海Ⅰ号测试](tests/e2e/nanhai.spec.ts)中有用例直接访问 `127.0.0.1:4173`，只改全局 `baseURL` 会让这些用例连到其他服务或连接失败。在已安装 Chrome 的电脑上，可在 PowerShell 当前会话设置 `$env:PLAYWRIGHT_CHANNEL = 'chrome'`。[开发交接](docs/HANDOFF.md#复现本轮检查)列出了分组测试命令和本版验收结果。
 
 部分浏览器测试会写入 `specs/<case-id>/evidence/` 下的截图。运行前后用 `git status --short` 检查变化。修改交互时同步对应场景，复核 1366×768、1440×900、禁用 WebGL，以及各案的触屏和存储降级路径。
 
@@ -221,7 +235,7 @@ node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
 
 ## 课程材料与体验报告
 
-这些材料保留汇报或测试当时的界面。当前九案的入口和操作指南见[选择探方](#选择探方)。
+这些材料保留汇报或测试当时的界面。当前十案的入口和操作指南见[选择探方](#选择探方)。
 
 | 材料 | 文件 |
 | --- | --- |
