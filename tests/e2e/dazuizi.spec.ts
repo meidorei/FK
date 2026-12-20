@@ -120,6 +120,10 @@ for (const [width, height, software] of [
     await expect(page.getByText(/量到的长度会把外壳也算进去/)).toBeVisible()
     await expect(page.getByRole('row', { name: /稻小穗 F3:14 6.9 × 3.0/ })).toBeVisible()
     await expect(page.getByText(/记录了 42 个小穗/)).toBeVisible()
+    const grainTable = page.locator('.dz-grain-table')
+    const textColor = await grainTable.evaluate(el => getComputedStyle(el).color)
+    await expect(grainTable.getByRole('columnheader', { name: '测量对象' })).toHaveCSS('color', textColor)
+    await expect(grainTable.getByRole('rowheader', { name: '稻小穗' })).toHaveCSS('color', textColor)
     await expect(page.getByRole('link', { name: /查看研究表 1/ })).toHaveAttribute(
       'href',
       'https://doi.org/10.1177/0959683607085121',

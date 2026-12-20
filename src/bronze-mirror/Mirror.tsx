@@ -4,6 +4,7 @@ import { CaseOverview } from '../CaseOverview'
 import { useCaseLabel } from '../caseCatalog'
 import { Modal, scrollToSection } from '../ui'
 import { source, vessel, zones, zoneDesc } from './data'
+import { ArtifactHeading } from '../liangzhu/ArtifactHeading'
 import PolishGame from './PolishGame'
 import MirrorViewer from './MirrorViewer'
 import { ArtifactArchive, ArtifactRecord, useArtifactJournal, type Journal } from '../liangzhu/ArtifactJournal'
@@ -20,7 +21,6 @@ function parsePage(): CasePage {
 }
 
 function Lab({ journal }: { journal: Journal }) {
-  const label = useCaseLabel('bronze-mirror')
   const [mirror, setMirror] = useState<HTMLCanvasElement | null>(null)
   const liveRef = useRef<HTMLCanvasElement | null>(null)
   const maskRef = useRef<HTMLCanvasElement | null>(null)
@@ -49,11 +49,7 @@ function Lab({ journal }: { journal: Journal }) {
   }
   return (
     <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 磨镜 · 翻面观察</span>
-        <h1>中国铜镜 · 磨镜成鉴</h1>
-        <p className="lz-sub">先拖拽打磨镜面把铜镜擦亮，再到下方三维观察：可翻到正面看镜面、翻到背面看钮与纹饰铭文。</p>
-      </div>
+      <ArtifactHeading id="bronze-mirror" title="磨镜成鉴" records={journal.entries.length} />
       <PolishGame onFinish={fire} onChange={onPolish} />
       <div className="lz-grid">
         <section className="lz-stage" id="bm-product" aria-label="铜镜三维观察">
@@ -62,12 +58,12 @@ function Lab({ journal }: { journal: Journal }) {
             <button className="lz-zone" aria-pressed={side === 'front'} onClick={() => setSide('front')}>正面 · 镜面</button>
             <button className="lz-zone" aria-pressed={side === 'back'} onClick={() => setSide('back')}>背面 · 纹饰</button>
           </div>
-          <p className="lz-photo-desc">{zone ? zoneDesc[zone] : '拖拽旋转、滚轮缩放，正/背面可切换。'}</p>
+          <p className="lz-photo-desc">{side === 'front' ? '正在查看镜面' : '正在查看镜背'}。翻面只改变视角，选取记录部位时会转到对应面。</p>
           <p className="lz-note">{vessel.note} · {source.scale} · 实物参照：克利夫兰艺术博物馆 1995.298（CC0）</p>
         </section>
         <aside className="lz-side">
           <section className="lz-block">
-            <h2>部位（点选翻到对应面）</h2>
+            <h2>记录部位</h2>
             {zone !== null && <p className="lz-zone-tip">{zoneDesc[zone]}</p>}
             <div className="lz-zones">
               {zones.map((z) => (
@@ -146,12 +142,14 @@ export default function Mirror() {
       {modal === 'manual' && (
         <Modal title="中国铜镜操作手册" onClose={() => setModal(null)}>
           <div className="lz-manual">
-            <h3>磨镜（玩法A）</h3>
-            <p>在镜面上按住拖拽，擦掉暗锈把镜面擦亮；擦够后点“镜成”，3D 镜面用擦亮效果显示。</p>
-            <h3>翻面观察（玩法B）</h3>
-            <p>点“正面/背面”或部位按钮，三维铜镜会翻到对应一面；钮、内区纹饰、外区铭文都在背面。</p>
+            <h3>打磨镜面</h3>
+            <p>按住镜面来回擦拭。擦亮 55% 后点「镜成」，就能翻看镜背。重复擦同一处不会增加进度。</p>
+            <h3>翻面与记录</h3>
+            <p>翻到背面看钮、内区纹饰和外区铭文。要记入案卷，请先选「记录部位」，再写下观察或推测。翻面不会改动已选部位。</p>
+            <h3>照镜</h3>
+            <p>点「开启摄像头照镜」才会请求权限，只有磨亮处会显出镜像。点「关闭照镜」或离开本页，摄像头会停止。</p>
             <h3>文物知识</h3>
-            <p>顶部「文物知识」页有知识卡与小测（选项随机、可重做）。</p>
+            <p>点「知识小测」可直接答题。提交后可查看解析或重做。</p>
           </div>
         </Modal>
       )}

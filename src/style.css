@@ -17,6 +17,13 @@
   --paper-link: #6b4f1d;
   --paper-input: #fffef9;
   --paper-placeholder: #756850;
+  --tool-line: #736c58;
+  --tool-active: #403725;
+  --done-ink: #b9e1c4;
+  --done-bg: #233a30;
+  --error-ink: #ffbfa9;
+  --error-bg: #422b24;
+  --stage-light: radial-gradient(ellipse at 48% 42%, #555447, #303129 51%, #161915 90%);
   --action: #e2bb85;
   --action-hover: #f1cfa1;
   --action-ink: #251d12;
@@ -706,6 +713,57 @@ p {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* 器物和练习台共用标题、操作入口和画面标角。 */
+.work-heading,
+.work-links,
+.work-links > * {
+  display: flex;
+  align-items: center;
+}
+.work-heading {
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--page-gap) 0 18px;
+}
+.work-context {
+  color: var(--copper);
+  font: var(--label)/1.6 var(--mono), var(--sans);
+  letter-spacing: .09em;
+}
+.work-heading h1 {
+  font-size: var(--work-title);
+  line-height: 1.26;
+  margin-top: 5px;
+  letter-spacing: .035em;
+}
+.work-links { gap: 22px; }
+.work-links > * {
+  padding: 6px 0;
+  gap: 8px;
+  color: #e2ceb0;
+  font-size: 14px;
+}
+.work-links > *:hover { color: white; }
+.field-art::before,
+.lz-3d::before,
+.bw-paint-stage::before {
+  content: '';
+  position: absolute;
+  inset: var(--frame-inset, 17px);
+  opacity: .58;
+  pointer-events: none;
+  z-index: 3;
+  --tick: linear-gradient(#dcc092, #dcc092);
+  background: var(--tick) top left, var(--tick) top right, var(--tick) bottom right, var(--tick) bottom left,
+    var(--tick) top left, var(--tick) top right, var(--tick) bottom right, var(--tick) bottom left;
+  background-size: 14px 1px, 14px 1px, 14px 1px, 14px 1px, 1px 14px, 1px 14px, 1px 14px, 1px 14px;
+  background-repeat: no-repeat;
+}
+@media (max-width: 900px) {
+  .work-heading { flex-wrap: wrap; padding: 14px 0; gap: 6px; }
+  .work-links { gap: 18px; }
+  .work-links > * { min-height: 44px; padding: 2px 0; }
+}
 .work-page {
   padding: 36px 0 46px;
   min-height: calc(100vh - 122px);
@@ -1312,9 +1370,11 @@ th {
   border-bottom: 1px solid #d4cab8;
 }
 th {
-  color: #675c4d;
   font-size: var(--label);
   font-weight: 600;
+}
+:where(.paper, .mj-paper, .dz-sheet) th {
+  color: #675c4d;
 }
 .table-note,
 .pair-row small {

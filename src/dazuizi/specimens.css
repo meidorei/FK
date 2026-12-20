@@ -8,8 +8,8 @@
   align-items: start;
 }
 .specimen-collection {
-  background: #2b3029;
-  border: 1px solid #52594b;
+  background: var(--panel);
+  border: 1px solid var(--rule);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -22,8 +22,8 @@
   gap: 3px;
   margin: 0 10px 10px;
   padding: 3px;
-  background: #20251f;
-  border: 1px solid #414a3e;
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: 3px;
 }
 .specimen-list-modes button {
@@ -31,11 +31,11 @@
   padding: 6px 1px;
   white-space: nowrap;
   font-size: 12px;
-  color: #bbc2b1;
+  color: var(--muted);
 }
 .specimen-list-modes button[aria-pressed='true'] {
-  color: #f6eedc;
-  background: #53604c;
+  color: var(--ivory);
+  background: var(--tool-active);
   border-radius: 2px;
 }
 .specimen-list-modes b {
@@ -46,29 +46,29 @@
   max-height: clamp(350px, 56vh, 650px);
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #777f68 #2b3029;
+  scrollbar-color: #777f68 var(--panel);
 }
 .specimen-list a {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 7px 11px;
-  border-top: 1px solid #42483c;
+  border-top: 1px solid var(--rule);
   border-left: 3px solid transparent;
-  color: #dadbcb;
+  color: var(--ivory);
 }
 .specimen-list a[aria-current='true'] {
-  background: #40493d;
-  border-left-color: #d7b580;
+  background: var(--tool-active);
+  border-left-color: var(--copper);
   color: #fff6df;
 }
 .specimen-list a:hover {
-  background: #3a4337;
+  background: #30352c;
 }
 .specimen-thumb {
   width: 47px;
   height: 42px;
-  background: radial-gradient(ellipse at 36% 28%, #d1cbbc, #a69f90);
+  background: radial-gradient(ellipse at 36% 28%, #625e50, var(--bg));
   border-radius: 3px;
   flex: none;
 }
@@ -84,18 +84,18 @@
   letter-spacing: 0.07em;
 }
 .specimen-list small {
-  color: #c4c6ae;
+  color: var(--muted);
 }
 .specimen-list b {
   font-weight: 500;
   font-size: 13px;
 }
 .specimen-research {
-  background: #e8e4d7;
-  border: 1px solid #a7a794;
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: 4px;
   overflow: hidden;
-  color: #343c31;
+  color: var(--ivory);
 }
 .specimen-object-heading {
   display: flex;
@@ -103,26 +103,28 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px 22px;
-  border-bottom: 1px solid #bebcaf;
+  border-bottom: 1px solid var(--rule);
 }
 .specimen-context {
-  color: #58624f;
+  color: var(--copper);
 }
 .dz-main .specimen-object-heading h2 {
   font-size: clamp(24px, 2vw, 34px);
-  color: #303a2d;
+  color: var(--ivory);
   margin-top: 3px;
 }
 .specimen-origin {
   font-size: 12px;
-  border: 1px solid #a7aa98;
+  border: 1px solid var(--tool-line);
   padding: 3px 8px;
   border-radius: 2px;
-  color: #586043;
+  color: var(--copper);
   white-space: nowrap;
 }
 .specimen-origin.filed {
-  background: #d9e1cd;
+  background: var(--done-bg);
+  color: var(--done-ink);
+  border-color: #658371;
 }
 .specimen-study-grid {
   display: grid;
@@ -136,17 +138,17 @@
   isolation: isolate;
   position: relative;
   display: flex;
-  height: clamp(255px, 39vh, 418px);
+  height: clamp(274px, 48vh, 460px);
   touch-action: none;
   cursor: grab;
   overflow: hidden;
-  background: radial-gradient(ellipse at 36% 27%, #e5dfd0 0%, #cec8ba 51%, #b3ad9e 100%);
+  background: var(--stage-light);
 }
 .specimen-bench:active {
   cursor: grabbing;
 }
 .specimen-bench:focus-visible {
-  outline: 2px solid #735f3e;
+  outline: 2px solid var(--focus);
   outline-offset: -3px;
 }
 .specimen-bench.marking {
@@ -182,8 +184,8 @@
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
-  background: #dedbca;
-  color: #47513d;
+  background: var(--surface);
+  color: var(--copper);
 }
 .specimen-mark-tools button {
   display: inline-flex;
@@ -216,9 +218,12 @@
 .specimen-cell-name,
 .specimen-ruler {
   position: absolute;
-  color: #4c5145;
+  background: #171a17d9;
+  border-radius: var(--radius);
+  padding: 4px 7px;
+  color: var(--ivory);
   font:
-    11px var(--mono),
+    12px var(--mono),
     var(--sans);
 }
 .specimen-cell-name {
@@ -232,7 +237,7 @@
   font:
     10px var(--mono),
     var(--sans);
-  color: #64695a;
+  color: var(--muted);
 }
 .specimen-ruler {
   bottom: 16px;
@@ -254,7 +259,7 @@
   left: 50%;
   transform: translate(-50%, -50%) rotate(-3deg);
   border-radius: 50%;
-  background: #5e5748;
+  background: #10120f;
   filter: blur(11px);
   pointer-events: none;
 }
@@ -270,8 +275,8 @@
 .specimen-controls,
 .grain-toolbar {
   padding: 7px 10px;
-  background: #394235;
-  color: #f3f0de;
+  background: #30352c;
+  color: var(--ivory);
 }
 .specimen-controls div {
   display: flex;
@@ -281,31 +286,35 @@
 .specimen-controls button {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
+  min-height: 36px;
   border: 1px solid transparent;
   padding: 4px 7px;
-  font-size: 12px;
+  font-size: var(--label);
+}
+.specimen-controls button[aria-label] {
+  justify-content: center;
+  min-width: 36px;
 }
 .specimen-controls button[aria-pressed='true'],
 .specimen-controls button:hover {
-  border-color: #8d977e;
-  background: #58634e;
+  border-color: var(--copper);
+  background: var(--tool-active);
   border-radius: 2px;
 }
 .specimen-figure-caption {
   padding: 6px 12px;
-  background: #e2dfd0;
-  color: #586151;
-  font-size: 11px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--label);
 }
 .specimen-label {
   padding: 17px 16px;
-  border-left: 1px solid #bdbfaf;
-  background: #f2eee2;
+  border-left: 1px solid var(--rule);
+  background: var(--panel);
 }
 .dz-main .specimen-label h3 {
   font-size: 19px;
-  color: #384331;
+  color: var(--ivory);
   margin-bottom: 7px;
 }
 .dz-main .specimen-label p,
@@ -314,23 +323,24 @@
 .dz-main .specimen-reference-note,
 .dz-main .specimen-empty p {
   font-size: 13px;
-  color: #505c49;
+  color: var(--muted);
   line-height: 1.7;
 }
 .specimen-label dl {
   margin: 12px 0;
   padding: 9px 0;
-  border-block: 1px solid #ccccb8;
+  border-block: 1px solid var(--rule);
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: 4em 1fr;
   gap: 5px 7px;
   font-size: 12px;
 }
 .specimen-label dt {
-  color: #68715e;
+  color: var(--muted);
 }
 .specimen-label dd {
   margin: 0;
+  text-wrap: balance;
 }
 .specimen-label summary,
 .archive-legacy summary {
@@ -348,10 +358,11 @@
 .archive-evidence a,
 .archive-legacy a {
   font-size: 13px;
-  color: #475c43;
+  color: var(--copper);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.archive-evidence a, .archive-legacy a { color: var(--paper-link); }
 .specimen-label > a {
   display: inline-flex;
   align-items: center;
@@ -372,7 +383,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #394934;
+  color: var(--copper);
   font-size: 13px;
   padding: 0;
 }
@@ -384,22 +395,22 @@
 }
 .specimen-note,
 .specimen-reference-note {
-  border-top: 1px solid #c5c5b3;
+  border-top: 1px solid var(--rule);
   padding: 12px 17px;
 }
 .specimen-note label,
 .grain-observation label {
   display: grid;
   gap: 6px;
-  color: #43503b;
+  color: var(--ivory);
   font-size: 13px;
   font-weight: 600;
 }
 .specimen-note textarea,
-.grain-observation input,
-.grain-toolbar select {
-  background: #f9f6ec;
-  color: #33402c;
+.grain-observation input {
+  background: var(--paper-input);
+  color: var(--paper-ink);
+  caret-color: var(--paper-ink);
   border: 1px solid #a7ae98;
   border-radius: 3px;
   padding: 7px 9px;
@@ -419,16 +430,16 @@
   min-height: 33px;
 }
 .specimen-note small {
-  color: #506640;
+  color: var(--done-ink);
 }
 .specimen-empty {
-  background: #ece8da;
+  background: var(--panel);
   border-radius: 3px;
   padding: 40px;
-  color: #4e5c42;
+  color: var(--muted);
 }
 .dz-main .specimen-empty h2 {
-  color: #333e2c;
+  color: var(--ivory);
   font-size: 24px;
   margin: 12px 0;
 }
@@ -436,7 +447,7 @@
 .specimen-empty button {
   display: inline-block;
   margin: 15px 18px 0 0;
-  color: #475c43;
+  color: var(--copper);
 }
 .grain-study .dz-exhibit {
   height: clamp(260px, 37vh, 405px);
@@ -446,20 +457,20 @@
   padding: 12px 15px;
 }
 .dz-main .grain-study .dz-note {
-  background: #e3dfcf;
-  color: #485240;
+  background: var(--panel);
+  color: var(--muted);
 }
 .dz-main .grain-study .dz-note h3 {
-  color: #394331;
+  color: var(--ivory);
   font-size: 18px;
 }
 .dz-main .grain-study .dz-note p,
 .grain-study .dz-grain-table,
 .grain-study .dz-text {
-  color: #4c5844;
+  color: var(--ivory);
 }
 .grain-toolbar .site-text-action {
-  color: #f2d19c;
+  color: var(--copper);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -467,8 +478,13 @@
   font-size: 12px;
 }
 .grain-toolbar select {
-  padding: 3px 4px;
-  font-size: 12px;
+  padding: 4px 6px;
+  min-height: 34px;
+  font-size: var(--label);
+  border: 1px solid var(--tool-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ivory);
 }
 .grain-observation .btn {
   margin-top: 6px;
@@ -605,7 +621,7 @@
   .specimen-list a {
     flex: none;
     min-width: 112px;
-    border-top: 1px solid #52594b;
+    border-top: 1px solid var(--rule);
     padding: 5px 9px;
   }
   .specimen-list b {
@@ -613,7 +629,7 @@
   }
   .specimen-label {
     border-left: 0;
-    border-top: 1px solid #b9bdab;
+    border-top: 1px solid var(--rule);
   }
   .specimen-object-heading {
     padding: 10px 14px;
@@ -627,12 +643,13 @@
     gap: 3px;
   }
   .specimen-origin {
-    font-size: 10px;
+    font-size: 12px;
   }
   .specimen-list-modes button,
   .specimen-controls button {
-    min-height: 35px;
+    min-height: 44px;
   }
+  .specimen-controls button[aria-label] { min-width: 44px; }
   .specimen-cell-name {
     font-size: 10px;
     left: 6px;

@@ -17,7 +17,6 @@ export default function ShapeGame({ onZone, description }: { onZone: (id: number
     <section className="lz-shape" aria-label="形制观察玩法" data-testid="shape-game">
       <div className="lz-craft-head">
         <div>
-          <span className="lz-kicker">玩法 B</span>
           <h2>形制观察</h2>
           <p className="lz-sub">点选部位，玉璧会转到相应角度。看过的部位会打勾。</p>
         </div>

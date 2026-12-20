@@ -5,7 +5,10 @@ const R = 1.0 // 外半径
 const R0 = 0.3 // 内孔半径
 const T = 0.09 // 半厚
 const SEG = 96 // 环向分段
-const K = 0.45 // 平面 UV 采样比例（取照片中心区域即玉璧正面）
+// 正面原照居中取方图后，玉面略偏右下。贴图止于玉石外缘内侧，避开摄影背景。
+const K = 0.411
+const PHOTO_U = 0.503
+const PHOTO_V = 0.494
 
 type V = number[]
 const vtx = (px: number, py: number, pz: number, nx: number, ny: number, nz: number, u: number, v: number): V => [
@@ -20,8 +23,8 @@ export function biMesh(): MeshCollection {
     tri(a, c, d)
   }
   const uvOf = (x: number, y: number, mirror: boolean): [number, number] => {
-    const u = 0.5 + (mirror ? -1 : 1) * (x / R) * K
-    return [u, 0.5 + (y / R) * K]
+    const u = PHOTO_U + (mirror ? -1 : 1) * (x / R) * K
+    return [u, PHOTO_V + (y / R) * K]
   }
 
   for (let k = 0; k < SEG; k++) {
@@ -29,8 +32,6 @@ export function biMesh(): MeshCollection {
     const a1 = ((k + 1) / SEG) * Math.PI * 2
     const c0 = Math.cos(a0), s0 = Math.sin(a0)
     const c1 = Math.cos(a1), s1 = Math.sin(a1)
-    const u0 = k / SEG
-    const u1 = (k + 1) / SEG
 
     // 正面（z=+T，法线 +z）
     {
@@ -54,27 +55,14 @@ export function biMesh(): MeshCollection {
         vtx(ix1, iy1, -T, 0, 0, -1, ...uvOf(ix1, iy1, true)),
       )
     }
-    // 外缘（圆柱侧面，法线朝外；采样玉石亮部避免死黑）
-    {
-      const n0: [number, number, number] = [c0, s0, 0]
-      const n1: [number, number, number] = [c1, s1, 0]
-      quad(
-        vtx(R * c0, R * s0, T, ...n0, 0.42, 0.42),
-        vtx(R * c1, R * s1, T, ...n1, 0.5, 0.42),
-        vtx(R * c1, R * s1, -T, ...n1, 0.5, 0.3),
-        vtx(R * c0, R * s0, -T, ...n0, 0.42, 0.3),
-      )
-    }
-    // 内孔壁（法线朝内；同样采样玉石亮部）
-    {
-      const n0: [number, number, number] = [-c0, -s0, 0]
-      const n1: [number, number, number] = [-c1, -s1, 0]
-      quad(
-        vtx(R0 * c0, R0 * s0, T, ...n0, 0.58, 0.5),
-        vtx(R0 * c1, R0 * s1, T, ...n1, 0.62, 0.5),
-        vtx(R0 * c1, R0 * s1, -T, ...n1, 0.62, 0.42),
-        vtx(R0 * c0, R0 * s0, -T, ...n0, 0.58, 0.42),
-      )
+    // 侧面为教学模拟，沿相同角度取相邻的玉面纹理，避开照片中央的穿孔。
+    for (const radius of [R, R0]) {
+      const sign = radius === R ? 1 : -1
+      const side = (cos: number, sin: number, z: number) => {
+        const sample = radius - sign * (T - z) * 0.4
+        return vtx(radius * cos, radius * sin, z, sign * cos, sign * sin, 0, ...uvOf(sample * cos, sample * sin, false))
+      }
+      quad(side(c0, s0, T), side(c1, s1, T), side(c1, s1, -T), side(c0, s0, -T))
     }
   }
 

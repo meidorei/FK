@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { caseCards, useCaseLabel, type ArtifactId } from '../caseCatalog'
+import type { ArtifactId } from '../caseCatalog'
+import { Icon } from '../icons'
+import { scrollToSection } from '../ui'
+import { ArtifactHeading } from './ArtifactHeading'
 import { validateKnowledge, type KnowledgeData } from './knowledgeTypes'
 
 const BASE = import.meta.env.BASE_URL
@@ -14,7 +17,6 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: ArtifactId }) {
-  const label = useCaseLabel(caseId)
   const [data, setData] = useState<KnowledgeData | null>(null)
   const [err, setErr] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -66,11 +68,12 @@ export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: ArtifactId
 
   return (
     <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / {caseCards[caseId].headline}</span>
-        <h1>文物知识</h1>
-        <p className="lz-sub">先读知识卡，再做小测。选项顺序每次随机，答题后有解析，可重做。</p>
-      </div>
+      <ArtifactHeading id={caseId} title="文物知识">
+        {data && <button onClick={() => {
+          scrollToSection('artifact-quiz')
+          document.getElementById('artifact-quiz')?.focus({ preventScroll: true })
+        }}><Icon name="down" size={17} />知识小测 · {shown.length} 题</button>}
+      </ArtifactHeading>
 
       {!data && !err && <p role="status">正在读取知识卡和小测…</p>}
       {err && (
@@ -115,9 +118,12 @@ export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: ArtifactId
             ))}
           </section>
 
-          <section className="lz-quiz" aria-label="知识小测">
+          <section id="artifact-quiz" className="lz-quiz" tabIndex={-1} aria-label="知识小测">
             <div className="lz-quiz-head">
-              <h2>知识小测（{shown.length} 题）</h2>
+              <div>
+                <h2>知识小测（{shown.length} 题）</h2>
+                <p className="lz-sub">每题选一项。提交后可查看解析，重做时选项会重新排序。</p>
+              </div>
               {submitted && (
                 <span className="lz-score">
                   得分 {score} / {shown.length}

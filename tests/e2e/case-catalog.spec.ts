@@ -129,6 +129,29 @@ test('九案先看概览，标题和正文沿用半山的字体与配色，案�
   }
 })
 
+test('九案的现场、器物和练习台共用深色操作面板', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const routes = [
+    ['majiayao#field', '.mj-find'],
+    ['dazuizi#home', '.site-side'],
+    ['dazuizi#lab', '.specimen-label'],
+    ['nanhai#dive', '.nh-workbook'],
+    ['liangzhu#lab', '.lz-craft'],
+    ['blue-white-vase#lab', '.bw-studio'],
+    ['bronze-mirror#lab', '.bw-studio'],
+    ['bianzhong#home', '.field-panel'],
+    ['dunhuang#home', '.field-panel'],
+    ['juyan#home', '.field-panel'],
+  ]
+  for (const [route, selector] of routes) {
+    await page.goto('/?case=' + route)
+    const tools = page.locator(selector)
+    await expect(tools, route).toBeVisible()
+    await expect(tools, route).toHaveCSS('color-scheme', 'dark')
+    await expect(tools, route).toHaveCSS('background-color', 'rgb(36, 40, 33)')
+  }
+})
+
 test('窄屏主导航可用键盘打开、退出和切换页面', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/?case=liangzhu#archive')

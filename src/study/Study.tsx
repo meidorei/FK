@@ -112,12 +112,12 @@ function Study({ id }: { id: StudyId }) {
   }
   return <CaseLayout id={id} page={page} onManual={() => setModal('manual')} onCredit={() => setModal('credit')}>
     {page === 'intro' ? <StudyOverview details={details} /> : <main className={'wrap study ' + id}>
-      <header className="study-head">
+      <header className="work-heading study-head">
         <div>
-          <span>{label}　/　{card.context}</span>
+          <span className="work-context">{label}　/　{card.context}</span>
           <h1>{card.title}</h1>
         </div>
-        <div className="study-links">
+        <div className="work-links study-links">
           {!archive && <button onClick={() => setModal('reset')}><Icon name="rotate" size={17}/>重新练习</button>}
           {archive ? <a href="#home">返回操作台 <Icon name="arrow" size={17}/></a> :
             <a href="#archive"><Icon name="book" size={17}/>我的案卷 · {book.entries.length}</a>}

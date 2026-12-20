@@ -16,6 +16,10 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
         await expect(canvas).toBeInViewport({ ratio: 1 })
         await expect(fire).toBeInViewport({ ratio: 1 })
       }
+      const previews = page.getByRole('group', { name: '传统样式' }).locator('canvas')
+      await expect(previews).toHaveCount(4)
+      const samples = await previews.evaluateAll(items => items.map(el => (el as HTMLCanvasElement).toDataURL()))
+      expect(new Set(samples).size).toBe(4)
       const blank = await product.screenshot()
       const ink = (radius: number) => canvas.evaluate((el: HTMLCanvasElement, r) => {
         const [red, , blue] = el.getContext('2d')!.getImageData(256 + r, 256, 1, 1).data
@@ -32,7 +36,19 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
       expect(await ink(0)).toBe(true)
       await paint(220)
       expect(await ink(220)).toBe(false)
-      await page.getByRole('slider', { name: '分水浓淡' }).press('End')
+      const guides = page.getByRole('button', { name: '分区线' })
+      const drawing = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())
+      const beforeToggle = await drawing()
+      await expect(guides).toHaveAttribute('aria-pressed', 'true')
+      await guides.click()
+      await expect(guides).toHaveAttribute('aria-pressed', 'false')
+      await expect(page.locator('.bw-paint-guide')).toHaveCount(0)
+      await guides.click()
+      await expect(page.locator('.bw-paint-guide')).toBeVisible()
+      expect(await drawing()).toBe(beforeToggle)
+      const density = page.getByRole('slider', { name: '分水浓淡' })
+      await density.press('End')
+      await expect(density).toHaveAttribute('aria-valuetext', '第 5 档，共 5 档')
       await layers.getByRole('button', { name: /内壁/ }).click()
       await paint(150)
       expect(await ink(150)).toBe(true)
@@ -52,6 +68,46 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
       await product.press('ArrowLeft')
       await expect(product).toBeFocused()
     })
+  })
+}
+
+for (const [width, height] of [[1100, 780], [390, 844]]) {
+  test('器物操作、知识与案卷沿用练习台标题和深色背景 · ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const title = page.locator('.work-heading h1')
+    const headingStyle = () => title.evaluate(el => {
+      const { fontFamily, fontSize, color, colorScheme } = getComputedStyle(el)
+      return { fontFamily, fontSize, color, colorScheme }
+    })
+    await page.goto('/?case=bianzhong#home')
+    const shared = await headingStyle()
+    expect(shared.colorScheme).toBe('dark')
+    async function checkHeading(text: string) {
+      await expect(title).toHaveText(text)
+      expect(await headingStyle()).toEqual(shared)
+      await expect(page.locator('.work-links')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    for (const [id, name] of [['liangzhu', '磨璧观察'], ['blue-white-vase', '绘青花'], ['bronze-mirror', '磨镜成鉴']]) {
+      await page.goto('/?case=' + id + '#lab')
+      await checkHeading(name)
+      await expect(page.locator('.lz-craft, .bw-studio')).toHaveCSS('background-color', 'rgb(36, 40, 33)')
+      await page.getByRole('link', { name: /我的案卷 · 0/ }).click()
+      await checkHeading('观察案卷')
+      await expect(page.locator('.lz-paper')).toHaveCSS('color-scheme', 'light')
+      await page.goto('/?case=' + id + '#knowledge')
+      const jump = page.getByRole('button', { name: '知识小测 · 6 题' })
+      await expect(jump).toBeVisible()
+      await checkHeading('文物知识')
+      await expect(page.locator('.lz-card')).toHaveCount(6)
+      await jump.click()
+      const quiz = page.getByRole('region', { name: '知识小测' })
+      await expect(quiz).toBeFocused()
+      await expect(quiz).toBeInViewport()
+      await expect(quiz).toHaveCSS('background-color', 'rgb(36, 40, 33)')
+      await expect(page).toHaveURL('/?case=' + id + '#knowledge')
+    }
   })
 }
 

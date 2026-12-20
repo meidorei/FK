@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { caseCards, useCaseLabel, type ArtifactId } from '../caseCatalog'
+import type { ArtifactId } from '../caseCatalog'
+import { ArtifactHeading } from './ArtifactHeading'
 import { Icon } from '../icons'
 
 type Entry = { zone: number | null; observation: string; inference: string; time: number }
@@ -61,7 +62,7 @@ export function ArtifactRecord({ journal, zone, observationHint, inferenceHint }
   }
   return (
     <section className="lz-block">
-      <h2>记录（观察 / 推测分开）</h2>
+      <h2>观察记录</h2>
       <label className="lz-field">
         <span>观察：你看到什么</span>
         <textarea value={observation} onChange={(e) => setObservation(e.target.value)} rows={2} placeholder={observationHint} />
@@ -87,19 +88,12 @@ type Props = {
 }
 
 export function ArtifactArchive({ id, journal, zones, children }: Props) {
-  const label = useCaseLabel(id)
   const zoneName = (zone: number | null) => (zone ? zones.find((z) => z.id === zone)?.name ?? '—' : '整体')
   return (
     <main className="wrap lz-main">
-      <div className="lz-heading">
-        <div>
-          <span className="lz-kicker">{label} / 观察案卷</span>
-          <h1>{caseCards[id].headline} · 观察案卷</h1>
-        </div>
-        <button className="lz-outline no-print" onClick={() => window.print()}>
-          <Icon name="print" size={17} />打印案卷
-        </button>
-      </div>
+      <ArtifactHeading id={id} title="观察案卷">
+        <button onClick={() => window.print()}><Icon name="print" size={17} />打印案卷</button>
+      </ArtifactHeading>
       <SaveWarning journal={journal} />
       <section className="lz-paper">
         <header>

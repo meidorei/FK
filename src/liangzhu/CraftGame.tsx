@@ -46,8 +46,7 @@ export default function CraftGame({ onViewProduct }: { onViewProduct?: () => voi
     <section className="lz-craft" aria-label="磨制玉璧玩法" data-testid="craft-game">
       <div className="lz-craft-head">
         <div>
-          <span className="lz-kicker">玩法 A</span>
-          <h2>磨制玉璧</h2>
+          <h2>磨制工序</h2>
           <p className="lz-sub">每道工序选一种做法，选错后可以按提示重试。</p>
         </div>
         {state.completed && (
@@ -74,7 +73,7 @@ export default function CraftGame({ onViewProduct }: { onViewProduct?: () => voi
 
       {state.completed ? (
         <div className="lz-craft-done" data-testid="craft-done">
-          <h3>器成 · 玉璧磨成</h3>
+          <h3>玉璧已磨成</h3>
           <p>四道工序已完成。拖动玉璧，对照观察它的好肉、中孔与厚缘。</p>
           {onViewProduct && (
             <button className="lz-primary" onClick={onViewProduct}>

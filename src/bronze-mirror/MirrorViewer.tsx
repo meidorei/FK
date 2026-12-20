@@ -75,17 +75,23 @@ export default function MirrorViewer({
     c.width = 1024
     c.height = 512
     const ctx = c.getContext('2d')!
-    const s = Math.max(512 / back.naturalWidth, 512 / back.naturalHeight)
-    const w = back.naturalWidth * s
-    const h = back.naturalHeight * s
-    ctx.drawImage(back, (512 - w) / 2, (512 - h) / 2, w, h)
+    // 镜背原图 3400 × 2904，器物中心约 (1654, 1467)。只取镜背，避开摄影背景。
+    // 两个圆外保留铜色，镜缘和钮侧从左下角取色，不会采到照镜画面。
+    ctx.fillStyle = '#897754'
+    ctx.fillRect(0, 0, 1024, 512)
+    ctx.beginPath()
+    ctx.arc(256, 256, 254, 0, Math.PI * 2)
+    ctx.moveTo(1022, 256)
+    ctx.arc(768, 256, 254, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.drawImage(back, 590, 403, 2128, 2128, 0, 0, 512, 512)
+    // 打磨画布内的镜面直径为 480。镜像和锈层必须取同一位置。
+    const drawFront = (image: HTMLCanvasElement) => ctx.drawImage(image, 16, 16, 480, 480, 512, 0, 512, 512)
     if (camera.state === 'on' && camera.canvas) {
-      // 摄像头画面打底，再盖磨镜锈层遮罩：只有磨亮处照得出人，未磨处仍是暗锈
-      ctx.drawImage(camera.canvas, 512, 0, 512, 512)
-      if (mask) ctx.drawImage(mask, 512, 0, 512, 512)
+      drawFront(camera.canvas)
+      if (mask) drawFront(mask)
     } else {
-      const front = mirror ?? defaultMirror()
-      ctx.drawImage(front, 512, 0, 512, 512)
+      drawFront(mirror ?? defaultMirror())
     }
     return c
   }
@@ -205,7 +211,7 @@ export default function MirrorViewer({
           {!unlocked ? '先磨亮镜面' : camera.state === 'on' ? '关闭照镜' : '开启摄像头照镜'}
         </button>
         <span className="lz-shape-hint" role="status">
-          {unlocked ? STATUS[camera.state] : '请先在上方把镜面磨亮（点“镜成”），铜镜擦亮了才能照人'}
+          {unlocked ? STATUS[camera.state] : '打磨后点「镜成」，即可主动开启照镜。'}
         </span>
         <details className="bm-camera-info">
           <summary>摄像头自检</summary>

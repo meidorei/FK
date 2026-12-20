@@ -4,6 +4,7 @@ import { CaseOverview } from '../CaseOverview'
 import { useCaseLabel } from '../caseCatalog'
 import { Modal, scrollToSection } from '../ui'
 import { source, vessel, zones, zoneDesc } from './data'
+import { ArtifactHeading } from '../liangzhu/ArtifactHeading'
 import PaintGame from './PaintGame'
 import PlateViewer from './PlateViewer'
 import { ArtifactArchive, ArtifactRecord, useArtifactJournal, type Journal } from '../liangzhu/ArtifactJournal'
@@ -20,7 +21,6 @@ function parsePage(): CasePage {
 }
 
 function Lab({ journal }: { journal: Journal }) {
-  const label = useCaseLabel('blue-white-vase')
   const [atlas, setAtlas] = useState<HTMLCanvasElement | null>(null)
   const [seq, setSeq] = useState(0)
   const [zone, setZone] = useState<number | null>(1)
@@ -32,17 +32,13 @@ function Lab({ journal }: { journal: Journal }) {
   }
   return (
     <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 绘青花 · 成品观察</span>
-        <h1>青花瓷盘 · 绘青花</h1>
-        <p className="lz-sub">在盘面上按住拖拽落笔、用分水调浓淡绘制青花；点“入窑烧成”后，下方三维瓷盘用你画的纹样显示，可拖动旋转。</p>
-      </div>
+      <ArtifactHeading id="blue-white-vase" title="绘青花" records={journal.entries.length} />
       <PaintGame onFinish={fire} />
       <div className="lz-grid">
         <section className="lz-stage" id="bw-product" aria-label="成品青花瓷盘三维观察">
           <PlateViewer atlas={atlas} seq={seq} />
           <p className="lz-photo-desc">
-            {atlas ? '这就是你绘制的青花盘：拖动旋转、滚轮缩放，看盘心/内壁/口沿的纹样。' : '点上方“入窑烧成”后，这里会显示你绘制的三维瓷盘。'}
+            {atlas ? '这就是你绘制的青花盘。拖动旋转，滚轮缩放，观察纹样在各部位的变化。' : '点「入窑烧成」后，素盘会显示你画的纹样。'}
           </p>
           <p className="lz-note">{vessel.note} · {source.scale} · 实物参照：克利夫兰艺术博物馆 1954.579（CC0）</p>
         </section>
@@ -130,12 +126,14 @@ export default function BlueWhiteVase() {
       {modal === 'manual' && (
         <Modal title="青花瓷盘操作手册" onClose={() => setModal(null)}>
           <div className="lz-manual">
-            <h3>绘青花（玩法）</h3>
-            <p>选盘心/内壁/口沿，在盘面上按住拖拽落笔；用“分水”调钴料浓淡；点“入窑烧成”后，3D 瓷盘用你画的纹样显示。</p>
+            <h3>画笔分区</h3>
+            <p>选盘心、内壁或口沿，按住拖动画出纹样。用「分水浓淡」调节钴蓝的深浅。「分区线」可以随时开关，虚线不会出现在成品上。</p>
+            <h3>传统样式</h3>
+            <p>点缩略图或「随机样式」会重绘整盘。套用后可以继续手绘。「清空」会清掉所有分区的画稿。</p>
             <h3>三维成品</h3>
-            <p>下方瓷盘可拖动旋转、滚轮缩放。</p>
-            <h3>文物知识</h3>
-            <p>顶部「文物知识」页有知识卡与小测（选项随机、可重做）。</p>
+            <p>点「入窑烧成」查看三维瓷盘。拖动旋转，滚轮缩放。修改画稿后，可再次烧成。离开本页后画稿会重置。</p>
+            <h3>文物知识与案卷</h3>
+            <p>在「文物知识」页可以直接跳到小测。在成品旁选取部位，写下观察或推测，点「保存记录」收入案卷。</p>
           </div>
         </Modal>
       )}

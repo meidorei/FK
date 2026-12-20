@@ -2,6 +2,8 @@
 
 从[首页](../portal/requirements.md)点「大嘴子聚落调查」或该案封面上的「查看探方概览」，先打开 `?case=dazuizi#intro`。概览展示遗址分布图与 F3 发掘记录，点「进入第二探方」打开遗址全景 `?case=dazuizi#home`。保留 `?case=dazuizi`，用 `#lab` 打开文物观察，用 `#archive` 打开调查案卷。旧书签 `?case=dazuizi#field` 定位到 `#settlement/F3`。在 F3 还可以切换[发掘图点位](evidence/source-plan-1366.png)和[建筑复原](evidence/room-reconstruction-1366.png)。
 
+遗址全景的房址筛选、现场观察和文物台的标本目录、资料栏共用深色面板。房号保留虚实线区分，文物台在标本上叠加带衬底的比例尺。窄屏可横滑标本目录、旋转器物并操作缩放与复位。破罐的放大按钮保留 44px 触控区域，[样本表](evidence/grain-study-1366.png)的行列标题跟随深色面板的文字颜色。实测图、调查手记与纸面案卷保留浅底。
+
 ## 可选的首次调查
 
 从全景点「去 F3 看破罐里留下了什么」。[首次调查引导](../../src/dazuizi/FirstSurveyGuide.tsx)按已保存的证据提示下一步。中途换地点或在同一标签页刷新可继续。点「退出路线」后，已登记的发现和保存的观察仍留在案卷中。

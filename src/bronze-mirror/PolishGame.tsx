@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../icons'
 
 // 玩法 A「磨镜」：镜面蒙着一层暗锈，按住拖拽擦除 → 镜面变亮；擦满后“镜成”
 const SIZE = 512
@@ -19,36 +20,52 @@ export default function PolishGame({ onFinish, onChange }: { onFinish: (c: HTMLC
     const c = document.createElement('canvas')
     c.width = SIZE; c.height = SIZE
     const ctx = c.getContext('2d')!
-    const g = ctx.createRadialGradient(C, C - 40, 20, C, C, R)
-    g.addColorStop(0, '#f4e3a6')
-    g.addColorStop(0.55, '#d9b968')
-    g.addColorStop(1, '#9a7a34')
-    ctx.fillStyle = g
+    const metal = ctx.createLinearGradient(72, 46, 420, 440)
+    metal.addColorStop(0, '#967044')
+    metal.addColorStop(0.28, '#f0d799')
+    metal.addColorStop(0.41, '#fff2c9')
+    metal.addColorStop(0.7, '#cba260')
+    metal.addColorStop(0.86, '#e2c27f')
+    metal.addColorStop(1, '#9a763c')
+    ctx.fillStyle = metal
     ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2); ctx.fill()
-    // 一点高光
-    ctx.save()
-    ctx.globalAlpha = 0.5
-    ctx.fillStyle = '#ffffff'
-    ctx.beginPath(); ctx.ellipse(C - 70, C - 80, 44, 26, -0.5, 0, Math.PI * 2); ctx.fill()
-    ctx.restore()
+    ctx.strokeStyle = '#805f301c'
+    ctx.lineWidth = 0.7
+    for (let radius = 4; radius < R; radius += 2.7) {
+      ctx.beginPath(); ctx.arc(C, C, radius, 0, Math.PI * 2); ctx.stroke()
+    }
     return c
   }
   function makeOverlay() {
     const c = document.createElement('canvas')
     c.width = SIZE; c.height = SIZE
     const ctx = c.getContext('2d')!
-    // 不透明深锈层：没擦到的区域就是暗锈（不透出底下亮金），只有擦掉处才露亮面
-    ctx.fillStyle = '#3d4436'
+    // 只生成一次模拟锈层。用不同大小的色块叠出斑驳，保留圆内不透明度供擦拭判定。
+    const shade = ctx.createRadialGradient(184, 130, 8, C, C, R)
+    shade.addColorStop(0, '#8c895d')
+    shade.addColorStop(0.55, '#565f46')
+    shade.addColorStop(1, '#322d20')
+    ctx.fillStyle = shade
     ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2); ctx.fill()
-    // 锈斑肌理
-    for (let i = 0; i < 160; i++) {
-      const a = Math.random() * Math.PI * 2
-      const rr = Math.sqrt(Math.random()) * (R - 6)
-      ctx.fillStyle = ['#4a5340', '#3a3226', '#556049'][i % 3]
-      ctx.globalAlpha = 0.55
-      ctx.beginPath(); ctx.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, 3 + Math.random() * 6, 0, Math.PI * 2); ctx.fill()
+    ctx.globalCompositeOperation = 'source-atop'
+    const grain = document.createElement('canvas')
+    const paint = grain.getContext('2d')!
+    let seed = 298
+    for (const scale of [12, 32, 80, 200, SIZE]) {
+      grain.width = grain.height = scale
+      const layer = paint.createImageData(scale, scale)
+      for (let i = 0; i < layer.data.length; i += 4) {
+        seed = Math.imul(seed, 1664525) + 1013904223
+        const tone = (seed >>> 24) / 255
+        layer.data[i] = 38 + 71 * tone
+        layer.data[i + 1] = 22 + 129 * tone
+        layer.data[i + 2] = 11 + 117 * tone
+        layer.data[i + 3] = Math.abs(tone - 0.5) * 207
+      }
+      paint.putImageData(layer, 0, 0)
+      ctx.drawImage(grain, 0, 0, SIZE, SIZE)
     }
-    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'source-over'
     return c
   }
 
@@ -104,30 +121,44 @@ export default function PolishGame({ onFinish, onChange }: { onFinish: (c: HTMLC
   }
 
   return (
-    <section className="lz-craft bw-studio" aria-label="磨镜玩法" data-testid="bm-polish">
+    <section className="bw-studio bm-studio" aria-label="磨镜玩法" data-testid="bm-polish">
       <div className="bw-controls">
-        <h2>磨镜</h2>
-        <p className="lz-sub">按住镜面来回打磨，擦亮 {Math.round(CLEAR_NEED * 100)}% 后即可点「镜成」查看三维铜镜。</p>
+        <h2>打磨镜面</h2>
+        <p className="lz-sub">按住镜面来回擦拭，磨去模拟锈层，露出金属光泽。</p>
         <label className="bw-progress">
-          已擦亮 {percent}%
+          <span>已擦亮 <b>{percent}%</b></span>
           <progress max={1} value={cleared} aria-valuetext={`${percent}%`} />
         </label>
+        <p className="lz-shape-hint" role="status">
+          {done ? '已达到磨镜要求。可以继续打磨，或点「镜成」翻看镜背。' :
+            `擦亮 ${Math.round(CLEAR_NEED * 100)}% 即可完成。重复擦拭同一处不会累加。`}
+        </p>
+        <div className="bm-next">
+          <h3>镜成以后</h3>
+          <p className="lz-sub">翻到镜背观察钮和纹饰，或切回正面照镜。照镜时才需要开启摄像头。</p>
+        </div>
       </div>
 
       <div className="bw-paint-stage">
-        <canvas
-          ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bm-polish-canvas" aria-label="铜镜打磨区"
-          onPointerDown={(e) => { setPainting(true); e.currentTarget.setPointerCapture(e.pointerId); polishAt(e.clientX, e.clientY) }}
-          onPointerMove={(e) => { if (painting) polishAt(e.clientX, e.clientY) }}
-          onPointerUp={() => setPainting(false)}
-          onPointerLeave={() => setPainting(false)}
-        />
+        <div className="bw-disc">
+          <canvas
+            ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bm-polish-canvas" aria-label="铜镜打磨区"
+            onPointerDown={(e) => { setPainting(true); e.currentTarget.setPointerCapture(e.pointerId); polishAt(e.clientX, e.clientY) }}
+            onPointerMove={(e) => { if (painting) polishAt(e.clientX, e.clientY) }}
+            onPointerUp={() => setPainting(false)}
+            onPointerCancel={() => setPainting(false)}
+            onPointerLeave={() => setPainting(false)}
+          />
+        </div>
+        <div className="bw-canvas-tools">
+          <span><Icon name="brush" size={17} />拖动打磨锈层</span>
+          <button className="bw-tool" onClick={reset}><Icon name="rotate" size={16} />重新蒙锈</button>
+        </div>
       </div>
 
       <div className="bw-paint-actions">
-        <button className="lz-outline" onClick={reset}>重新蒙锈</button>
         <button className="lz-primary" disabled={!done} onClick={() => { const cv = ref.current; if (cv) onFinish(cv) }}>
-          镜成 · 看 3D 铜镜
+          镜成 · 看 3D 铜镜 <Icon name="arrow" size={17} />
         </button>
       </div>
     </section>

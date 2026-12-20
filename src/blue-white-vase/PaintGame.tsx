@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../icons'
 
 // 青花「绘青花」：盘面拖拽落笔 + 分水浓淡 + 多种传统青花样式（与寓意对应）；入窑后画布作为 3D 盘贴图
 const SIZE = 512
@@ -12,7 +13,7 @@ const ALPHA = [0.28, 0.45, 0.62, 0.8, 0.95]
 type Layer = 'center' | 'inner' | 'rim'
 const LAYERS: { id: Layer; name: string; hint: string }[] = [
   { id: 'center', name: '盘心', hint: '画主题花卉' },
-  { id: 'inner', name: '内壁', hint: '画缠枝/云纹' },
+  { id: 'inner', name: '内壁', hint: '画缠枝或云纹' },
   { id: 'rim', name: '口沿', hint: '画回纹边饰' },
 ]
 
@@ -283,12 +284,45 @@ const STYLES: Style[] = [
   },
 ]
 
+// 缩略图和画稿共用纹样，预览固定朝向，不改动学习者的画布。
+function PatternPreview({ pattern }: { pattern: Style }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d')
+    if (!ctx) return
+    ctx.save()
+    ctx.scale(ctx.canvas.width / SIZE, ctx.canvas.height / SIZE)
+    ctx.fillStyle = '#fbf8f0'
+    ctx.fillRect(0, 0, SIZE, SIZE)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.shadowColor = 'rgba(28, 58, 98, .5)'
+    ctx.shadowBlur = 1.2
+    pattern.draw(ctx)
+    ctx.restore()
+  }, [pattern])
+  return <canvas ref={ref} width="180" height="180" className="bw-pattern" aria-hidden="true" />
+}
+
+function LayerMark({ layer }: { layer: Layer }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="16" cy="16" r="14" />
+      <circle cx="16" cy="16" r="10" />
+      <circle cx="16" cy="16" r="5" />
+      {layer === 'center' ? <circle cx="16" cy="16" r="5" fill="currentColor" /> :
+        <circle cx="16" cy="16" r={layer === 'inner' ? 7.5 : 12} strokeWidth={layer === 'inner' ? 5 : 4} />}
+    </svg>
+  )
+}
+
 export default function PaintGame({ onFinish }: { onFinish: (c: HTMLCanvasElement) => void }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [layer, setLayer] = useState<Layer>('center')
   const [density, setDensity] = useState(3)
   const [painting, setPainting] = useState(false)
   const [strokes, setStrokes] = useState(0)
+  const [guides, setGuides] = useState(true)
   const [styleId, setStyleId] = useState<string | null>(null)
 
   function baseline() {
@@ -324,73 +358,95 @@ export default function PaintGame({ onFinish }: { onFinish: (c: HTMLCanvasElemen
     setStrokes((s) => s + 1)
   }
 
-  function applyStyle(style: Style, rotate = true) {
+  function applyStyle(style: Style) {
     const cv = ref.current
     if (!cv) return
     baseline()
     const ctx = cv.getContext('2d')!
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'
     ctx.save()
-    if (rotate) {
-      const rot = Math.random() * Math.PI * 2
-      ctx.translate(C, C); ctx.rotate(rot); ctx.translate(-C, -C)
-    }
+    ctx.translate(C, C)
+    ctx.rotate(Math.random() * Math.PI * 2)
+    ctx.translate(-C, -C)
     style.draw(ctx)
     ctx.restore()
     setStyleId(style.id)
   }
   function randomStyle() {
     const s = STYLES[Math.floor(Math.random() * STYLES.length)]
-    applyStyle(s, true)
+    applyStyle(s)
   }
   const current = STYLES.find((s) => s.id === styleId)
+  const active = LAYERS.find((l) => l.id === layer)!
 
   return (
-    <section className="lz-craft bw-studio" aria-label="绘青花玩法" data-testid="bw-paint">
+    <section className="bw-studio" aria-label="绘青花玩法" data-testid="bw-paint">
       <div className="bw-controls">
         <h2>画笔分区</h2>
-        <div className="bw-paint-tools bw-layers" role="group" aria-label="画笔分区">
+        <div className="bw-layers" role="group" aria-label="画笔分区">
           {LAYERS.map((l) => (
             <button key={l.id} className="lz-zone" aria-pressed={layer === l.id} onClick={() => setLayer(l.id)}>
-              <b>{l.name}</b><span>{l.hint}</span>
+              <LayerMark layer={l.id} />{l.name}
             </button>
           ))}
         </div>
-        <div className="bw-paint-tools">
-          <span>分水浓淡</span>
-          <input type="range" min={1} max={5} step={1} value={density} onChange={(e) => setDensity(Number(e.target.value))} aria-label="分水浓淡" />
+        <div className="bw-density">
+          <label htmlFor="bw-density">分水浓淡</label>
+          <input
+            id="bw-density" type="range" min={1} max={5} step={1} value={density}
+            aria-valuetext={`第 ${density} 档，共 5 档`} onChange={(e) => setDensity(Number(e.target.value))}
+            style={{ backgroundImage: `linear-gradient(to right, ${COLORS.join(',')})` }}
+          />
           <span className="bw-swatch" style={{ background: COLORS[density - 1] }} />
-          <button className="lz-outline" onClick={baseline}>清空</button>
+          <span className="mono">{density} / 5</span>
         </div>
-        <h3>传统样式</h3>
-        <p className="lz-shape-hint">套用样式会重绘整盘。可先选样式，再手绘补充。</p>
-        <div className="bw-paint-tools" role="group" aria-label="传统样式">
+        <div className="bw-pattern-heading">
+          <h2>传统样式</h2>
+          <button className="bw-tool" onClick={randomStyle}><Icon name="rotate" size={16} />随机样式</button>
+        </div>
+        <p className="lz-shape-hint">套用样式会重绘整盘，之后可继续手绘。</p>
+        <div className="bw-patterns" role="group" aria-label="传统样式">
           {STYLES.map((s) => (
-            <button key={s.id} className="lz-zone" aria-pressed={styleId === s.id} onClick={() => applyStyle(s, true)}>{s.name}</button>
+            <button key={s.id} className="lz-zone" aria-pressed={styleId === s.id} onClick={() => applyStyle(s)}>
+              <PatternPreview pattern={s} />{s.name}
+            </button>
           ))}
-          <button className="lz-outline" onClick={randomStyle}>随机样式</button>
         </div>
-        {current && <p className="lz-zone-tip" role="status">{current.meaning}</p>}
+        {current && <p className="bw-meaning" role="status">{current.meaning}</p>}
       </div>
 
       <div className="bw-paint-stage">
-        <canvas
-          ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bw-paint-canvas" aria-label="青花瓷盘绘画区"
-          onPointerDown={(e) => { setPainting(true); e.currentTarget.setPointerCapture(e.pointerId); paintAt(e.clientX, e.clientY) }}
-          onPointerMove={(e) => { if (painting) paintAt(e.clientX, e.clientY) }}
-          onPointerUp={() => setPainting(false)}
-          onPointerLeave={() => setPainting(false)}
-        />
-        <svg className="bw-paint-guide" viewBox="0 0 512 512" aria-hidden="true">
-          <circle cx="256" cy="256" r="110" fill="none" stroke="#b9ab8a" strokeDasharray="4 4" />
-          <circle cx="256" cy="256" r="205" fill="none" stroke="#b9ab8a" strokeDasharray="4 4" />
-          <circle cx="256" cy="256" r="240" fill="none" stroke="#b9ab8a" />
-        </svg>
+        <div className="bw-disc">
+          <canvas
+            ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bw-paint-canvas" aria-label="青花瓷盘绘画区"
+            onPointerDown={(e) => { setPainting(true); e.currentTarget.setPointerCapture(e.pointerId); paintAt(e.clientX, e.clientY) }}
+            onPointerMove={(e) => { if (painting) paintAt(e.clientX, e.clientY) }}
+            onPointerUp={() => setPainting(false)}
+            onPointerCancel={() => setPainting(false)}
+            onPointerLeave={() => setPainting(false)}
+          />
+          {guides && (
+            <svg className="bw-paint-guide" viewBox="0 0 512 512" fill="none" strokeDasharray="5 5" aria-hidden="true">
+              <circle cx={C} cy={C} r={R_INNER_IN} className={layer === 'rim' ? '' : 'active'} />
+              <circle cx={C} cy={C} r={R_RIM_IN} className={layer === 'center' ? '' : 'active'} />
+              {layer === 'rim' && <circle cx={C} cy={C} r={R_OUT - 1} className="active" />}
+            </svg>
+          )}
+        </div>
+        <div className="bw-canvas-tools">
+          <span><Icon name="brush" size={17} />在{active.name}按住拖动，{active.hint}</span>
+          <button className="bw-tool" aria-pressed={guides} onClick={() => setGuides(!guides)}>
+            <Icon name={guides ? 'check' : 'target'} size={16} />分区线
+          </button>
+          <button className="bw-tool" onClick={baseline}><Icon name="rotate" size={16} />清空</button>
+        </div>
       </div>
 
       <div className="bw-paint-actions">
-        <span className="lz-shape-hint">{current && !strokes ? '已套用纹样，可继续手绘补充' : `已落笔 ${strokes} 下`}</span>
-        <button className="lz-primary" onClick={() => { const cv = ref.current; if (cv) onFinish(cv) }}>入窑烧成 · 看 3D 瓷盘</button>
+        <span className="lz-shape-hint">{current && !strokes ? '已套用纹样' : `已落笔 ${strokes} 下`}</span>
+        <button className="lz-primary" onClick={() => { const cv = ref.current; if (cv) onFinish(cv) }}>
+          入窑烧成 · 看 3D 瓷盘 <Icon name="arrow" size={17} />
+        </button>
       </div>
     </section>
   )

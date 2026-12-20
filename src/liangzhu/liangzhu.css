@@ -1,45 +1,16 @@
-/* 玉璧、瓷盘和铜镜共用的工艺、知识和记录纸面。 */
-.lz-app:not(.page-home) {
-  background: #f2ead6;
-}
+/* 三件器物沿用全站的炭黑工作台。浅色仅用于书写、案卷和图版本身。 */
 .lz-main {
-  color-scheme: light;
-  color: var(--paper-ink);
-  --action: #825b20;
-  --action-hover: #674515;
-  --action-ink: #fffdf7;
-  --focus: #805216;
+  --tool-padding: clamp(18px, 1.8vw, 28px);
+  padding-bottom: 36px;
   accent-color: var(--action);
-  padding: var(--page-gap) 0 44px;
 }
-.lz-main .lz-kicker {
-  font: var(--label)/1.6 var(--mono), var(--sans);
-  letter-spacing: .09em;
-  color: var(--paper-link);
-}
-.lz-heading { margin-bottom: 20px; }
-.lz-heading h1 {
-  font-size: var(--work-title);
-  line-height: 1.3;
-  letter-spacing: .035em;
-  margin: 5px 0 8px;
-}
+.lz-main h2 { font-size: clamp(20px, 1.5vw, 23px); line-height: 1.45; }
+.lz-main h3 { font-size: 18px; }
 .lz-sub {
-  color: #3f382a;
+  color: var(--muted);
   font-size: 15px;
+  line-height: 1.7;
   text-wrap: pretty;
-}
-.lz-main :is(h1, h2, h3, h4) { color: #241f14; }
-.lz-main h2 { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.45; }
-.lz-main h3 { font-size: 19px; }
-.lz-main :is(.lz-craft, .lz-shape, .lz-stage, .lz-side, .lz-card, .lz-paper, .lz-quiz) {
-  background: #fffdf7;
-  border: 1px solid #d6c7a8;
-  border-radius: var(--radius);
-}
-.lz-main :is(.lz-craft, .lz-shape, .lz-quiz) {
-  padding: clamp(16px, 1.8vw, 28px);
-  margin-bottom: 20px;
 }
 .lz-outline,
 .lz-step-nav button,
@@ -48,12 +19,12 @@
 .lz-step,
 .lz-opt,
 .lz-q-opt {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: var(--radius);
-  border: 1px solid #c3ad7e;
-  background: var(--paper-input);
-  color: var(--paper-ink);
+  border: 1px solid var(--tool-line);
+  background: var(--surface);
+  color: var(--ivory);
   font-size: 14px;
   line-height: 1.45;
   text-align: left;
@@ -64,48 +35,50 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--paper-link);
+  color: var(--copper);
 }
 .lz-main button:disabled { opacity: .6; }
 :where(.lz-outline, .lz-step-nav button, .lz-zone, .lz-shape-zone, .lz-step, .lz-opt):enabled:hover,
 .lz-q-opt:has(input:enabled):hover {
-  border-color: #936320;
-  background-color: #faf3df;
+  border-color: var(--copper);
+  background-color: #32362d;
 }
-.lz-zone.active,
+.lz-zone[aria-pressed=true],
 .lz-step.active,
 .lz-q-opt.chosen {
-  border-color: #8a5f14;
-  background: #f7edd2;
-  color: #442e0c;
-  box-shadow: inset 0 0 0 1px #b98a2e;
+  border-color: var(--copper);
+  background: var(--tool-active);
+  color: #ffdaa3;
+  box-shadow: inset 0 0 0 1px var(--copper);
   font-weight: 600;
 }
 .lz-note,
 .lz-source,
 .lz-shape-hint {
   margin-top: 10px;
-  color: #4a4232;
+  color: var(--muted);
   font-size: var(--label);
   line-height: 1.7;
 }
-.lz-craft-head,
-.lz-quiz-head,
-.lz-paper header,
-.page-archive .lz-heading {
+.lz-craft-head, .lz-quiz-head, .lz-paper header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.page-archive .lz-heading, .lz-quiz-head { flex-wrap: wrap; }
 .lz-craft-head { align-items: start; }
 .lz-craft-head > button { flex: none; }
-.lz-craft-head h2 { margin: 3px 0 6px; }
+.lz-craft-head h2, .lz-quiz-head h2 { margin-bottom: 6px; }
 .lz-score, .lz-shape-progress {
-  color: var(--paper-link);
+  color: var(--copper);
   font-weight: 600;
   white-space: nowrap;
+}
+.lz-craft, .lz-shape, .lz-quiz, .lz-card, .lz-side {
+  background: var(--panel);
+}
+.lz-craft, .lz-shape, .lz-quiz {
+  padding: var(--tool-padding);
 }
 
 /* 磨制工序和形制观察 */
@@ -124,7 +97,8 @@
   gap: 9px;
   padding: 9px;
   font-size: 14px;
-  border-bottom: 2px solid var(--paper-line);
+  border-bottom: 2px solid var(--tool-line);
+  color: var(--muted);
 }
 .lz-step b, .lz-craft-step b {
   display: inline-grid;
@@ -132,25 +106,20 @@
   width: 21px;
   height: 21px;
   border-radius: 50%;
-  background: #eee4c8;
-  color: #4c3a14;
+  background: var(--line);
+  color: var(--ivory);
   font: 600 var(--label) var(--mono), var(--sans);
   flex: none;
 }
 .lz-craft-step.active {
-  background: #f6e8c5;
-  color: #3a2a05;
+  background: var(--tool-active);
+  color: var(--copper);
   font-weight: 600;
   border-color: var(--action);
 }
 .lz-craft-step.active b {
   background: var(--action);
-  color: white;
-}
-.lz-step.done, .lz-craft-step.done {
-  color: #4d5f2a;
-  background: #eef1df;
-  border-color: #a6b18a;
+  color: var(--action-ink);
 }
 .lz-craft-prompt { margin: 4px 0 12px; }
 .lz-opts { display: grid; gap: 8px; }
@@ -162,19 +131,20 @@
   font-size: 14px;
   border-left: 2px solid;
 }
+.lz-step.done, .lz-craft-step.done,
 .lz-craft-msg.ok, .lz-shape-zone.seen, .lz-q-opt.right {
-  color: #35541e;
-  background: #eef4e2;
-  border-color: #7a9a4a;
+  color: var(--done-ink);
+  background: var(--done-bg);
+  border-color: #83ae8d;
 }
 .lz-craft-msg.bad, .lz-q-opt.wrong {
-  color: #843c1d;
-  background: #fbeee6;
-  border-color: #c0704a;
+  color: var(--error-ink);
+  background: var(--error-bg);
+  border-color: #d09477;
 }
 .lz-craft-done, .lz-shape-done {
-  background: #f7f2e4;
-  border-left: 3px solid #6f8542;
+  background: var(--done-bg);
+  border-left: 3px solid #83ae8d;
   padding: 16px;
 }
 .lz-craft-done p, .lz-shape-done p { margin: 6px 0 14px; }
@@ -183,18 +153,20 @@
 /* 成品、分区与观察记录 */
 .lz-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, .9fr);
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  border: 1px solid var(--rule);
+  background: var(--surface);
 }
 /* 磨璧的题目和观察分区共用同一件器物。较宽的屏幕保留左侧模型。 */
-.lz-jade > .lz-craft, .lz-jade > .lz-shape { margin-bottom: 0; }
-.lz-shape-detail { margin-top: 12px; font-size: 14px; color: var(--paper-link); }
+.lz-jade > .lz-craft, .lz-jade > .lz-shape { border-bottom: 1px solid var(--rule); }
+.lz-shape-detail { margin-top: 12px; font-size: 14px; color: var(--copper); }
 @media (min-width: 901px) {
-  .lz-jade { grid-template-columns: minmax(0, 1.12fr) minmax(408px, 1fr); }
+  .lz-grid > :is(.lz-side, .lz-craft, .lz-shape) { border-left: 1px solid var(--rule); }
+  .lz-jade { grid-template-columns: minmax(0, 1.2fr) minmax(410px, 1fr); }
   .lz-jade > .lz-stage {
     grid-column: 1;
     grid-row: 1 / 4;
+    align-self: start;
     position: sticky;
     top: 18px;
   }
@@ -205,19 +177,23 @@
 @media (min-width: 901px) and (max-width: 1160px) {
   .lz-jade .lz-craft-step { flex-direction: column; gap: 4px; }
 }
-.lz-main .lz-stage {
-  padding: 14px;
-  background: #f4efe2;
+.lz-stage {
+  min-width: 0;
   scroll-margin-top: 18px;
+  padding-bottom: 18px;
 }
+.lz-stage > :not(.lz-3d) { margin-inline: var(--tool-padding); }
 .lz-3d {
+  position: relative;
+  isolation: isolate;
   height: min(56vh, 520px);
-  border-radius: var(--radius);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #f7f2e4, #e7dcc2 75%);
+  background: var(--stage-light);
+  border-bottom: 1px solid var(--rule);
   cursor: grab;
   touch-action: none;
 }
+.lz-3d [role=alert] { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; }
 .lz-3d:active { cursor: grabbing; }
 .lz-3d canvas {
   display: block;
@@ -230,8 +206,8 @@
   font-size: 14px;
   line-height: 1.65;
 }
-.lz-block { padding: 18px; }
-.lz-block + .lz-block { border-top: 1px solid #d6c7a8; }
+.lz-block { padding: var(--tool-padding); }
+.lz-block + .lz-block { border-top: 1px solid var(--rule); }
 .lz-block h2 { font-size: 19px; margin-bottom: 12px; }
 .lz-zones, .lz-steps {
   display: grid;
@@ -241,9 +217,9 @@
 .lz-step { display: flex; align-items: center; gap: 6px; }
 .lz-zone-tip {
   margin: 0 0 12px;
-  background: #f7edd2;
-  color: #58421b;
-  border-color: #af894c;
+  background: var(--surface);
+  color: #e2d4bf;
+  border-color: var(--copper);
 }
 .lz-points {
   margin: 12px 0;
@@ -259,6 +235,7 @@
   font-size: 14px;
 }
 .lz-field textarea {
+  color-scheme: light;
   width: 100%;
   resize: vertical;
   border: 1px solid #b6a583;
@@ -282,15 +259,15 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  color: var(--paper-link);
+  color: var(--copper);
   font-size: 14px;
 }
 .lz-record-actions a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .lz-warning {
   margin: 14px 0;
   padding: 12px;
-  color: #792c19;
-  background: #fbeee6;
+  color: var(--error-ink);
+  background: var(--error-bg);
   border-left: 3px solid currentColor;
   font-size: 14px;
 }
@@ -316,6 +293,7 @@
 .lz-paper th:first-child { width: 22%; }
 .lz-empty { margin-top: 20px; }
 .lz-source {
+  color: var(--paper-ink);
   margin-top: 24px;
   padding-top: 14px;
   border-top: 1px solid var(--paper-line);
@@ -332,7 +310,9 @@
 .lz-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 1px;
+  border: 1px solid var(--rule);
+  background: var(--rule);
   margin-bottom: 24px;
 }
 .lz-card {
@@ -342,45 +322,49 @@
 }
 .lz-card-theme {
   font-size: var(--label);
-  color: var(--paper-link);
+  color: var(--copper);
   letter-spacing: .08em;
 }
 .lz-card h2 { font-size: 21px; margin: 4px 0 8px; }
 .lz-card p { flex: 1; font-size: 15px; margin-bottom: 12px; line-height: 1.75; text-wrap: pretty; }
-.lz-card small { color: #65583f; line-height: 1.6; overflow-wrap: anywhere; }
+.lz-card small { color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
 .lz-card-img {
   width: 100%;
   height: clamp(130px, 11vw, 180px);
   object-fit: contain;
-  background: #faf8f0;
+  background: var(--surface);
   margin-bottom: 14px;
 }
+.lz-card-img[src*="/illus/"] { background: #fbf8f0; }
 .lz-card-img-err {
   font-size: 14px;
-  color: var(--paper-link);
-  border: 1px dashed #aa956e;
+  color: var(--copper);
+  border: 1px dashed var(--tool-line);
 }
-.lz-quiz-head { margin-bottom: 12px; }
+.lz-quiz { border: 1px solid var(--rule); scroll-margin-top: 18px; }
+.lz-quiz:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lz-quiz-head { margin-bottom: 16px; flex-wrap: wrap; }
 .lz-q {
-  border-top: 1px solid #d6c7a8;
+  border-top: 1px solid var(--rule);
   padding: 18px 0;
 }
-.lz-q-title { margin-bottom: 10px; font-weight: 600; color: #241f14; }
+.lz-q-title { margin-bottom: 10px; font-weight: 600; }
 .lz-q-opts { display: grid; gap: 8px; }
 .lz-q-opt { display: flex; gap: 8px; min-height: 44px; align-items: center; cursor: pointer; }
 .lz-q-opt input { margin: 0 3px 0 0; flex: none; width: 16px; height: 16px; }
 .lz-q-opt:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
 .lz-q-opt:has(input:disabled) { cursor: default; }
 .lz-q-explain { margin: 8px 0 0; font-size: 14px; }
-.lz-q-explain.ok { color: #4d6a2a; }
-.lz-q-explain.bad { color: #913d22; }
+.lz-q-explain.ok { color: var(--done-ink); }
+.lz-q-explain.bad { color: var(--error-ink); }
 .lz-quiz-actions { margin-top: 10px; }
 
 @media (min-width: 960px) {
-  .lz-q-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lz-q-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .lz-grid { grid-template-columns: minmax(0, 1fr); }
+  .lz-grid > .lz-side, .lz-grid > .lz-shape { border-top: 1px solid var(--rule); }
   .lz-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
@@ -393,12 +377,11 @@
   .lz-craft-head { flex-direction: column; gap: 6px; }
   .lz-craft-step { padding: 7px; gap: 6px; font-size: var(--label); }
   .lz-3d { height: min(85vw, 420px); }
-  .lz-stage, .lz-block { padding: 14px; }
+  .lz-main { --tool-padding: 14px; --frame-inset: 10px; }
+  .lz-heading .work-context { letter-spacing: .04em; }
+  .lz-card { padding: 14px; }
   .lz-paper th, .lz-paper td { padding: 9px 4px; font-size: 14px; }
   .lz-paper h2 { font-size: 18px; }
-}
-@media (pointer: coarse) {
-  .lz-outline, .lz-zone, .lz-shape-zone, .lz-step, .lz-step-nav button { min-height: 44px; }
 }
 @media print {
   .lz-app:not(.page-home), .lz-main, .lz-main .lz-paper {
@@ -407,5 +390,6 @@
     padding: 0;
     border: 0;
   }
+  .lz-heading .work-context { color: black; }
   .lz-paper tr { break-inside: avoid; }
 }

@@ -472,14 +472,22 @@
 .dz-sample-lens {
   position: absolute;
   transform: translate(-50%, -50%);
-  border: 1px solid #f8ddb0;
+  display: grid;
+  place-items: center;
+  border: 6px solid transparent;
   border-radius: 50%;
-  background: #413720b3;
-  color: white;
+  background: var(--bg) padding-box;
+  box-shadow: inset 0 0 0 1px var(--copper);
+  color: var(--ivory);
+  font-size: 18px;
   line-height: 1;
-  width: 25px;
-  height: 25px;
+  width: 44px;
+  height: 44px;
   padding: 0;
+}
+.dz-sample-lens:hover {
+  color: var(--action-ink);
+  background-color: var(--action);
 }
 .dz-select input {
   width: 100%;
@@ -581,16 +589,16 @@
   gap: 7px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid #c7c5b2;
+  border-top: 1px solid var(--rule);
 }
 .dz-find-sources h4 {
   margin: 0;
   font-size: 13px;
-  color: #384331;
+  color: var(--ivory);
 }
 .dz-find-sources a {
   font-size: 13px;
-  color: #475c43;
+  color: var(--copper);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -599,7 +607,7 @@
   margin-top: 3px;
   font-size: 12px;
   line-height: 1.55;
-  color: #57614e;
+  color: var(--muted);
 }
 @media (max-width: 790px) {
   .dz-work,

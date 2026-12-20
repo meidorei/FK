@@ -4,6 +4,7 @@ import { CaseOverview } from '../CaseOverview'
 import { useCaseLabel } from '../caseCatalog'
 import { Modal, scrollToSection } from '../ui'
 import { source, steps, vessel, zones } from './data'
+import { ArtifactHeading } from './ArtifactHeading'
 import CraftGame from './CraftGame'
 import ShapeGame from './ShapeGame'
 import { ArtifactArchive, ArtifactRecord, useArtifactJournal, type Journal } from './ArtifactJournal'
@@ -31,17 +32,12 @@ function parsePage(): CasePage {
 }
 
 function Lab({ journal }: { journal: Journal }) {
-  const label = useCaseLabel('liangzhu')
   const [zone, setZone] = useState<number | null>(1)
   const [step, setStep] = useState(0)
 
   return (
     <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 磨制玉璧 · 成品观察</span>
-        <h1>良渚玉璧 · 磨制玉璧</h1>
-        <p className="lz-sub">按顺序完成四道磨制工序，再点选八个部位，转动玉璧查看细节。</p>
-      </div>
+      <ArtifactHeading id="liangzhu" title="磨璧观察" records={journal.entries.length} />
       <div className="lz-grid lz-jade">
         <CraftGame onViewProduct={() => {
           scrollToSection('lz-product')
@@ -178,14 +174,14 @@ export default function Liangzhu() {
       {modal === 'manual' && (
         <Modal title="良渚玉璧操作手册" onClose={() => setModal(null)}>
           <div className="lz-manual">
-            <h3>磨制玉璧（玩法A）</h3>
-            <p>按「选料→切割成圆→管钻中孔→打磨抛光」四步推进，每步选对做法；选错会提示“出了什么问题”，可重试。</p>
-            <h3>形制观察（玩法B）</h3>
+            <h3>磨制玉璧</h3>
+            <p>依次完成选料、切割成圆、管钻中孔和打磨抛光。每一步选一种做法，选错后可按提示重试。</p>
+            <h3>形制观察</h3>
             <p>根据提示在分区里点出对应部位，认全好肉、外缘、孔沿、厚缘等即过关。</p>
             <h3>三维成品观察</h3>
             <p>拖动玉璧旋转，滚轮缩放。聚焦玉璧后也可用方向键转动。</p>
-            <h3>文物知识</h3>
-            <p>顶部「文物知识」页有知识卡和小测，答题有解析、可重做。</p>
+            <h3>文物知识与案卷</h3>
+            <p>在「文物知识」页可以直接跳到小测。要记入案卷，请先选「观察分区」，再写下观察或推测并保存。</p>
           </div>
         </Modal>
       )}

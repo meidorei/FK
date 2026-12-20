@@ -254,6 +254,8 @@
 
 /* Keep the camera stable. Extra-tall content scrolls with the map, never behind it. */
 .nh-workbook {
+  --slate-line: #4d6055;
+  --slate-muted: #bbcabd;
   --inset: clamp(16px, 1.5vw, 24px);
   display: grid;
   min-width: 0;
@@ -261,10 +263,10 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #95a696 transparent;
-  color: #233d33;
-  background: #f1f0e5;
-  border-top: 3px solid #c1a276;
-  color-scheme: light;
+  color: var(--ivory);
+  background: var(--panel);
+  border-top: 3px solid var(--copper);
+  box-shadow: inset 0 0 0 1px var(--slate-line);
 }
 .nh-handboard {
   min-width: 0;
@@ -287,8 +289,8 @@
 .nh-check-heading {
   justify-content: space-between;
   padding: 11px var(--inset);
-  background: #e3e8dc;
-  border-bottom: 1px solid #c6d0c1;
+  background: #28352d;
+  border-bottom: 1px solid var(--slate-line);
 }
 .nh-check-heading > span {
   font: 650 16px/1.4 var(--serif);
@@ -297,14 +299,14 @@
 .nh-check-toggle {
   min-height: 36px;
   padding: 5px 10px;
-  border: 1px solid #99afa1;
+  border: 1px solid #789481;
   border-radius: 4px;
-  background: #f1f3e9;
-  color: #244c3f;
+  background: var(--surface);
+  color: var(--ivory);
   font: 600 13px/1.4 var(--sans);
 }
 .nh-check-toggle small {
-  color: #486456;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 400;
   white-space: nowrap;
@@ -312,8 +314,8 @@
 }
 .nh-check-toggle:hover,
 .nh-check-toggle[aria-expanded='true'] {
-  background: #d2dfd2;
-  border-color: #6c8c7f;
+  background: #35463b;
+  border-color: #89b697;
 }
 .nh-check-toggle[aria-expanded='true'] svg {
   transform: rotate(180deg);
@@ -329,18 +331,18 @@
   flex-wrap: wrap;
   margin-bottom: 10px;
   padding: 5px 6px 5px 10px;
-  border-left: 3px solid #457466;
-  background: #e0e8db;
-  color: #244639;
+  border-left: 3px solid #89b697;
+  background: var(--done-bg);
+  color: var(--ivory);
   font: 14px/1.5 var(--sans);
 }
 .nh-scene-return .nh-small {
   min-height: 36px;
-  color: #fff9e8;
-  background: #2e5b4b;
+  color: var(--action-ink);
+  background: var(--action);
 }
 .nh-repeat {
-  color: #35483f;
+  color: var(--slate-muted);
   font: 13px/1.6 var(--sans);
 }
 .nh-repeat table {
@@ -351,7 +353,7 @@
 }
 .nh-repeat :is(th, td) {
   padding: 3px 6px;
-  border-bottom: 1px solid #b6bfae;
+  border-bottom: 1px solid var(--slate-line);
   text-align: right;
 }
 .nh-repeat tr > th:first-child {
@@ -361,12 +363,12 @@
   font-family: var(--mono);
 }
 .nh-repeat [data-larger="true"] {
-  color: #693b13;
-  background: #f1ddb5;
+  color: var(--copper);
+  background: var(--tool-active);
   font-weight: bold;
 }
 .nh-step-line {
-  color: #406957;
+  color: var(--copper);
   margin-bottom: 7px;
 }
 .nh-handboard .nh-step-line h2 {
@@ -379,7 +381,7 @@
 }
 .nh-step-line small {
   margin-left: auto;
-  color: #526756;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 .nh-step-line h2::after {
@@ -389,12 +391,12 @@
 .nh-handboard .nh-task-title {
   font: 650 clamp(21px, 1.7vw, 26px)/1.36 var(--serif);
   margin: 0 0 8px;
-  color: #183c32;
+  color: var(--ivory);
 }
 .nh-handboard .nh-lesson p {
   font: 15px/1.75 var(--sans);
   margin: 0;
-  color: #35483f;
+  color: var(--slate-muted);
   text-wrap: pretty;
 }
 .nh-step-tools:not([hidden]) {
@@ -408,8 +410,8 @@
   width: 100%;
 }
 .nh-handboard .nh-next-task {
-  background: #2e5b4b;
-  color: #fff9e8;
+  background: var(--action);
+  color: var(--action-ink);
 }
 .nh-dive .nh-feedback,
 .nh-dive .nh-entry-record {
@@ -421,22 +423,23 @@
 .nh-handboard .nh-feedback {
   padding: 10px 12px;
   border-radius: 3px;
-  color: #594526;
-  background: #eae1c9;
+  color: #f2d1a2;
+  background: var(--tool-active);
+  border-inline-start: 2px solid var(--copper);
 }
 .nh-feedback .nh-small {
   flex: none;
   align-self: center;
   margin-left: auto;
   border-color: #8b7b58;
-  background: #fff7de;
-  color: #4a391d;
+  background: var(--action);
+  color: var(--action-ink);
   padding-inline: 8px;
 }
 .nh-handboard .nh-entry-record {
   padding-top: 10px;
-  border-top: 1px solid #cdd2c5;
-  color: #456252;
+  border-top: 1px solid var(--slate-line);
+  color: var(--slate-muted);
   font-size: 13px;
 }
 .nh-step-tools p svg {
@@ -472,7 +475,7 @@
   list-style: none;
   padding: 0 5px 0 0;
   margin: 14px calc(var(--inset) - 6px) 12px;
-  border-block: 1px solid #bec9b8;
+  border-block: 1px solid var(--slate-line);
 }
 .nh-checklist button {
   display: grid;
@@ -481,19 +484,19 @@
   width: 100%;
   gap: 3px 6px;
   padding: 8px 9px;
-  color: #263f33;
-  border-bottom: 1px solid #d0d6c7;
+  color: var(--ivory);
+  border-bottom: 1px solid var(--slate-line);
   font: 14px/1.4 var(--sans);
   text-align: start;
 }
 .nh-checklist button:hover,
 .nh-checklist button:focus-visible {
-  background: #e4e9db;
+  background: #35463b;
   outline-offset: -3px;
 }
 .nh-checklist button[aria-current='true'] {
-  background: #d7e4d5;
-  box-shadow: inset 3px 0 #48755f;
+  background: var(--tool-active);
+  box-shadow: inset 3px 0 var(--copper);
 }
 .nh-choice-name {
   font-weight: 650;
@@ -501,19 +504,19 @@
 .nh-choice-brief {
   grid-column: 1 / -1;
   font-size: 13px;
-  color: #4c6053;
+  color: var(--slate-muted);
 }
 .nh-checklist [data-complete='true'] small {
-  color: #315d42;
+  color: var(--done-ink);
 }
 .nh-checklist small {
-  color: #586c5b;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 .nh-map-page {
   padding: 12px var(--inset) 16px;
-  border-top: 1px solid #c5cfc0;
-  background: #e9ecdf;
+  border-top: 1px solid var(--slate-line);
+  background: var(--surface);
 }
 .nh-map-caption {
   justify-content: space-between;
@@ -524,12 +527,12 @@
 }
 .nh-map-caption span {
   font-size: 12px;
-  color: #476255;
+  color: var(--slate-muted);
 }
 .nh-map-caption i {
   width: 11px;
   height: 11px;
-  background: #145752;
+  background: var(--done-ink);
   clip-path: polygon(0 0, 100% 50%, 0 100%, 22% 50%);
 }
 .nh-dive-plan {
@@ -601,11 +604,11 @@
 }
 .nh-provenance {
   display: block;
-  color: #5f6756;
+  color: var(--slate-muted);
   font: 12px/1.65 var(--sans);
 }
 .nh-provenance a {
-  color: #285b4b;
+  color: var(--done-ink);
   text-decoration: underline;
 }
 .nh-handle {
@@ -832,18 +835,18 @@
   grid-template-columns: 1fr 62%;
   align-items: center;
   gap: 8px;
-  border-top: 1px solid #b7bca9;
+  border-top: 1px solid var(--slate-line);
   padding-top: 9px;
   margin: 0;
 }
 .nh-comparison figcaption {
   font: 600 14px/1.55 var(--sans);
-  color: #365546;
+  color: var(--ivory);
 }
 .nh-comparison small {
   display: block;
   font: 13px/1.7 var(--sans);
-  color: #576958;
+  color: var(--slate-muted);
 }
 .nh-handboard .nh-comparison :is(img, svg) {
   max-height: 144px;
@@ -854,7 +857,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
-  background: #d8e0cf;
+  background: var(--done-bg);
   font: 12px var(--sans);
   padding: 8px;
 }
@@ -862,7 +865,7 @@
   font: 600 14px var(--mono);
 }
 .nh-reading strong {
-  color: #13583d;
+  color: var(--done-ink);
   font-size: 13px;
 }
 .nh-adjust {
@@ -891,12 +894,12 @@
   white-space: nowrap;
 }
 .nh-slate-tools .nh-save-drawing {
-  background: #365848;
-  color: #f5f2de;
+  background: var(--action);
+  color: var(--action-ink);
 }
 .nh-trace-progress {
   width: 100%;
-  color: #47604e;
+  color: var(--slate-muted);
   font: 13px/1.55 var(--sans);
   font-variant-numeric: tabular-nums;
 }
@@ -910,15 +913,15 @@
   width: 100%;
   height: 5px;
   margin: 4px 0 6px;
-  accent-color: #416856;
+  accent-color: var(--done-ink);
   border: 0;
-  background: #d5dacb;
+  background: var(--slate-line);
 }
 .nh-trace-progress progress::-webkit-progress-bar {
-  background: #d5dacb;
+  background: var(--slate-line);
 }
 .nh-trace-progress progress::-webkit-progress-value {
-  background: #416856;
+  background: var(--done-ink);
 }
 .nh-slate-options {
   display: flex;
@@ -929,7 +932,7 @@
   border: 0;
   padding: 0;
   margin: 0;
-  color: #304a37;
+  color: var(--ivory);
 }
 .nh-slate-options legend {
   font: 600 13px/1.5 var(--sans);
@@ -944,7 +947,7 @@
   font: 13px/1.4 var(--sans);
 }
 .nh-slate-options input {
-  accent-color: #496b51;
+  accent-color: var(--copper);
 }
 .nh-handover label {
   display: grid;
@@ -952,8 +955,10 @@
   font-size: 13px;
 }
 .nh-handover textarea {
-  background: #f5f3e7;
-  color: #263b2f;
+  color-scheme: light;
+  background: var(--paper-input);
+  color: var(--paper-ink);
+  caret-color: var(--paper-ink);
   border: 1px solid #a4af9e;
   border-radius: 2px;
   padding: 5px;
@@ -969,29 +974,29 @@
   resize: vertical;
 }
 .nh-handboard .nh-primary {
-  background: #365848;
-  color: #f5f2de;
+  background: var(--action);
+  color: var(--action-ink);
 }
-.nh-handboard .nh-primary:hover,
+.nh-handboard .nh-primary:hover:not(:disabled),
 .nh-handboard .nh-next-task:hover,
 .nh-slate-tools .nh-save-drawing:hover:not(:disabled) {
-  background: #234537;
+  background: var(--action-hover);
 }
 .nh-handboard .nh-small[aria-pressed='true'] {
-  background: #d7e5d5;
-  color: #204c39;
-  box-shadow: inset 0 0 0 1px #476c56;
-  border-color: #476c56;
+  background: var(--done-bg);
+  color: var(--done-ink);
+  box-shadow: inset 0 0 0 1px #89b697;
+  border-color: #89b697;
   font-weight: 650;
 }
 .nh-slate-tools .nh-small:disabled {
-  color: #61695e;
-  background: #e2e3da;
-  border-color: #bdc3b7;
+  color: #9ba295;
+  background: var(--surface);
+  border-color: var(--slate-line);
   cursor: default;
 }
 .nh-quiet {
-  color: #536752;
+  color: var(--slate-muted);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-size: 12px;
