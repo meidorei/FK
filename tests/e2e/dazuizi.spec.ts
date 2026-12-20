@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openDirectory } from './case-catalog'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { floorPoint } from '../../src/dazuizi/geometry'
@@ -33,7 +34,7 @@ for (const [width, height, software] of [
     page.on('pageerror', (e) => errors.push(e.message))
     if (software) await page.addInitScript(withoutGpu)
     await page.setViewportSize({ width, height })
-    await page.goto('/')
+    await openDirectory(page)
     await page.getByRole('link', { name: /第二探方.*大嘴子聚落调查/ }).click()
     await expect(page).toHaveURL('/?case=dazuizi#intro')
     await page.getByRole('link', { name: '进入第二探方' }).click()

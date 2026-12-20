@@ -48,7 +48,10 @@ export function SiteHome({ cases, onShowCover }: { cases: readonly CaseId[]; onS
         <div className="wrap">
           <SiteBrand />
           {onShowCover && (
-            <button type="button" className="portal-cover-link" onClick={onShowCover}>{coverConfig.backToCover}</button>
+            <button type="button" className="guide-link" onClick={onShowCover}>
+              <Icon name="arrow" size={17} style={{ transform: 'rotate(180deg)' }} />
+              {coverConfig.backToCover}
+            </button>
           )}
         </div>
       </header>
@@ -79,7 +82,7 @@ export function SiteHome({ cases, onShowCover }: { cases: readonly CaseId[]; onS
                   <p className="portal-context">{entry.context}</p>
                   <h1>{entry.headline}</h1>
                   <p className="portal-question">{entry.question}</p>
-                  <a className="portal-visit" href={overview(id)}>
+                  <a className="btn primary portal-visit" href={overview(id)}>
                     {'visit' in entry ? entry.visit : '查看探方概览'} <Icon name="arrow" size={19} />
                   </a>
                 </div>
@@ -110,6 +113,7 @@ export function SiteHome({ cases, onShowCover }: { cases: readonly CaseId[]; onS
                 const entry = caseCards[id]
                 return (
                   <a key={id} className="portal-entry" href={overview(id)} data-case={id}
+                    aria-current={i === index ? 'true' : undefined}
                     aria-labelledby={'entry-site-' + id + ' entry-title-' + id}
                     aria-describedby={'entry-summary-' + id}>
                     <span className="portal-thumb">
@@ -121,7 +125,7 @@ export function SiteHome({ cases, onShowCover }: { cases: readonly CaseId[]; onS
                       <strong id={'entry-title-' + id}>{entry.title}</strong>
                       <span id={'entry-summary-' + id} className="portal-entry-summary">{entry.summary}</span>
                     </span>
-                    <span className="portal-entry-arrow"><Icon name="arrow" size={21} /></span>
+                    <span className="portal-entry-arrow"><Icon name="arrow" size={18} /></span>
                   </a>
                 )
               })}

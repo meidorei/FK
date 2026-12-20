@@ -337,7 +337,6 @@ export default function PaintGame({ onFinish }: { onFinish: (c: HTMLCanvasElemen
     }
     style.draw(ctx)
     ctx.restore()
-    setStrokes(999)
     setStyleId(style.id)
   }
   function randomStyle() {
@@ -347,39 +346,36 @@ export default function PaintGame({ onFinish }: { onFinish: (c: HTMLCanvasElemen
   const current = STYLES.find((s) => s.id === styleId)
 
   return (
-    <section className="lz-craft" aria-label="绘青花玩法" data-testid="bw-paint">
-      <div className="lz-craft-head">
-        <div>
-          <span className="lz-kicker">玩法 A</span>
-          <h2>绘青花</h2>
-          <p className="lz-sub">先挑一个传统样式套用（每种都有寓意），也可以在盘面按住拖拽、用分水调浓淡手绘补充。点“入窑烧成”后，下方 3D 瓷盘用你的纹样显示。</p>
+    <section className="lz-craft bw-studio" aria-label="绘青花玩法" data-testid="bw-paint">
+      <div className="bw-controls">
+        <h2>画笔分区</h2>
+        <div className="bw-paint-tools bw-layers" role="group" aria-label="画笔分区">
+          {LAYERS.map((l) => (
+            <button key={l.id} className="lz-zone" aria-pressed={layer === l.id} onClick={() => setLayer(l.id)}>
+              <b>{l.name}</b><span>{l.hint}</span>
+            </button>
+          ))}
         </div>
-      </div>
-
-      <div className="bw-paint-tools">
-        {LAYERS.map((l) => (
-          <button key={l.id} className={'lz-shape-zone' + (layer === l.id ? ' seen' : '')} onClick={() => setLayer(l.id)} title={l.hint}>
-            {layer === l.id ? '✓ ' : ''}{l.name}·{l.hint}
-          </button>
-        ))}
-      </div>
-      <div className="bw-paint-tools">
-        <span>样式</span>
-        {STYLES.map((s) => (
-          <button key={s.id} className={'lz-shape-zone' + (styleId === s.id ? ' seen' : '')} onClick={() => applyStyle(s, true)}>{s.name}</button>
-        ))}
-        <button className="lz-outline" onClick={randomStyle}>随机样式</button>
-      </div>
-      <div className="bw-paint-tools">
-        <span>分水浓淡</span>
-        <input type="range" min={1} max={5} step={1} value={density} onChange={(e) => setDensity(Number(e.target.value))} aria-label="分水浓淡" />
-        <span className="bw-swatch" style={{ background: COLORS[density - 1] }} />
-        <button className="lz-outline" onClick={baseline}>清空</button>
+        <div className="bw-paint-tools">
+          <span>分水浓淡</span>
+          <input type="range" min={1} max={5} step={1} value={density} onChange={(e) => setDensity(Number(e.target.value))} aria-label="分水浓淡" />
+          <span className="bw-swatch" style={{ background: COLORS[density - 1] }} />
+          <button className="lz-outline" onClick={baseline}>清空</button>
+        </div>
+        <h3>传统样式</h3>
+        <p className="lz-shape-hint">套用样式会重绘整盘。可先选样式，再手绘补充。</p>
+        <div className="bw-paint-tools" role="group" aria-label="传统样式">
+          {STYLES.map((s) => (
+            <button key={s.id} className="lz-zone" aria-pressed={styleId === s.id} onClick={() => applyStyle(s, true)}>{s.name}</button>
+          ))}
+          <button className="lz-outline" onClick={randomStyle}>随机样式</button>
+        </div>
+        {current && <p className="lz-zone-tip" role="status">{current.meaning}</p>}
       </div>
 
       <div className="bw-paint-stage">
         <canvas
-          ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bw-paint-canvas"
+          ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bw-paint-canvas" aria-label="青花瓷盘绘画区"
           onPointerDown={(e) => { setPainting(true); e.currentTarget.setPointerCapture(e.pointerId); paintAt(e.clientX, e.clientY) }}
           onPointerMove={(e) => { if (painting) paintAt(e.clientX, e.clientY) }}
           onPointerUp={() => setPainting(false)}
@@ -392,12 +388,8 @@ export default function PaintGame({ onFinish }: { onFinish: (c: HTMLCanvasElemen
         </svg>
       </div>
 
-      <p className="lz-shape-hint">
-        {current ? `样式：${current.name} — ${current.meaning}` : '选一个传统样式，或在盘面上手绘青花。'}
-      </p>
-
       <div className="bw-paint-actions">
-        <span className="lz-shape-hint">{strokes === 999 ? '已套用纹样，可继续手绘补充' : `已落笔 ${strokes} 下`}</span>
+        <span className="lz-shape-hint">{current && !strokes ? '已套用纹样，可继续手绘补充' : `已落笔 ${strokes} 下`}</span>
         <button className="lz-primary" onClick={() => { const cv = ref.current; if (cv) onFinish(cv) }}>入窑烧成 · 看 3D 瓷盘</button>
       </div>
     </section>

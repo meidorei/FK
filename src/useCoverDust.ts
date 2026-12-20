@@ -37,13 +37,13 @@ export function useCoverDust() {
       canvas!.width = Math.round(width * dpr)
       canvas!.height = Math.round(height * dpr)
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.max(90, Math.min(170, Math.round(width / 10)))
+      const count = Math.max(24, Math.min(90, Math.round(width / 18)))
       dust = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         r: 0.5 + Math.random() * 1.9,
         vx: (Math.random() - 0.5) * 0.18,
-        vy: 0.12 + Math.random() * 0.42,
+        vy: 0.04 + Math.random() * 0.1,
         phase: Math.random() * Math.PI * 2,
         sway: 6 + Math.random() * 10,
         alpha: 0.16 + Math.random() * 0.44,

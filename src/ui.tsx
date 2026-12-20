@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 import type { CaseData } from './case'
 import type { Action, Result, Run } from './investigation'
@@ -17,6 +17,11 @@ export type GameProps = {
   act: (a: Action) => Promise<void>
   go: (page: Page) => void
 }
+export function scrollToSection(id: string) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
+}
+
 export function Button({
   children,
   icon,
@@ -54,7 +59,8 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     label = useId()
-  useEffect(() => {
+  // 在弹窗移出 DOM 前关闭，让浏览器将焦点还给打开它的控件。
+  useLayoutEffect(() => {
     const d = ref.current
     if (!d) return
     d.showModal()

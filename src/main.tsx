@@ -1,9 +1,9 @@
+import './style.css'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { loadOpenCases, type CaseId } from './caseCatalog'
 import { CoverLanding } from './CoverLanding'
 import { hasEntered, isDeepLink, markEntered } from './coverSession'
-import './style.css'
 
 const root = createRoot(document.getElementById('root')!)
 
@@ -41,9 +41,12 @@ async function openSite() {
       }} />)
       window.scrollTo(0, 0)
     }
-    if (!isDeepLink(new URL(location.href), cases) && !hasEntered()) {
+    const linked = isDeepLink(new URL(location.href), cases)
+    if (!linked && !hasEntered()) {
       showCover()
     } else {
+      // 从书签进入也算到访，点站点标志或刷新旧链接时直接回目录。
+      if (linked) markEntered()
       showPage(cases, showCover)
     }
     window.addEventListener('hashchange', () => showPage(cases, showCover))

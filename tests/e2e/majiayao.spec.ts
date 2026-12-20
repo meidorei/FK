@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { withH690 } from './case-catalog'
+import { openDirectory, withH690 } from './case-catalog'
 import catalog from '../../public/cases/majiayao/case.json' with { type: 'json' }
 import { approachSeam, dragJoin, excavatedJournal, seedTable, visibleTable, savedJournal } from './majiayao-table'
 import { projectPoint } from '../../src/majiayao/table'
@@ -302,7 +302,7 @@ for (const width of [1366, 1440]) {
       (route) => route.abort('internetdisconnected'),
     )
     await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 })
-    await page.goto('/#home')
+    await openDirectory(page, '/#home')
     await page.getByRole('link', { name: /第一探方 · 马家窑/ }).click()
     const cover = page.getByRole('region', { name: '半山彩陶壶', exact: true })
     await expect(cover.getByRole('heading', { level: 1 })).toHaveText('半山彩陶壶')

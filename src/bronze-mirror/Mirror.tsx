@@ -1,36 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { CaseLayout, type CasePage } from '../CaseLayout'
+import { CaseOverview } from '../CaseOverview'
 import { useCaseLabel } from '../caseCatalog'
-import { Modal } from '../ui'
+import { Modal, scrollToSection } from '../ui'
 import { source, vessel, zones, zoneDesc } from './data'
 import PolishGame from './PolishGame'
 import MirrorViewer from './MirrorViewer'
+import { ArtifactArchive, ArtifactRecord, useArtifactJournal, type Journal } from '../liangzhu/ArtifactJournal'
 import Knowledge from '../liangzhu/Knowledge'
 import '../liangzhu/liangzhu.css'
 import '../blue-white-vase/bw.css'
 
 const KEY = 'tanfang-bronze-mirror-journal'
-const BASE = import.meta.env.BASE_URL
-type Entry = { zone: number | null; observation: string; inference: string; time: number }
 const PAGES = ['home', 'lab', 'knowledge', 'archive']
 
 function parsePage(): CasePage {
   const k = location.hash.slice(1)
   return (PAGES.includes(k) ? k : 'home') as CasePage
 }
-function load(): Entry[] {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return []
-    const d: unknown = JSON.parse(raw)
-    return Array.isArray(d) ? (d as Entry[]) : []
-  } catch { return [] }
-}
-function save(list: Entry[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(list)) } catch { /* 忽略 */ }
-}
 
-function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) => void }) {
+function Lab({ journal }: { journal: Journal }) {
   const label = useCaseLabel('bronze-mirror')
   const [mirror, setMirror] = useState<HTMLCanvasElement | null>(null)
   const liveRef = useRef<HTMLCanvasElement | null>(null)
@@ -39,14 +28,12 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
   const [seq, setSeq] = useState(0)
   const [side, setSide] = useState<'front' | 'back'>('back')
   const [zone, setZone] = useState<number | null>(1)
-  const [obs, setObs] = useState('')
-  const [inf, setInf] = useState('')
 
   function fire(c: HTMLCanvasElement) {
     setMirror(c)
     setSeq((s) => s + 1)
     setSide('back')
-    document.getElementById('bm-product')?.scrollIntoView({ behavior: 'smooth' })
+    scrollToSection('bm-product')
   }
   // 磨镜过程中实时把画布交给 3D 正面（没擦处暗、擦过处亮），版本号强制刷新；
   // mask=锈层画布（磨亮处透明），开摄像头时用它遮罩：只有磨亮处照得出人
@@ -60,14 +47,6 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
     const s = zones.find((x) => x.id === z)?.side ?? 'front'
     setSide(s)
   }
-  function addEntry() {
-    if (!obs.trim() && !inf.trim()) return
-    const next = [...journal, { zone, observation: obs.trim(), inference: inf.trim(), time: Date.now() }]
-    save(next)
-    onChange(next)
-    setObs(''); setInf('')
-  }
-
   return (
     <main className="wrap lz-main">
       <div className="lz-heading">
@@ -80,8 +59,8 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
         <section className="lz-stage" id="bm-product" aria-label="铜镜三维观察">
           <MirrorViewer mirror={mirror ?? liveRef.current} mask={maskRef.current} mirrorVer={liveVer} side={side} seq={seq} unlocked={!!mirror} onLive={() => setSide('front')} />
           <div className="bw-paint-tools">
-            <button className={'lz-shape-zone' + (side === 'front' ? ' seen' : '')} onClick={() => setSide('front')}>正面 · 镜面</button>
-            <button className={'lz-shape-zone' + (side === 'back' ? ' seen' : '')} onClick={() => setSide('back')}>背面 · 纹饰</button>
+            <button className="lz-zone" aria-pressed={side === 'front'} onClick={() => setSide('front')}>正面 · 镜面</button>
+            <button className="lz-zone" aria-pressed={side === 'back'} onClick={() => setSide('back')}>背面 · 纹饰</button>
           </div>
           <p className="lz-photo-desc">{zone ? zoneDesc[zone] : '拖拽旋转、滚轮缩放，正/背面可切换。'}</p>
           <p className="lz-note">{vessel.note} · {source.scale} · 实物参照：克利夫兰艺术博物馆 1995.298（CC0）</p>
@@ -92,61 +71,19 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
             {zone !== null && <p className="lz-zone-tip">{zoneDesc[zone]}</p>}
             <div className="lz-zones">
               {zones.map((z) => (
-                <button key={z.id} className={'lz-zone' + (zone === z.id ? ' active' : '')} onClick={() => pick(z.id)}>
+                <button key={z.id} className={'lz-zone' + (zone === z.id ? ' active' : '')} aria-pressed={zone === z.id} onClick={() => pick(z.id)}>
                   {z.name}
                 </button>
               ))}
             </div>
           </section>
-          <section className="lz-block">
-            <h2>记录（观察 / 推测分开）</h2>
-            <label className="lz-field">
-              <span>观察：你看到什么</span>
-              <textarea value={obs} onChange={(e) => setObs(e.target.value)} rows={2} placeholder="如：背面有 TLV 框线与乳丁" />
-            </label>
-            <label className="lz-field">
-              <span>推测：你怎么解释</span>
-              <textarea value={inf} onChange={(e) => setInf(e.target.value)} rows={2} placeholder="如：象征天地秩序或辟邪" />
-            </label>
-            <button className="lz-primary" onClick={addEntry}>保存记录（{journal.length}）</button>
-          </section>
+          <ArtifactRecord
+            journal={journal}
+            zone={zone}
+            observationHint="如：背面有 TLV 框线与乳丁"
+            inferenceHint="如：象征天地秩序或辟邪"
+          />
         </aside>
-      </div>
-    </main>
-  )
-}
-
-function Archive({ journal }: { journal: Entry[] }) {
-  const label = useCaseLabel('bronze-mirror')
-  const zoneName = (id: number | null) => (id ? zones.find((z) => z.id === id)?.name ?? '—' : '整体')
-  return (
-    <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 观察案卷</span>
-        <h1>中国铜镜 · 观察案卷</h1>
-        <button className="lz-outline" onClick={() => window.print()}>打印案卷</button>
-      </div>
-      <div className="lz-paper">
-        <header>
-          <div><small>田野记录 · 教学模拟</small><h2>观察与推测记录</h2></div>
-          <span>{journal.length} 条</span>
-        </header>
-        {journal.length === 0 ? (
-          <p className="lz-empty">还没有记录。回到「磨镜」，看铜镜后写下你的判断。</p>
-        ) : (
-          <table>
-            <thead><tr><th>部位</th><th>观察</th><th>推测</th></tr></thead>
-            <tbody>
-              {journal.map((e, i) => (
-                <tr key={i}><td>{zoneName(e.zone)}</td><td>{e.observation || '—'}</td><td>{e.inference || '—'}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        <div className="lz-source">
-          {source.note} 来源：{source.museum}；实物参照：1995.298（CC0）。{' '}
-          <a href={source.url} target="_blank" rel="noreferrer">馆藏记录 ↗</a>
-        </div>
       </div>
     </main>
   )
@@ -155,7 +92,7 @@ function Archive({ journal }: { journal: Entry[] }) {
 export default function Mirror() {
   const label = useCaseLabel('bronze-mirror')
   const [page, setPage] = useState<CasePage>(parsePage)
-  const [journal, setJournal] = useState<Entry[]>(() => load())
+  const journal = useArtifactJournal(KEY)
   const [modal, setModal] = useState<'manual' | 'credit' | null>(null)
 
   useEffect(() => {
@@ -167,39 +104,33 @@ export default function Mirror() {
   return (
     <CaseLayout id="bronze-mirror" page={page} onManual={() => setModal('manual')} onCredit={() => setModal('credit')}>
       {page === 'lab' ? (
-        <Lab journal={journal} onChange={setJournal} />
+        <Lab journal={journal} />
       ) : page === 'knowledge' ? (
         <Knowledge caseId="bronze-mirror" />
       ) : page === 'archive' ? (
-        <Archive journal={journal} />
+        <ArtifactArchive id="bronze-mirror" journal={journal} zones={zones}>
+          {source.note} 来源：{source.museum}；实物参照：1995.298（CC0）。{' '}
+          <a href={source.url} target="_blank" rel="noreferrer">馆藏记录 ↗</a>
+        </ArtifactArchive>
       ) : (
-        <main className="wrap lz-main lz-home">
-          <section className="lz-hero">
-            <div className="lz-hero-copy">
-              <span className="lz-kicker">{label} / 汉代 · 铜镜</span>
-              <h1>中国铜镜</h1>
+        <CaseOverview
+          variant="artifact"
+          id="bronze-mirror"
+          context="汉代 · 铜镜"
+          actionText="开始磨镜"
+          introduction={
+            <>
               <h2>以铜为镜，可以正衣冠</h2>
               <p>铜镜正面磨光可照容，背面铸纹饰与铭文。亲手“磨”一面镜，再翻看它的钮、TLV 纹与吉语铭文。</p>
-              <div className="lz-hero-actions">
-                <a className="lz-primary" href="#lab">开始磨镜</a>
-                <a className="lz-text" href="#knowledge">文物知识</a>
-                <a className="lz-text" href="#archive">查看案卷</a>
-              </div>
-            </div>
-            <div className="lz-hero-art">
-              <img src={`${BASE}cases/bronze-mirror/cover.jpg`} alt="中国铜镜实物" />
-            </div>
-          </section>
-          <div className="lz-facts">
-            {[
-              ['器物年代', vessel.period],
-              ['形制', '圆盘 · 正面照容 / 背面纹饰'],
-              ['纹饰', '多乳丁 TLV 纹'],
-              ['体验时长', '约 8 分钟'],
-            ].map(([k, v]) => (
-              <div key={k}><small>{k}</small><b>{v}</b></div>
-            ))}
-          </div>
+            </>
+          }
+          facts={[
+            ['器物年代', vessel.period],
+            ['形制', '圆盘 · 正面照容 / 背面纹饰'],
+            ['纹饰', '多乳丁 TLV 纹'],
+            ['体验时长', '约 8 分钟'],
+          ]}
+        >
           <section className="case-reading" aria-label="铜镜">
             <div>
               <h2>两面各有用处</h2>
@@ -210,7 +141,7 @@ export default function Mirror() {
               <p>铜镜久放会生锈发暗，需要常打磨才亮。{source.note}</p>
             </div>
           </section>
-        </main>
+        </CaseOverview>
       )}
       {modal === 'manual' && (
         <Modal title="中国铜镜操作手册" onClose={() => setModal(null)}>

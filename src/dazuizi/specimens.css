@@ -1,10 +1,5 @@
-.dz-main:has(.specimen-lab),
-.dz-main:has(.survey-archive) {
-  width: min(93%, 1536px);
-}
-.specimen-lab,
-.survey-archive {
-  padding-top: 25px;
+.specimen-lab {
+  padding-top: var(--page-gap);
 }
 .specimen-layout {
   display: grid;
@@ -496,11 +491,8 @@
 }
 .archive-evidence,
 .archive-legacy {
-  background: #eeeadd;
   color: #3d4935;
-  border: 1px solid #bbbda9;
-  border-radius: 3px;
-  padding: 16px 22px;
+  padding: clamp(18px, 1.8vw, 28px);
   margin: 0 0 14px;
 }
 .dz-main .archive-evidence h2,

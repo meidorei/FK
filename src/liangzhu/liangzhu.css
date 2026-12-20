@@ -1,794 +1,411 @@
-/* 良渚玉琮案例样式（极简、与全站一致） */
-.lz-app .lz-main {
-  padding: 28px 0 64px;
+/* 玉璧、瓷盘和铜镜共用的工艺、知识和记录纸面。 */
+.lz-app:not(.page-home) {
+  background: #f2ead6;
 }
-.lz-kicker {
-  display: inline-block;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: #8a6a2f;
+.lz-main {
+  color-scheme: light;
+  color: var(--paper-ink);
+  --action: #825b20;
+  --action-hover: #674515;
+  --action-ink: #fffdf7;
+  --focus: #805216;
+  accent-color: var(--action);
+  padding: var(--page-gap) 0 44px;
 }
-.lz-heading {
-  margin: 4px 0 20px;
+.lz-main .lz-kicker {
+  font: var(--label)/1.6 var(--mono), var(--sans);
+  letter-spacing: .09em;
+  color: var(--paper-link);
 }
+.lz-heading { margin-bottom: 20px; }
 .lz-heading h1 {
-  margin: 6px 0 8px;
+  font-size: var(--work-title);
+  line-height: 1.3;
+  letter-spacing: .035em;
+  margin: 5px 0 8px;
 }
 .lz-sub {
-  color: #5a5140;
-}
-.lz-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
-  gap: 20px;
-  align-items: start;
-}
-.lz-stage {
-  background: #f4efe2;
-  border: 1px solid #e2d7bd;
-  border-radius: 12px;
-  padding: 12px;
-}
-.lz-viewer {
-  position: relative;
-}
-.lz-canvas {
-  width: 100%;
-  height: min(58vh, 520px);
-  display: block;
-  border-radius: 8px;
-  background: radial-gradient(circle at 50% 42%, #fbf7ec 0%, #eee5cf 72%);
-  touch-action: none;
-  cursor: grab;
-}
-.lz-canvas:focus-visible {
-  outline: 2px solid #b98a2e;
-  outline-offset: 2px;
-}
-.lz-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 10px;
-  font-size: 13px;
-  color: #6b604a;
-  flex-wrap: wrap;
-}
-.lz-tools button {
-  margin-left: auto;
-}
-.lz-tools button,
-.lz-step-nav button,
-.lz-outline {
-  border: 1px solid #cbb98d;
-  background: #fffdf7;
-  color: #6b4f1d;
-  border-radius: 8px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.lz-tools button + button {
-  margin-left: 0;
-}
-.lz-note {
-  margin: 8px 2px 0;
-  font-size: 12px;
-  color: #8a7c5c;
-}
-.lz-side {
-  display: grid;
-  gap: 14px;
-}
-.lz-block {
-  background: #fffdf7;
-  border: 1px solid #e6dcc2;
-  border-radius: 12px;
-  padding: 14px;
-}
-.lz-block h2 {
+  color: #3f382a;
   font-size: 15px;
-  margin: 0 0 10px;
+  text-wrap: pretty;
 }
-.lz-zones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.lz-zone {
-  text-align: left;
-  border: 1px solid #ddceac;
-  background: #fbf7ec;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 12.5px;
-  cursor: pointer;
-  line-height: 1.3;
-}
-.lz-zone.active {
-  border-color: #b98a2e;
-  background: #f3e3b8;
-  font-weight: 600;
-}
-.lz-steps {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.lz-step {
-  border: 1px solid #ddceac;
-  background: #fbf7ec;
-  border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-.lz-step b {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  line-height: 16px;
-  text-align: center;
-  border-radius: 50%;
-  background: #e2d2a8;
-  margin-right: 5px;
-  font-size: 11px;
-}
-.lz-step.done {
-  color: #7a8a5a;
-}
-.lz-step.active {
-  border-color: #b98a2e;
-  background: #f3e3b8;
-  font-weight: 600;
-}
-.lz-points {
-  margin: 10px 0 8px;
-  padding-left: 18px;
-  font-size: 13px;
-  color: #5a5140;
-}
-.lz-points li {
-  margin: 3px 0;
-}
-.lz-step-nav {
-  display: flex;
-  gap: 8px;
-}
-.lz-step-nav button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.lz-field {
-  display: block;
-  margin-bottom: 9px;
-  font-size: 12.5px;
-  color: #6b604a;
-}
-.lz-field span {
-  display: block;
-  margin-bottom: 4px;
-}
-.lz-field textarea {
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-  border: 1px solid #ddceac;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font: inherit;
-  background: #fffef9;
-  color: #3a3526;
-  caret-color: #3a3526;
-}
-.lz-field textarea::placeholder {
-  color: #9a8f78;
-}
-.lz-primary {
-  display: inline-block;
-  background: #8a6320;
-  color: #fff;
-  border: none;
-  border-radius: 9px;
-  padding: 9px 16px;
-  font: inherit;
-  cursor: pointer;
-}
-.lz-text {
-  color: #8a6320;
-  text-decoration: underline;
-}
-/* 概览的色块向外延伸，保留三件器物原有的栏宽、图片高度与文字起点。 */
-.lz-app.page-home {
-  --frame-inset: clamp(10px, 1.6vw, 23px);
-}
-.lz-hero,
-.lz-facts {
-  position: relative;
-  isolation: isolate;
-}
-.lz-hero::before,
-.lz-facts::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(-1 * var(--frame-inset));
-  border: 1px solid var(--rule);
-  background: var(--overview-surface);
-}
-.lz-hero {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 24px;
-  align-items: center;
-  padding: 22px 0 30px;
-}
-.lz-hero-copy h1 {
-  /* 保留原来 30–46px 标题的行框高度。 */
-  line-height: clamp(48px, 8vw, 73.6px);
-  margin: 8px 0 4px;
-}
-.lz-main .lz-hero-copy h2 {
-  font-size: 18px;
-  color: var(--ivory);
-  margin: 0 0 12px;
-}
-.lz-hero-copy p {
-  max-width: 34em;
-  line-height: 1.75;
-  color: #cec5b3;
-}
-.lz-hero-actions {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin-top: 16px;
-}
-.lz-hero-actions .lz-primary {
-  background: #d6ac7e;
-  box-shadow: inset 0 0 0 1px #dfb98a;
-  color: #251c13;
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 1.6rem;
-  padding-inline: 20px;
-}
-.lz-hero-actions .lz-text {
-  min-width: 4rem;
-  line-height: 1.6rem;
-  color: var(--brass);
-  font-size: 13px;
-  text-decoration: none;
-}
-.lz-hero-actions .lz-text:hover {
-  text-decoration: underline;
-}
-.lz-hero-art {
-  position: relative;
-  height: 240px;
-  overflow: hidden;
-}
-.lz-facts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  padding: 18px 0;
-  border-block: 1px solid transparent;
-}
-.lz-facts::before {
-  bottom: -1px;
-  border-top: 0;
-  background: #25261e;
-}
-.lz-facts > div {
-  position: relative;
-}
-.lz-facts > div + div::before {
-  content: '';
-  position: absolute;
-  inset: -18px auto -18px calc(-1 * var(--frame-inset));
-  border-left: 1px solid #424236;
-}
-.lz-facts small {
-  display: block;
-  line-height: 1.2rem;
-  margin-bottom: 4px;
-}
-.lz-paper {
+.lz-main :is(h1, h2, h3, h4) { color: #241f14; }
+.lz-main h2 { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.45; }
+.lz-main h3 { font-size: 19px; }
+.lz-main :is(.lz-craft, .lz-shape, .lz-stage, .lz-side, .lz-card, .lz-paper, .lz-quiz) {
   background: #fffdf7;
-  border: 1px solid #e6dcc2;
-  border-radius: 12px;
-  padding: 18px;
-  margin-top: 10px;
+  border: 1px solid #d6c7a8;
+  border-radius: var(--radius);
 }
-.lz-paper header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 12px;
-}
-.lz-paper table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-.lz-paper th,
-.lz-paper td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid #eee5cf;
-  vertical-align: top;
-}
-.lz-paper th {
-  color: #8a6a2f;
-  font-weight: 600;
-}
-.lz-empty {
-  color: #8a7c5c;
-}
-.lz-source {
-  margin-top: 14px;
-  font-size: 12px;
-  color: #8a7c5c;
-}
-.lz-manual h3 {
-  margin: 14px 0 4px;
-}
-@media (max-width: 900px) {
-  .lz-grid,
-  .lz-hero {
-    grid-template-columns: 1fr;
-  }
-  .lz-facts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .lz-app .lz-facts b {
-    font-size: 14px;
-  }
-  .lz-facts > div:nth-child(odd)::before {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lz-canvas {
-    cursor: default;
-  }
-}/* 玩法 A 琢玉成器 */
-.lz-craft {
-  background: #fffdf7;
-  border: 1px solid #e6dcc2;
-  border-radius: 12px;
-  padding: 16px;
+.lz-main :is(.lz-craft, .lz-shape, .lz-quiz) {
+  padding: clamp(16px, 1.8vw, 28px);
   margin-bottom: 20px;
 }
-.lz-craft-head {
+.lz-outline,
+.lz-step-nav button,
+.lz-zone,
+.lz-shape-zone,
+.lz-step,
+.lz-opt,
+.lz-q-opt {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid #c3ad7e;
+  background: var(--paper-input);
+  color: var(--paper-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  transition: border-color .16s, background-color .16s;
+}
+.lz-outline, .lz-step-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--paper-link);
+}
+.lz-main button:disabled { opacity: .6; }
+:where(.lz-outline, .lz-step-nav button, .lz-zone, .lz-shape-zone, .lz-step, .lz-opt):enabled:hover,
+.lz-q-opt:has(input:enabled):hover {
+  border-color: #936320;
+  background-color: #faf3df;
+}
+.lz-zone.active,
+.lz-step.active,
+.lz-q-opt.chosen {
+  border-color: #8a5f14;
+  background: #f7edd2;
+  color: #442e0c;
+  box-shadow: inset 0 0 0 1px #b98a2e;
+  font-weight: 600;
+}
+.lz-note,
+.lz-source,
+.lz-shape-hint {
+  margin-top: 10px;
+  color: #4a4232;
+  font-size: var(--label);
+  line-height: 1.7;
+}
+.lz-craft-head,
+.lz-quiz-head,
+.lz-paper header,
+.page-archive .lz-heading {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
   gap: 12px;
 }
-.lz-craft-head h2 {
-  margin: 2px 0 4px;
+.page-archive .lz-heading, .lz-quiz-head { flex-wrap: wrap; }
+.lz-craft-head { align-items: start; }
+.lz-craft-head > button { flex: none; }
+.lz-craft-head h2 { margin: 3px 0 6px; }
+.lz-score, .lz-shape-progress {
+  color: var(--paper-link);
+  font-weight: 600;
+  white-space: nowrap;
 }
-.lz-craft-steps {
-  display: flex;
-  flex-wrap: wrap;
+
+/* 磨制工序和形制观察 */
+.lz-craft-steps,
+.lz-shape-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   list-style: none;
   padding: 0;
-  margin: 12px 0 16px;
+  margin: 18px 0;
 }
 .lz-craft-step {
   display: flex;
   align-items: center;
-  gap: 6px;
-  border: 1px solid #ddceac;
-  background: #fbf7ec;
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 13px;
-  color: #6b604a;
+  gap: 9px;
+  padding: 9px;
+  font-size: 14px;
+  border-bottom: 2px solid var(--paper-line);
 }
-.lz-craft-step b {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  line-height: 18px;
-  text-align: center;
+.lz-step b, .lz-craft-step b {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
-  background: #e2d2a8;
-  font-size: 11px;
+  background: #eee4c8;
+  color: #4c3a14;
+  font: 600 var(--label) var(--mono), var(--sans);
+  flex: none;
 }
 .lz-craft-step.active {
-  border-color: #b98a2e;
-  background: #f3e3b8;
-  color: #5a4415;
+  background: #f6e8c5;
+  color: #3a2a05;
   font-weight: 600;
+  border-color: var(--action);
 }
-.lz-craft-step.done {
-  color: #6b7a45;
-  background: #eef1df;
-  border-color: #c7d1a8;
+.lz-craft-step.active b {
+  background: var(--action);
+  color: white;
 }
-.lz-craft-card h3 {
-  margin: 0 0 6px;
-}
-.lz-craft-prompt {
-  color: #4c4636;
-  margin: 0 0 12px;
-}
-.lz-opts {
-  display: grid;
-  gap: 8px;
-}
-.lz-opt {
-  text-align: left;
-  border: 1px solid #ddceac;
-  background: #fffef9;
-  border-radius: 9px;
-  padding: 10px 13px;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-}
-.lz-opt:hover {
-  border-color: #b98a2e;
-  background: #faf3df;
-}
-.lz-craft-msg {
-  margin: 12px 0 0;
-  padding: 9px 12px;
-  border-radius: 8px;
-  font-size: 13.5px;
-}
-.lz-craft-msg.ok {
-  background: #eef4e2;
+.lz-step.done, .lz-craft-step.done {
   color: #4d5f2a;
-  border: 1px solid #cfdcb0;
+  background: #eef1df;
+  border-color: #a6b18a;
 }
-.lz-craft-msg.bad {
+.lz-craft-prompt { margin: 4px 0 12px; }
+.lz-opts { display: grid; gap: 8px; }
+.lz-opt { min-height: 46px; font-size: 15px; }
+.lz-craft-msg,
+.lz-zone-tip {
+  margin-top: 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-left: 2px solid;
+}
+.lz-craft-msg.ok, .lz-shape-zone.seen, .lz-q-opt.right {
+  color: #35541e;
+  background: #eef4e2;
+  border-color: #7a9a4a;
+}
+.lz-craft-msg.bad, .lz-q-opt.wrong {
+  color: #843c1d;
   background: #fbeee6;
-  color: #8a4a2a;
-  border: 1px solid #e7c9b6;
+  border-color: #c0704a;
 }
-.lz-craft-done {
+.lz-craft-done, .lz-shape-done {
   background: #f7f2e4;
-  border: 1px dashed #cbb98d;
-  border-radius: 10px;
+  border-left: 3px solid #6f8542;
   padding: 16px;
 }
-.lz-craft-done h3 {
-  margin: 0 0 6px;
-  color: #6b4f1d;
-}/* 成品观察：真实实物照片 */
-.lz-photo-wrap {
-  position: relative;
+.lz-craft-done p, .lz-shape-done p { margin: 6px 0 14px; }
+.lz-shape-done { margin-top: 14px; }
+
+/* 成品、分区与观察记录 */
+.lz-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, .9fr);
+  gap: 20px;
+  align-items: start;
 }
-.lz-photo {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  overflow: hidden;
+/* 磨璧的题目和观察分区共用同一件器物。较宽的屏幕保留左侧模型。 */
+.lz-jade > .lz-craft, .lz-jade > .lz-shape { margin-bottom: 0; }
+.lz-shape-detail { margin-top: 12px; font-size: 14px; color: var(--paper-link); }
+@media (min-width: 901px) {
+  .lz-jade { grid-template-columns: minmax(0, 1.12fr) minmax(408px, 1fr); }
+  .lz-jade > .lz-stage {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    position: sticky;
+    top: 18px;
+  }
+  .lz-jade .lz-craft-step { padding: 8px 5px; gap: 6px; font-size: var(--label); }
+  .lz-jade .lz-shape-zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lz-jade .lz-shape-detail { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .lz-jade .lz-craft-step { flex-direction: column; gap: 4px; }
+}
+.lz-main .lz-stage {
+  padding: 14px;
   background: #f4efe2;
-  cursor: zoom-in;
+  scroll-margin-top: 18px;
 }
-.lz-photo img {
-  width: 100%;
-  height: min(56vh, 520px);
-  object-fit: contain;
-  display: block;
-  transition: transform 0.25s ease;
-}
-.lz-photo.zoom {
-  cursor: zoom-out;
-}
-.lz-photo.zoom img {
-  transform: scale(1.7);
-}
-.lz-photo-cap {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 12px;
-  color: #8a7c5c;
-}
-.lz-photo-desc {
-  margin: 6px 2px 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: #5a5140;
-}
-.lz-zone-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.lz-dot {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid #cbb98d;
-  background: #fbf7ec;
-  font-size: 11px;
-  color: #6b4f1d;
-  cursor: pointer;
-}
-.lz-dot.active {
-  background: #e8b45a;
-  border-color: #8a5f14;
-  color: #fff;
-}
-/* 真三维玉琮 */
 .lz-3d {
-  width: 100%;
   height: min(56vh, 520px);
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #f7f2e4 0%, #e7dcc2 75%);
+  background: radial-gradient(circle at 50% 40%, #f7f2e4, #e7dcc2 75%);
   cursor: grab;
   touch-action: none;
 }
-.lz-3d:active {
-  cursor: grabbing;
-}
+.lz-3d:active { cursor: grabbing; }
 .lz-3d canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
 }
-.lz-3d-fallback {
+.lz-3d canvas:focus-visible { outline-offset: -3px; }
+.lz-photo-desc {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.lz-block { padding: 18px; }
+.lz-block + .lz-block { border-top: 1px solid #d6c7a8; }
+.lz-block h2 { font-size: 19px; margin-bottom: 12px; }
+.lz-zones, .lz-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.lz-step { display: flex; align-items: center; gap: 6px; }
+.lz-zone-tip {
+  margin: 0 0 12px;
+  background: #f7edd2;
+  color: #58421b;
+  border-color: #af894c;
+}
+.lz-points {
+  margin: 12px 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.lz-points li { margin: 4px 0; }
+.lz-step-nav { display: flex; gap: 8px; }
+.lz-field {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.lz-field textarea {
   width: 100%;
-  height: min(56vh, 520px);
-  object-fit: contain;
-  display: block;
-}/* 字体加深：提高可读性 */
-.lz-kicker { color: #6b4f1d; }
-.lz-sub { color: #3f382a; }
-.lz-note { color: #4a4232; }
-.lz-photo-desc { color: #332f24; }
-.lz-tools { color: #3f3826; }
-.lz-zone { color: #2f2a1c; }
-.lz-step { color: #3a3526; }
-.lz-field { color: #3a3526; }
-.lz-field span { color: #3a3526; }
-.lz-source { color: #4a4232; }
-.lz-empty { color: #4a4232; }
-.lz-points { color: #33301f; }
-.lz-craft-prompt { color: #2f2a1c; }
-.lz-opts .lz-opt { color: #2f2a1c; }
-/* 知识卡与小测 */
+  resize: vertical;
+  border: 1px solid #b6a583;
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  font-size: 16px;
+  background: var(--paper-input);
+  color: var(--paper-ink);
+  caret-color: var(--paper-ink);
+}
+.lz-field textarea::placeholder { color: var(--paper-placeholder); opacity: 1; }
+
+.lz-record-actions, .lz-warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.lz-record-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--paper-link);
+  font-size: 14px;
+}
+.lz-record-actions a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lz-warning {
+  margin: 14px 0;
+  padding: 12px;
+  color: #792c19;
+  background: #fbeee6;
+  border-left: 3px solid currentColor;
+  font-size: 14px;
+}
+.lz-warning span { flex: 1 1 220px; }
+
+/* 三案共享案卷。固定列宽使连续的馆藏编号也能换行。 */
+.lz-paper header {
+  padding-bottom: 14px;
+  border-bottom: 2px solid #82745b;
+}
+.lz-paper header > span {
+  white-space: nowrap;
+  color: var(--paper-link);
+}
+.lz-paper table { table-layout: fixed; font-size: 15px; }
+.lz-paper th, .lz-paper td {
+  padding: 12px 8px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.lz-paper th { color: var(--paper-link); font-size: 14px; }
+.lz-paper th:first-child { width: 22%; }
+.lz-empty { margin-top: 20px; }
+.lz-source {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--paper-line);
+}
+.lz-paper a, .lz-credit a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lz-paper a { color: var(--paper-link); }
+.lz-credit a { color: var(--copper); }
+.lz-manual h3 { margin: 14px 0 4px; }
+
+/* 六张图文卡，来源对齐。 */
 .lz-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-  margin-bottom: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
 }
 .lz-card {
-  background: #fffdf7;
-  border: 1px solid #e0d4b6;
-  border-radius: 12px;
-  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
 }
 .lz-card-theme {
-  display: inline-block;
-  font-size: 12px;
-  color: #6b4f1d;
-  background: #f3e3b8;
-  border-radius: 999px;
-  padding: 1px 9px;
-  margin-bottom: 6px;
+  font-size: var(--label);
+  color: var(--paper-link);
+  letter-spacing: .08em;
 }
-.lz-card h3 { margin: 4px 0 6px; }
-.lz-card p { margin: 0 0 8px; line-height: 1.7; color: #33301f; }
-.lz-card small { color: #6b5f45; }
+.lz-card h2 { font-size: 21px; margin: 4px 0 8px; }
+.lz-card p { flex: 1; font-size: 15px; margin-bottom: 12px; line-height: 1.75; text-wrap: pretty; }
+.lz-card small { color: #65583f; line-height: 1.6; overflow-wrap: anywhere; }
 .lz-card-img {
-  display: block;
   width: 100%;
-  height: 110px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid #e6dcc2;
-  background: #fffdf7;
-  margin-bottom: 8px;
+  height: clamp(130px, 11vw, 180px);
+  object-fit: contain;
+  background: #faf8f0;
+  margin-bottom: 14px;
 }
 .lz-card-img-err {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #8a6420;
-  cursor: pointer;
-  object-fit: unset;
-}
-.lz-quiz {
-  background: #fffdf7;
-  border: 1px solid #e0d4b6;
-  border-radius: 12px;
-  padding: 16px;
-}
-.lz-quiz-head { display: flex; justify-content: space-between; align-items: center; }
-.lz-score { color: #6b4f1d; font-weight: 600; }
-.lz-q { border-top: 1px solid #eee5cf; padding: 12px 0; }
-.lz-q-title { margin: 0 0 8px; font-weight: 600; color: #2f2a1c; }
-.lz-q-opts { display: grid; gap: 6px; }
-.lz-q-opt {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  border: 1px solid #ddceac;
-  border-radius: 8px;
-  padding: 8px 10px;
-  cursor: pointer;
-  color: #2f2a1c;
-}
-.lz-q-opt.chosen { border-color: #b98a2e; background: #f7edd2; }
-.lz-q-opt.right { border-color: #7a9a4a; background: #eef4e2; }
-.lz-q-opt.wrong { border-color: #c0704a; background: #fbeee6; }
-.lz-q-explain { margin: 8px 0 0; font-size: 13px; line-height: 1.6; }
-.lz-q-explain.ok { color: #4d6a2a; }
-.lz-q-explain.bad { color: #9a4a2a; }
-.lz-quiz-actions { margin-top: 14px; }
-/* 玩法 B 形制观察 */
-.lz-shape {
-  background: #fffdf7;
-  border: 1px solid #e6dcc2;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 20px;
-}
-.lz-shape-prompt { font-size: 15px; color: #2f2a1c; margin: 8px 0 12px; }
-.lz-shape-prompt b { color: #6b4f1d; }
-.lz-shape-done {
-  background: #f7f2e4;
-  border: 1px dashed #cbb98d;
-  border-radius: 10px;
-  padding: 16px;
-}
-.lz-error { color: #9a2a2a; }.lz-shape-zone {
-  text-align: left;
-  border: 1px solid #ddceac;
-  background: #fbf7ec;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 12.5px;
-  cursor: pointer;
-  line-height: 1.3;
-  color: #2f2a1c;
-}
-.lz-shape-zone:hover {
-  border-color: #b98a2e;
-  background: #faf3df;
-}/* 标题与关键文字统一加深，确保对比度 */
-:where(.lz-app:not(.page-home)) .lz-main :is(h1, h2, h3, h4) {
-  color: #241f14;
-}
-.lz-craft h2,
-.lz-craft h3,
-.lz-shape h2,
-.lz-quiz h2,
-.lz-card h3,
-.lz-q-title {
-  color: #241f14;
-}
-.lz-craft-step {
-  color: #3a3526;
-}
-.lz-craft-step b {
-  color: #241f14;
-}
-.lz-craft-step.active {
-  color: #3a2a05;
-}
-.lz-craft-done h3 {
-  color: #4a3510;
-}
-.lz-card-theme {
-  color: #5a3f0e;
-}
-.lz-step b {
-  color: #241f14;
-}/* 良渚案例浅色页面底，保证深色文字可读 */
-.lz-app {
-  background: #f2ead6;
-  min-height: 100vh;
-}/* 按钮/选项边框加深，可点击感更明显 */
-.lz-opt { border-color: #c3ad7e; }
-.lz-opt:hover { border-color: #a9791f; }
-.lz-craft-step { border-color: #cbb98d; }
-.lz-zone,
-.lz-shape-zone { border-color: #cbb98d; }/* 就地反馈增强：观察分区提示、形制观察对错高亮 */
-.lz-zone.active {
-  border-color: #8a5f14;
-  background: #f0d9a8;
-  font-weight: 700;
-  box-shadow: inset 0 0 0 1px #c99b3f;
-}
-.lz-zone-tip {
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  background: #f7edd2;
-  border: 1px solid #e0c98f;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #3a2c0e;
-}
-.lz-shape-progress {
-  color: #6b4f1d;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.lz-shape-zone-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 10px 0;
-}
-.lz-shape-zone.ok {
-  border-color: #4d7a2a;
-  background: #e6f2d6;
-  color: #2f4a16;
-  font-weight: 700;
-}
-.lz-shape-zone.bad {
-  border-color: #b4502a;
-  background: #fbe6da;
-  color: #7a2f16;
-}.lz-shape-zone.seen {
-  border-color: #4d7a2a;
-  background: #e6f2d6;
-  color: #2f4a16;
-  font-weight: 700;
-}
-.lz-shape-hint {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: #4a4232;
-}/* 青花「调分水」控件 */
-.lz-nf-row {
-  border: 1px solid #ddceac;
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin: 10px 0;
-  background: #fffdf9;
-}
-.lz-nf-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
   font-size: 14px;
-  color: #3a3526;
-  margin-bottom: 6px;
+  color: var(--paper-link);
+  border: 1px dashed #aa956e;
 }
-.lz-nf-head b {
-  color: #241f14;
+.lz-quiz-head { margin-bottom: 12px; }
+.lz-q {
+  border-top: 1px solid #d6c7a8;
+  padding: 18px 0;
 }
-.lz-nf-swatch {
-  height: 18px;
-  border-radius: 6px;
-  border: 1px solid #cbb98d;
-  margin: 6px 0 8px;
+.lz-q-title { margin-bottom: 10px; font-weight: 600; color: #241f14; }
+.lz-q-opts { display: grid; gap: 8px; }
+.lz-q-opt { display: flex; gap: 8px; min-height: 44px; align-items: center; cursor: pointer; }
+.lz-q-opt input { margin: 0 3px 0 0; flex: none; width: 16px; height: 16px; }
+.lz-q-opt:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.lz-q-opt:has(input:disabled) { cursor: default; }
+.lz-q-explain { margin: 8px 0 0; font-size: 14px; }
+.lz-q-explain.ok { color: #4d6a2a; }
+.lz-q-explain.bad { color: #913d22; }
+.lz-quiz-actions { margin-top: 10px; }
+
+@media (min-width: 960px) {
+  .lz-q-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.lz-nf-row input[type='range'] {
-  width: 100%;
+@media (max-width: 900px) {
+  .lz-grid { grid-template-columns: minmax(0, 1fr); }
+  .lz-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.lz-nf-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #4a4232;
-  margin-top: 2px;
-}/* ===== 文字对比度（可读性）修复 —— append-only 覆盖（fk_text_contrast） ===== */
-.lz-app:not(.page-home) #main-content { color: #3a3526; }
-.lz-dot.active { color: #4a2f00; }
-.lz-photo-cap { color: #4a4232; }
-.lz-step.done { color: #4d5f2a; }
-.lz-craft-step.done { color: #4d5f2a; }
-.lz-text { color: #6b4f1d; }
-.lz-app:not(.page-home) .case-reading h2 { color: #241f14; }
-.lz-app:not(.page-home) .case-reading p { color: #4a4232; }
+@media (max-width: 640px) {
+  .lz-cards { grid-template-columns: minmax(0, 1fr); }
+  .lz-card-img { height: 150px; }
+  .lz-craft-steps, .lz-shape-zone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 12px;
+  }
+  .lz-craft-head { flex-direction: column; gap: 6px; }
+  .lz-craft-step { padding: 7px; gap: 6px; font-size: var(--label); }
+  .lz-3d { height: min(85vw, 420px); }
+  .lz-stage, .lz-block { padding: 14px; }
+  .lz-paper th, .lz-paper td { padding: 9px 4px; font-size: 14px; }
+  .lz-paper h2 { font-size: 18px; }
+}
+@media (pointer: coarse) {
+  .lz-outline, .lz-zone, .lz-shape-zone, .lz-step, .lz-step-nav button { min-height: 44px; }
+}
+@media print {
+  .lz-app:not(.page-home), .lz-main, .lz-main .lz-paper {
+    background: white;
+    color: black;
+    padding: 0;
+    border: 0;
+  }
+  .lz-paper tr { break-inside: avoid; }
+}

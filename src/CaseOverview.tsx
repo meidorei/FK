@@ -1,44 +1,55 @@
 import { useState, type ReactNode } from 'react'
-import { useCaseLabel, type CaseId } from './caseCatalog'
+import { caseCards, useCaseLabel, type ArtifactId, type CaseId } from './caseCatalog'
 import { Icon, type IconName } from './icons'
 
 type OverviewProps = {
-  id: CaseId
-  title: string
   context: string
   introduction: ReactNode
-  gallery: ReactNode
   facts: readonly (readonly [string, string])[]
-  icon: IconName
-  href: string
-  actionText?: string
   children: ReactNode
+} & (
+  | { variant: 'artifact'; id: ArtifactId; actionText: string }
+  | { variant?: 'plate'; id: CaseId; title: string; gallery: ReactNode; icon: IconName; href: string; actionText?: string }
+)
+
+function ArtifactPlate({ id }: { id: ArtifactId }) {
+  const [failed, setFailed] = useState(false)
+  const { cover, alt, caption } = caseCards[id]
+  return (
+    <figure className="lz-plate">
+      <div className="lz-hero-art">
+        {failed ? <span>图片暂不可用</span> : <img src={cover} alt={alt} onError={() => setFailed(true)} />}
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  )
 }
 
-export function CaseOverview({
-  id, title, context, introduction, gallery, facts, icon, href, actionText, children,
-}: OverviewProps) {
+export function CaseOverview(props: OverviewProps) {
+  const { id, context, introduction, facts, actionText, children } = props
   const label = useCaseLabel(id)
+  const artifact = props.variant === 'artifact'
   return (
     <main className="wrap case-overview" data-case={id}>
-      <section className="overview-cover" aria-labelledby="overview-title">
+      <section className={artifact ? 'overview-cover lz-hero' : 'overview-cover'} aria-labelledby="overview-title">
         <div className="overview-copy">
-          <span className="overview-kicker">{label} / {context}</span>
-          <h1 id="overview-title">{title}</h1>
+          <span className={artifact ? 'overview-kicker lz-kicker' : 'overview-kicker'}>{label} / {context}</span>
+          <h1 id="overview-title">{artifact ? caseCards[id].headline : props.title}</h1>
           {introduction}
           <div className="overview-actions">
-            <a className="btn primary" href={href}>
-              <Icon name={icon} />
+            <a className="btn primary" href={artifact ? '#lab' : props.href}>
+              <Icon name={artifact ? 'brush' : props.icon} />
               {actionText ?? '进入' + label}
             </a>
+            {artifact && <a href="#knowledge" className="overview-link">文物知识</a>}
             <a href="#archive" className="overview-link">
               查看案卷 <Icon name="chevron" size={15} />
             </a>
           </div>
         </div>
-        {gallery}
+        {artifact ? <ArtifactPlate id={props.id} /> : props.gallery}
       </section>
-      <div className="overview-facts">
+      <div className={artifact ? 'overview-facts lz-facts' : 'overview-facts'}>
         {facts.map(([key, value]) => (
           <div key={key}>
             <small>{key}</small>

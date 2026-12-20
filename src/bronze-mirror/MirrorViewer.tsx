@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { makeRenderer, type Camera } from '../majiayao/render'
+import { makeRenderer } from '../majiayao/render'
+import { artifactCamera, drawArtifact, observeArtifact } from '../liangzhu/artifactView'
 import { useSurfaceDrag } from '../useSurfaceDrag'
 import { mirrorMesh } from './mirrorModel'
 import { useCamera } from './useCamera'
@@ -58,7 +59,7 @@ export default function MirrorViewer({
   mirrorVer?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const cam = useRef<Camera>({ center: [0, 0, 0], yaw: 0, pitch: 0.55, scale: 0.52 })
+  const cam = useRef(artifactCamera(0, 0.55))
   const drawRef = useRef<() => void>(() => {})
   const last = useRef([0, 0])
   const [err, setErr] = useState('')
@@ -93,7 +94,7 @@ export default function MirrorViewer({
     const canvas = canvasRef.current
     if (!canvas) return
     let live = true
-    let ro: ResizeObserver | undefined
+    let stopObserving: (() => void) | undefined
     loadBack()
       .then((back) => {
         if (!live) return
@@ -102,28 +103,17 @@ export default function MirrorViewer({
         if (!atlas) return
         const renderer = makeRenderer(canvas, atlas, mirrorMesh())
         rendererRef.current = renderer
-        const draw = () => {
-          if (!canvas.clientWidth || !canvas.clientHeight) return
-          const d = Math.min(window.devicePixelRatio || 1, renderer.mode === 'software' ? 1 : 1.6)
-          const w = Math.round(canvas.clientWidth * d)
-          const h = Math.round(canvas.clientHeight * d)
-          if (canvas.width !== w || canvas.height !== h) {
-            canvas.width = w
-            canvas.height = h
-          }
-          renderer.draw({ camera: cam.current, parts: [{ ids: [0] }] })
-        }
+        const draw = () => drawArtifact(canvas, renderer, cam.current)
         canvas.dataset.renderer = renderer.mode
         drawRef.current = draw
         draw()
-        ro = new ResizeObserver(draw)
-        ro.observe(canvas)
+        stopObserving = observeArtifact(canvas, cam.current, draw)
         setReady(true)
       })
       .catch(() => { if (live) setErr('铜镜贴图读取失败，请刷新重试。') })
     return () => {
       live = false
-      ro?.disconnect()
+      stopObserving?.()
       drawRef.current = () => {}
       rendererRef.current?.dispose()
       rendererRef.current = null
@@ -200,11 +190,6 @@ export default function MirrorViewer({
           tabIndex={0}
           aria-label="可翻面、拖动旋转、滚轮缩放的中国铜镜三维；可开启摄像头实时照镜"
           {...drag}
-          onWheel={(e) => {
-            e.preventDefault()
-            cam.current.scale = Math.max(0.3, Math.min(1.1, cam.current.scale * (1 - Math.max(-200, Math.min(200, e.deltaY)) * 0.0012)))
-            drawRef.current()
-          }}
         />
       </div>
       <div className="bw-paint-tools">
@@ -219,17 +204,16 @@ export default function MirrorViewer({
         >
           {!unlocked ? '先磨亮镜面' : camera.state === 'on' ? '关闭照镜' : '开启摄像头照镜'}
         </button>
-        <span className="lz-shape-hint">
+        <span className="lz-shape-hint" role="status">
           {unlocked ? STATUS[camera.state] : '请先在上方把镜面磨亮（点“镜成”），铜镜擦亮了才能照人'}
         </span>
-        <span
-          className="lz-shape-hint"
-          data-testid="bm-camera-diag"
-          style={{ fontSize: 12, opacity: 0.7 }}
-        >
-          自检：安全上下文{camera.secure ? '✓' : '✗'} · 摄像头接口{camera.hasGum ? '✓' : '✗'} · 状态 {camera.state}
-          {camera.errorName ? ` · 错误 ${camera.errorName}` : ''} · 画面 {camera.videoW}px
-        </span>
+        <details className="bm-camera-info">
+          <summary>摄像头自检</summary>
+          <span data-testid="bm-camera-diag">
+            安全上下文{camera.secure ? '✓' : '✗'} · 摄像头接口{camera.hasGum ? '✓' : '✗'} · 状态 {camera.state}
+            {camera.errorName ? ` · 错误 ${camera.errorName}` : ''} · 画面 {camera.videoW}px
+          </span>
+        </details>
       </div>
     </>
   )

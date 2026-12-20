@@ -1,7 +1,7 @@
 .study {
-  --accent: #dfb781;
+  --accent: var(--copper);
   --art-height: clamp(412px, 54vh, 600px);
-  --rim: #48483c;
+  --rim: var(--rule);
   --leaf: #a2d1bc;
 }
 .study-head, .study-links, .study-links > *, .step-line, .study-result, .study-action,
@@ -9,9 +9,9 @@
   display: flex; align-items: center;
 }
 .study-head, .step-line, .study-tools { justify-content: space-between; }
-.study-head { padding: 24px 0 19px; gap: 12px; }
-.study-head span { color: var(--accent); font-size: 13px; letter-spacing: .13em; }
-.study-head h1 { font-size: clamp(30px, 2.7vw, 44px); line-height: 1.26; margin-top: 5px; letter-spacing: .04em; }
+.study-head { padding: var(--page-gap) 0 18px; gap: 12px; }
+.study-head span { color: var(--accent); font: var(--label)/1.6 var(--mono), var(--sans); letter-spacing: .09em; }
+.study-head h1 { font-size: var(--work-title); line-height: 1.26; margin-top: 5px; letter-spacing: .035em; }
 .study-links { gap: 22px; }
 .study-links > *, .study-tools button, .study-paper button { padding: 6px 0; gap: 8px; font-size: 14px; }
 .study-links > *, .study-tools button { color: #e2ceb0; }
@@ -28,13 +28,11 @@
 }
 .study-tools { position: absolute; bottom: 0; left: 0; width: 100%; padding: 0 22px; height: 47px; color: #ddd3bb; background: #161712cd; font-size: 14px; border-top: 1px solid #f4deb81f; }
 .study-tools button { color: #f1d39f; }
-.field-panel { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: clamp(20px, 1.9vw, 32px); border-left: 1px solid var(--rim); background: #24261f; }
+.field-panel { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: clamp(20px, 1.9vw, 32px); border-left: 1px solid var(--rim); background: var(--panel); }
 .field-panel p, .study-result p, .study-basis p, .study-dialog p { color: #c8c4b6; font-size: 14px; line-height: 1.75; }
 .step-line { font: 600 19px/1.4 var(--serif); }
 .step-line b { color: var(--accent); font: 14px var(--mono), var(--sans); }
 .step-line:not(:first-child) { padding-top: 17px; border-top: 1px solid var(--rim); margin-top: 5px; }
-.study-action { background: #dfbb89; border-radius: 2px; color: #221d15; min-height: 42px; justify-content: center; gap: 7px; padding: 9px 15px; font: 600 15px/1.4 var(--sans); }
-.study-action:enabled:hover { background: #f0d5a9; }
 .study-action:disabled { opacity: .62; }
 .study-result { border: 1px solid var(--rim); border-top: 0; padding: 15px 24px; gap: 14px; background: #1f211b; }
 .study-result > svg { color: var(--accent); flex: none; }
@@ -48,9 +46,11 @@
 .study-dialog { display: grid; gap: 16px; }
 .study-dialog li { padding-bottom: 10px; }
 .study-dialog a, .study-paper a { text-decoration: underline; text-underline-offset: 4px; }
-.study-dialog a { color: var(--accent, #dfbb89); }
+.study-dialog a { color: var(--accent, var(--copper)); }
 .study-dialog textarea { display: block; margin-top: 5px; padding: 12px; min-height: 90px; width: 100%; background: #171914; color: #fff7e5; border: 1px solid #767463; resize: vertical; }
-.study-paper { background: #f3eddf; color: #372e22; padding: 32px clamp(20px, 4vw, 65px); margin-bottom: 30px; overflow-wrap: anywhere; }
+.study-paper { margin-bottom: 30px; overflow-wrap: anywhere; }
+.study-paper .step-line { padding-bottom: 12px; border-bottom: 2px solid #82745b; flex-wrap: wrap; }
+.study-paper button { color: var(--paper-link); min-height: 40px; font-family: var(--sans); }
 .study-paper h2 { font-size: 24px; margin: 14px 0; }
 .study-paper article { border-top: 1px solid #b1a286; padding-block: 24px; break-inside: avoid; white-space: pre-wrap; }
 .study-paper h3 { margin-top: 9px; color: #79482b; font-size: 17px; }
@@ -116,9 +116,9 @@
 .slip.target { outline: 2px solid #e6cb91; }
 .slip:disabled { cursor: wait; opacity: 1; }
 .slip-name { position: absolute; width: 100%; left: 0; top: 102%; color: #f1d5a2; font: 17px var(--serif); }
-.ink-text { position: absolute; inset: 16% 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; color: #311800; font: 500 clamp(21px, min(3vw, 3.45vh), 37px)/1 'STLiti','LiSu','KaiTi',var(--serif); }
+.ink-text { position: absolute; inset: 16% 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; color: #170c02; font: 500 clamp(21px, min(3vw, 3.45vh), 37px)/1 'STLiti','LiSu','KaiTi',var(--serif); }
 .ink-text span { display: grid; place-items: center; height: 14.28%; }
-.restored { color: #8b2818; }
+.ink-text .restored { color: #511204; font-weight: 700; }
 .rope { position: absolute; width: 100%; height: 2.5%; pointer-events: none; top: 11.6%; background: repeating-linear-gradient(65deg,#482914,#d9ae72 2px,#8c643c 4px); border-radius: 20px; box-shadow: 1px 4px 4px #2a160c88; }
 .rope.lower { top: 86%; }
 .slip-note { padding: 14px; background: #181b16; }
@@ -133,7 +133,6 @@
   .study-result { padding-block: 11px; }
 }
 @media (max-width: 1060px) {
-  .study.wrap { width: 94%; }
   .field-panel { padding-inline: 18px; }
   .hit { width: 32px; }
 }
@@ -143,23 +142,22 @@
   .study-grid { display: block; }
   .field-panel { border-top: 1px solid var(--rim); border-left: 0; }
   .study-head { flex-wrap: wrap; padding: 14px 0; gap: 6px; }
-  .study-head span { font-size: 12px; }
   .study-links { gap: 18px; }
-  .study-links > * { padding: 2px 0; }
+  .study-links > * { min-height: 40px; padding: 2px 0; }
   .study-result { flex-wrap: wrap; padding: 18px; }
   .ink-text { font-size: clamp(19px, 4.6vw, 30px); }
   .bell-tag { font-size: 15px; }
   .study-result div { flex: 1; min-width: 70%; }
 }
 @media (max-width: 560px) {
-  .study-tools { padding: 0 12px; font-size: 12px; }
-  .study-tools button { font-size: 12px; }
+  .study-tools { padding: 0 12px; font-size: var(--label); }
+  .study-tools button { font-size: var(--label); }
   .field-art::before { inset: 9px 9px 55px; }
   .bell-rack { inset: 11% 2% 27%; gap: 0; }
   .bell-slot { width: 33%; }
   .bell-object, .bell-slot:nth-child(2) .bell-object, .bell-slot:nth-child(3) .bell-object { max-width: none; }
   .bell-tag { bottom: -11%; }
-  .hit { width: 26px; font-size: 14px; }
+  .hit { width: clamp(26px, 7.7vw, 34px); font-size: 14px; }
   .hit-0 { left: 45%; }
   .hit-1 { left: 79%; }
   .slip-line { inset: 6% 5% 30%; }

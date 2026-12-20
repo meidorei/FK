@@ -251,10 +251,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 25px 0 17px;
+  padding: var(--page-gap) 0 17px;
 }
 .dz-heading h1 {
-  font-size: clamp(30px, 3vw, 46px);
+  font-size: var(--work-title);
+  letter-spacing: .035em;
   line-height: 1.28;
   margin-top: 5px;
 }

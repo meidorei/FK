@@ -48,7 +48,7 @@ export default function CraftGame({ onViewProduct }: { onViewProduct?: () => voi
         <div>
           <span className="lz-kicker">玩法 A</span>
           <h2>磨制玉璧</h2>
-          <p className="lz-sub">按良渚工匠的顺序走完四道工序。每步选项顺序随机；选错会告诉你“出了什么问题”，但不直接给答案。</p>
+          <p className="lz-sub">每道工序选一种做法，选错后可以按提示重试。</p>
         </div>
         {state.completed && (
           <button className="lz-outline" onClick={restart}>
@@ -61,6 +61,7 @@ export default function CraftGame({ onViewProduct }: { onViewProduct?: () => voi
         {craftSteps.map((s, i) => (
           <li
             key={s.id}
+            aria-current={i === state.stepIndex && !state.completed ? 'step' : undefined}
             className={
               'lz-craft-step' + (i === state.stepIndex && !state.completed ? ' active' : '') + (state.done[i] ? ' done' : '')
             }
@@ -74,10 +75,10 @@ export default function CraftGame({ onViewProduct }: { onViewProduct?: () => voi
       {state.completed ? (
         <div className="lz-craft-done" data-testid="craft-done">
           <h3>器成 · 玉璧磨成</h3>
-          <p>你按「选料→切割成圆→管钻中孔→打磨抛光」完成了这件玉璧。继续下方“成品观察”，拖动三维玉璧看它的好肉、中孔与厚缘。</p>
+          <p>四道工序已完成。拖动玉璧，对照观察它的好肉、中孔与厚缘。</p>
           {onViewProduct && (
             <button className="lz-primary" onClick={onViewProduct}>
-              去看成品玉璧 ↓
+              去看成品玉璧
             </button>
           )}
         </div>

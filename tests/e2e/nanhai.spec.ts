@@ -1,4 +1,5 @@
 import { expect, test, type Page, type CDPSession } from '@playwright/test'
+import { openDirectory } from './case-catalog'
 
 type World = [number, number, number]
 type View = { x: number; z: number; h: number; yaw: number; pitch: number }
@@ -474,7 +475,7 @@ for (const [name, width, height, touch, fallback, sketch] of [
     p.on('pageerror', (e) => errors.push(e.message))
     try {
       if (fallback) await withoutGL(p)
-      await p.goto('/')
+      await openDirectory(p)
       await p.getByRole('link', { name: /第三探方.*南海Ⅰ号沉船调查/ }).click()
       await expect(p).toHaveURL(/case=nanhai#intro$/)
       await p.getByRole('link', { name: '进入第三探方' }).click()

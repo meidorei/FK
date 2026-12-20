@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './icons'
 import { routes, type Page } from './ui'
 import { caseCards, type CaseId } from './caseCatalog'
@@ -37,7 +37,12 @@ export function CaseLayout({
   children: ReactNode
 }) {
   const [menu, setMenu] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const nav = useRef<HTMLElement>(null)
   useEffect(() => setMenu(false), [page])
+  useEffect(() => {
+    if (menu) nav.current?.querySelector('a')?.focus()
+  }, [menu])
   const activePage = page === 'settlement' ? 'home' : page
   const pages = 'introTarget' in caseCards[id] ? { intro: routes.home, ...caseRoutes[id] } : caseRoutes[id]
   const extra = (id === 'majiayao' ? ' mj-app' : '') + (id === 'liangzhu' || id === 'blue-white-vase' || id === 'bronze-mirror' ? ' lz-app' : '')
@@ -56,7 +61,21 @@ export function CaseLayout({
       <header className="topbar">
         <div className="wrap nav-wrap">
           <SiteBrand />
-          <nav className={menu ? 'nav open' : 'nav'} aria-label="主导航">
+          <nav
+            id="case-nav"
+            ref={nav}
+            className={menu ? 'nav open' : 'nav'}
+            aria-label="主导航"
+            onBlur={(e) => {
+              if (e.relatedTarget !== menuButton.current && !e.currentTarget.contains(e.relatedTarget)) setMenu(false)
+            }}
+            onKeyDown={(e) => {
+              if (menu && e.key === 'Escape') {
+                setMenu(false)
+                menuButton.current?.focus()
+              }
+            }}
+          >
             {Object.entries(pages).map(([p, name]) => (
               <a
                 key={p}
@@ -74,12 +93,14 @@ export function CaseLayout({
             <span>操作手册</span>
           </button>
           <button
+            ref={menuButton}
             className="mobile-menu icon-btn"
+            aria-controls="case-nav"
             aria-label="页面导航"
             aria-expanded={menu}
             onClick={() => setMenu(!menu)}
           >
-            <Icon name="menu" />
+            <Icon name={menu ? 'close' : 'menu'} />
           </button>
         </div>
       </header>

@@ -10,6 +10,8 @@
 
 ## 操作与验收
 
+桌面左侧显示成品，右侧依次为磨制、形制观察、工艺参考和记录。在右侧点选部位时，左侧的玉璧应保持可见。窄屏从磨制开始，接着显示成品和形制观察。完成四步后点「去看成品玉璧」，焦点移到画布，可直接按方向键转动。
+
 | 编号 | 场景与预期 |
 | --- | --- |
 | R-401 至 R-404 | 按当前清单，玉璧排第四。概览可直达。清单移除本案时，旧书签返回首页。其他案例及 H690 的[旧链接规则](../portal/requirements.md#开放清单与旧链接)保持有效。 |
@@ -22,4 +24,4 @@
 
 ## 存档与复核
 
-文字案卷使用 localStorage 键 `tanfang-liangzhu-v1`，[磨制工序](../../src/liangzhu/store.ts)另存于 `tanfang-liangzhu-craft-v1`。在任一步刷新，核对已完成的步骤与下一题。按[开发与验证](../../README.md#开发与验证)构建后，运行 `pnpm test:e2e liangzhu.spec.ts`。现有[浏览器测试](../../tests/e2e/liangzhu.spec.ts)覆盖入口、三维视图、分区和案卷读写，工序与形制计数需另行核对。
+文字案卷使用 localStorage 键 `tanfang-liangzhu-v1`，[磨制工序](../../src/liangzhu/store.ts)另存于 `tanfang-liangzhu-craft-v1`。在任一步刷新，核对已完成的步骤与下一题。按[开发与验证](../../README.md#开发与验证)构建后，运行 `pnpm test:e2e liangzhu.spec.ts`。[浏览器测试](../../tests/e2e/liangzhu.spec.ts)覆盖入口、三维视图、分区和案卷读写，也检查禁用 WebGL 后的选错重试、四道工序、刷新续做、键盘转动与八个部位的独立计数。

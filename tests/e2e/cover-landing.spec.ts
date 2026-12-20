@@ -29,10 +29,13 @@ test.describe('封面入场页', () => {
     await expect(cover(page)).toHaveCount(0)
   })
 
-  test('深链直达跳过封面', async ({ page }) => {
+  test('深链直达，点站点标志回到目录', async ({ page }) => {
     await page.goto('/?case=liangzhu')
     await expect(cover(page)).toHaveCount(0)
     await expect(page.locator('.lz-app')).toBeVisible()
+    await page.getByRole('link', { name: '探方首页' }).click()
+    await expect(portal(page)).toBeVisible()
+    await expect(cover(page)).toHaveCount(0)
   })
 
   test('首页返回封面并再次进入', async ({ page }) => {

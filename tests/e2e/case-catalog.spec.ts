@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openDirectory } from './case-catalog'
 
 const directory = (page: Page) => page.getByRole('navigation', { name: '选择探方' })
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -9,7 +10,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const requests: string[] = []
     page.on('request', (r) => requests.push(new URL(r.url()).pathname))
-    await page.goto('/')
+    await openDirectory(page)
     await expect(page).toHaveURL('/')
     await expect(page).toHaveTitle('探方')
     await expect(title(page)).toHaveText('半山彩陶壶')
@@ -64,7 +65,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
 test('操作台封面与目录链接一致，窄屏下署名避开轮播按钮', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await openDirectory(page)
   const controls = page.getByRole('group', { name: '轮播控制' })
   const right = await controls.evaluate(el => el.getBoundingClientRect().right)
   const cards = directory(page).getByRole('link')
@@ -73,6 +74,7 @@ test('操作台封面与目录链接一致，窄屏下署名避开轮播按钮',
     const slide = page.getByRole('article')
     const credit = slide.locator('.portal-credit')
     expect(await credit.evaluate(el => el.getBoundingClientRect().left)).toBeGreaterThan(right)
+    await expect(cards.nth(i)).toHaveAttribute('aria-current', 'true')
     const entry = slide.getByRole('link')
     await expect(entry).toHaveAttribute('href', (await cards.nth(i).getAttribute('href'))!)
     if (i >= 6) await expect(entry).toHaveAccessibleName(actions[i - 6])
@@ -84,7 +86,7 @@ test('操作台封面与目录链接一致，窄屏下署名避开轮播按钮',
 test('更改开放顺序后，操作台与器物概览按目录编号', async ({ page }) => {
   const ids = ['juyan', 'blue-white-vase', 'bronze-mirror', 'liangzhu']
   await page.route('**/cases/index.json', route => route.fulfill({ json: ids }))
-  await page.goto('/')
+  await openDirectory(page)
   await page.getByRole('link', { name: '开始编联' }).click()
   await expect(page).toHaveURL('/?case=juyan#intro')
   await expect(page.locator('.overview-kicker')).toContainText('第一探方')
@@ -98,7 +100,7 @@ test('更改开放顺序后，操作台与器物概览按目录编号', async ({
 })
 
 test('九案先看概览，标题和正文沿用半山的字体与配色，案卷可直接打开', async ({ page }) => {
-  await page.goto('/')
+  await openDirectory(page)
   const urls = await directory(page).getByRole('link').evaluateAll(links => links.map(el => el.getAttribute('href')))
   const titles = ['半山彩陶壶', '大嘴子聚落', '南海Ⅰ号沉船', '良渚玉璧', '青花瓷盘', '中国铜镜', '曾侯乙编钟', '敦煌藻井', '居延汉简']
   await expect(urls).toHaveLength(titles.length)
@@ -110,9 +112,9 @@ test('九案先看概览，标题和正文沿用半山的字体与配色，案�
     await expect(main.locator('canvas')).toHaveCount(0)
     await expect(main.locator('img').first()).toBeVisible()
     await expect(main.locator('.overview-facts > div, .lz-facts > div')).toHaveCount(4)
-    const theme = await main.evaluate(el => ['h1', 'p', '.case-reading h2', '.case-reading p'].map(selector => {
-      const { fontFamily, fontSize, color } = getComputedStyle(el.querySelector(selector)!)
-      return { fontFamily, fontSize, color }
+    const theme = await main.evaluate(el => ['h1', 'p', '.overview-actions .primary', '.overview-facts small', '.case-reading h2', '.case-reading p'].map(selector => {
+      const { fontFamily, fontSize, color, backgroundColor, minHeight } = getComputedStyle(el.querySelector(selector)!)
+      return { fontFamily, fontSize, color, backgroundColor, minHeight }
     }))
     if (index === 0) reference = theme
     else expect(theme).toEqual(reference)
@@ -127,6 +129,43 @@ test('九案先看概览，标题和正文沿用半山的字体与配色，案�
   }
 })
 
+test('窄屏主导航可用键盘打开、退出和切换页面', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?case=liangzhu#archive')
+  const menu = page.getByRole('button', { name: '页面导航' })
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  await menu.press('Enter')
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await expect(nav.getByRole('link').first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(nav).toBeHidden()
+  await expect(menu).toBeFocused()
+  await menu.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(nav.getByRole('link', { name: '文物知识' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/?case=liangzhu#knowledge')
+  await expect(title(page)).toHaveText('文物知识')
+  await expect(nav).toBeHidden()
+})
+
+test('手册与署名关闭后焦点回到打开弹窗的按钮', async ({ page }) => {
+  await page.goto('/?case=liangzhu#home')
+  const manual = page.getByRole('button', { name: '操作手册' })
+  const credit = page.getByRole('button', { name: '数据来源与署名' })
+  const dialog = page.getByRole('dialog')
+  await manual.press('Enter')
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(manual).toBeFocused()
+  await credit.press('Enter')
+  await dialog.getByRole('button', { name: '关闭窗口' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(credit).toBeFocused()
+})
+
 async function setClock(page: Page) {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'))
@@ -134,7 +173,7 @@ async function setClock(page: Page) {
 
 test('七秒换图，手动停留，键盘与页面可见性控制播放', async ({ page }) => {
   await setClock(page)
-  await page.goto('/#home')
+  await openDirectory(page, '/#home')
   await expect(title(page)).toHaveText('半山彩陶壶')
   await page.clock.fastForward(6999)
   await expect(title(page)).toHaveText('半山彩陶壶')
@@ -157,6 +196,8 @@ test('七秒换图，手动停留，键盘与页面可见性控制播放', async
   await page.clock.fastForward(7000)
   await expect(title(page)).toHaveText('大嘴子聚落')
   await page.getByRole('link', { name: '探方首页' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: '返回封面' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: '查看探方概览' })).toBeFocused()
   await expect(page.getByRole('button', { name: '播放轮播' })).toBeVisible()
@@ -201,7 +242,7 @@ test('减少动态效果时手动翻页，关闭 WebGL 也可从旧链接进入'
 test('仅开放一案及封面读取失败时仍可点名称进入', async ({ page }) => {
   await page.route('**/cases/index.json', (r) => r.fulfill({ json: ['dazuizi'] }))
   await page.route('**/cover.webp', (r) => r.abort())
-  await page.goto('/')
+  await openDirectory(page)
   await expect(title(page)).toHaveText('大嘴子聚落')
   await expect(page.getByRole('group', { name: '轮播控制' })).toHaveCount(0)
   await expect(directory(page).getByRole('link')).toHaveCount(1)

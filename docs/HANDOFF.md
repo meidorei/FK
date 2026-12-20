@@ -53,7 +53,7 @@
 - 半山、大嘴子和南海Ⅰ号在首次读取失败时可选[临时试玩](../src/NotebookStatus.tsx)。该页使用独立的空白内存案卷和会话数据，不同步其他标签页。刷新回到正常读取流程。用[隔离测试](../tests/e2e/first-visit.spec.ts)复核原待写动作、草稿和视角未变。已有案卷打开后的写入失败仍显示错误，不自动转入试玩。
 - 南海Ⅰ号的[视角](../src/nanhai/DiveCamera.tsx)按顺序取第一个有效值。先读 sessionStorage 的 `tanfang-nanhai-dive-view-1`，再查日志的 `view`，最后查 localStorage 同名键。都无效时回到入水视角。
 - 手板的 `tanfang-nanhai-slate-choice` 和手记草稿 `nanhai-handover-draft` 只写 sessionStorage。同一标签页刷新可继续。确认交接完成应查看案卷里的两栏手记。
-- 三件器物的文字记录直接写入 localStorage。小测答案和未保存的文字随页面切换清空。若保存后刷新看不到记录，检查站点存储权限。
+- 三件器物的[共用表单](../src/liangzhu/ArtifactJournal.tsx)直接写入各案的 localStorage 键。小测答案和未保存的文字随页面切换清空。若提示写入失败，先检查站点存储权限，刷新或离开本案前点「重试保存」或打印案卷。
 - 编钟、藻井、汉简在操作完成且待保存动作处理完毕后开放「写入案卷」。两栏去掉首尾空白后都要有文字。案卷 `entries` 按新到旧排列，每条含时间、操作证据、观察与推测。确认重新练习只重置本轮操作与草稿。
 - 看到「正在保存…」时等待事务提交。若提示进度变化，返回操作台核对完成状态。若提示存档不可用或保存失败，先复制文字。当前页面可继续操作，刷新可能丢失进度。按[三案共用检查](../specs/portal/requirements.md#编钟藻井和汉简的共用检查)复现。
 
@@ -93,4 +93,4 @@ pnpm test:e2e --grep '可选的首次调查从 F3 原位到自己的案卷 1366|
 
 1. **调整开放顺序时**　按[首页规格](../specs/portal/requirements.md#封面与入口)核对目录、器物概览与操作台的序号。保留案例 ID、旧链接和存档键，瓷盘仍使用 `blue-white-vase`。
 2. **馆藏与教学数据**　玉璧尺寸、瓷盘产地及直径、铜镜直径在教学页面和馆方记录间有差异，见[实物与教学资料对照](../README.md#馆藏照片与教学模拟)。按[证据核对说明](../.agents/skills/check-sherd-evidence/SKILL.md)逐项查证。资料脚本只检查本地记录和部分配图，小测通过仅说明判分与当前题库一致。
-3. **测试范围**　九案合并时运行了 82 个浏览器用例中的 27 个，触屏使用模拟设备，未调用真实摄像头。青花瓷盘尚无独立的浏览器测试。工艺改动可按[磨璧](../specs/liangzhu/requirements.md)、[绘青花与烧成](../specs/blue-white-vase/requirements.md)、[磨镜与照镜](../specs/bronze-mirror/requirements.md)复核，照镜可模拟授权拒绝及视频轨道释放。
+3. **测试范围**　九案合并时运行了 82 个浏览器用例中的 27 个，触屏使用模拟设备，未调用真实摄像头。现有[器物页面测试](../tests/e2e/artifact-pages.spec.ts)已补上青花分区、绘制与烧成、案卷和知识页重试。[铜镜测试](../tests/e2e/bronze-mirror.spec.ts)用模拟视频流检查照镜。工艺改动可按[磨璧](../specs/liangzhu/requirements.md)、[绘青花与烧成](../specs/blue-white-vase/requirements.md)、[磨镜与照镜](../specs/bronze-mirror/requirements.md)复核，照镜可模拟授权拒绝及视频轨道释放。

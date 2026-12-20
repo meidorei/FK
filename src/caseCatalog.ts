@@ -78,6 +78,7 @@ export const caseCards = {
   },
 }
 export type CaseId = keyof typeof caseCards
+export type ArtifactId = 'liangzhu' | 'blue-white-vase' | 'bronze-mirror'
 export const OpenCases = createContext<readonly CaseId[]>([])
 export const caseLabels = Array.from('一二三四五六七八九十', (n) => '第' + n + '探方')
 export function useCaseLabel(id: CaseId) {

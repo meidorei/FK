@@ -8,7 +8,7 @@ import {
 } from '../../src/excavation/brush'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { withH690 } from './case-catalog'
+import { openDirectory, withH690 } from './case-catalog'
 
 test.beforeEach(async ({ page }) => { await withH690(page) })
 
@@ -360,7 +360,7 @@ test('桌面三维土面支持连续往返、斜视和滚轮缩放，刷痕刷�
 test('E1–E5 完整登记、模型翻面、刷新、拼合、打印和新调查', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('/')
+  await openDirectory(page)
   await page.getByRole('link', { name: /第一探方 · 大辛庄/ }).click()
   const reading = page.getByRole('region', { name: '大辛庄遗址与出土陶片' })
   await expect(reading.getByText(/考古队给一处坑状遗迹编了号/)).toBeVisible()

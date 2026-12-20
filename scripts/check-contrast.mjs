@@ -1,10 +1,36 @@
-// 一次性文字对比度自测（WCAG 2.1 AA）。不纳入运行期。
+// 文字对比度自测（WCAG 2.1 AA）。照片和渐变另在浏览器里检查。
+import { readFileSync } from 'node:fs'
 const rgb = (s) => { s = s.replace('#', ''); return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) / 255) }
 const L = (h) => { const c = rgb(h).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
 const cr = (a, b) => { const x = L(a), y = L(b), hi = Math.max(x, y), lo = Math.min(x, y); return (hi + 0.05) / (lo + 0.05) }
 
+// 跨案通用颜色直接读主题值，避免主题改动后仍在检查旧配色。
+const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8')
+const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? ''
+const colors = new Map(Array.from(root.matchAll(/--([\w-]+):\s*(#[\da-f]{6})\s*;/gi), ([, name, hex]) => [name, hex]))
+const color = (name) => {
+  if (!colors.has(name)) throw Error('未找到主题色 --' + name)
+  return colors.get(name)
+}
+const theme = [
+  ['ivory', 'bg'],
+  ['muted', 'bg'],
+  ['copper', 'surface'],
+  ['ivory', 'panel'],
+  ['muted', 'panel'],
+  ['copper', 'panel'],
+  ['action-ink', 'action'],
+  ['action-ink', 'action-hover'],
+  ['paper-ink', 'paper'],
+  ['paper-link', 'paper'],
+  ['paper-ink', 'paper-input'],
+  ['paper-placeholder', 'paper-input'],
+]
+
 // level: normal ≥4.5, large ≥3
 const items = [
+  ...theme.map(([fg, bg]) => ({ id: fg + ' / ' + bg, fg: color(fg), bg: color(bg), level: 'normal' })),
+  // 保留既有预设配色作为对照。
   { id: 'A1 .lz-facts b', fg: '#3a3526', bg: '#f2ead6', before: '#f2eadb', level: 'normal' },
   { id: 'A2 .lz-shape-done p', fg: '#3a3526', bg: '#f7f2e4', before: '#f2eadb', level: 'normal' },
   { id: 'A3 .lz-paper td', fg: '#3a3526', bg: '#fffdf7', before: '#f2eadb', level: 'normal' },

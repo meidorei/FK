@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { CaseLayout, type CasePage } from '../CaseLayout'
+import { CaseOverview } from '../CaseOverview'
 import { useCaseLabel } from '../caseCatalog'
-import { Modal } from '../ui'
+import { Modal, scrollToSection } from '../ui'
 import { source, steps, vessel, zones } from './data'
 import CraftGame from './CraftGame'
 import ShapeGame from './ShapeGame'
+import { ArtifactArchive, ArtifactRecord, useArtifactJournal, type Journal } from './ArtifactJournal'
 import Knowledge from './Knowledge'
 import BiViewer from './BiViewer'
 import './liangzhu.css'
 
 const KEY = 'tanfang-liangzhu-v1'
-const BASE = import.meta.env.BASE_URL
-type Entry = { zone: number | null; observation: string; inference: string; time: number }
 const PAGES = ['home', 'lab', 'knowledge', 'archive']
 
 const zoneDesc: Record<number, string> = {
@@ -30,50 +30,23 @@ function parsePage(): CasePage {
   return (PAGES.includes(k) ? k : 'home') as CasePage
 }
 
-function load(): Entry[] {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return []
-    const data: unknown = JSON.parse(raw)
-    return Array.isArray(data) ? (data as Entry[]) : []
-  } catch {
-    return []
-  }
-}
-function save(list: Entry[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list))
-  } catch {
-    /* 存储不可用时静默降级 */
-  }
-}
-
-function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) => void }) {
+function Lab({ journal }: { journal: Journal }) {
   const label = useCaseLabel('liangzhu')
   const [zone, setZone] = useState<number | null>(1)
   const [step, setStep] = useState(0)
-  const [obs, setObs] = useState('')
-  const [inf, setInf] = useState('')
-
-  function addEntry() {
-    if (!obs.trim() && !inf.trim()) return
-    const next = [...journal, { zone, observation: obs.trim(), inference: inf.trim(), time: Date.now() }]
-    save(next)
-    onChange(next)
-    setObs('')
-    setInf('')
-  }
 
   return (
     <main className="wrap lz-main">
       <div className="lz-heading">
         <span className="lz-kicker">{label} / 磨制玉璧 · 成品观察</span>
         <h1>良渚玉璧 · 磨制玉璧</h1>
-        <p className="lz-sub">先按良渚工匠的四道工序把玉璧“做”出来，再玩「形制观察」认部位，最后转动三维玉璧看好肉、中孔与厚缘。</p>
+        <p className="lz-sub">按顺序完成四道磨制工序，再点选八个部位，转动玉璧查看细节。</p>
       </div>
-      <CraftGame onViewProduct={() => document.getElementById('lz-product')?.scrollIntoView({ behavior: 'smooth' })} />
-      <ShapeGame onZone={setZone} />
-      <div className="lz-grid">
+      <div className="lz-grid lz-jade">
+        <CraftGame onViewProduct={() => {
+          scrollToSection('lz-product')
+          document.querySelector<HTMLCanvasElement>('#lz-product canvas')?.focus({ preventScroll: true })
+        }} />
         <section className="lz-stage" id="lz-product" aria-label="成品玉璧三维观察">
           <BiViewer focus={zone} />
           <p className="lz-photo-desc">
@@ -83,22 +56,8 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
             {vessel.note} · {source.scale} · 贴图参照：克利夫兰艺术博物馆 1917.974（CC0）
           </p>
         </section>
+        <ShapeGame onZone={setZone} description={zone ? zoneDesc[zone] : ''} />
         <aside className="lz-side">
-          <section className="lz-block">
-            <h2>观察分区</h2>
-            {zone !== null && <p className="lz-zone-tip">{zoneDesc[zone]}</p>}
-            <div className="lz-zones">
-              {zones.map((z) => (
-                <button
-                  key={z.id}
-                  className={'lz-zone' + (zone === z.id ? ' active' : '')}
-                  onClick={() => setZone(z.id)}
-                >
-                  {z.name}
-                </button>
-              ))}
-            </div>
-          </section>
           <section className="lz-block">
             <h2>工艺要点（参考）</h2>
             <div className="lz-steps">
@@ -106,6 +65,7 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
                 <button
                   key={s.id}
                   className={'lz-step' + (i === step ? ' active' : '') + (i < step ? ' done' : '')}
+                  aria-pressed={i === step}
                   onClick={() => setStep(i)}
                 >
                   <b>{s.id}</b>
@@ -124,67 +84,27 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (e: Entry[]) =
             </div>
           </section>
           <section className="lz-block">
-            <h2>记录（观察 / 推测分开）</h2>
-            <label className="lz-field">
-              <span>观察：你看到什么</span>
-              <textarea value={obs} onChange={(e) => setObs(e.target.value)} rows={2} placeholder="如：中央有一圆孔，边缘光润" />
-            </label>
-            <label className="lz-field">
-              <span>推测：你怎么解释</span>
-              <textarea value={inf} onChange={(e) => setInf(e.target.value)} rows={2} placeholder="如：可能是用来礼天的玉礼器" />
-            </label>
-            <button className="lz-primary" onClick={addEntry}>保存记录（{journal.length}）</button>
-          </section>
-        </aside>
-      </div>
-    </main>
-  )
-}
-
-function Archive({ journal }: { journal: Entry[] }) {
-  const label = useCaseLabel('liangzhu')
-  const zoneName = (id: number | null) => (id ? zones.find((z) => z.id === id)?.name ?? '—' : '整体')
-  return (
-    <main className="wrap lz-main">
-      <div className="lz-heading">
-        <span className="lz-kicker">{label} / 观察案卷</span>
-        <h1>良渚玉璧 · 观察案卷</h1>
-        <button className="lz-outline" onClick={() => window.print()}>打印案卷</button>
-      </div>
-      <div className="lz-paper">
-        <header>
-          <div>
-            <small>田野记录 · 教学模拟</small>
-            <h2>观察与推测记录</h2>
-          </div>
-          <span>{journal.length} 条</span>
-        </header>
-        {journal.length === 0 ? (
-          <p className="lz-empty">还没有记录。回到「磨璧观察」，看玉璧后写下你的判断。</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>分区</th>
-                <th>观察</th>
-                <th>推测</th>
-              </tr>
-            </thead>
-            <tbody>
-              {journal.map((e, i) => (
-                <tr key={i}>
-                  <td>{zoneName(e.zone)}</td>
-                  <td>{e.observation || '—'}</td>
-                  <td>{e.inference || '—'}</td>
-                </tr>
+            <h2>观察分区</h2>
+            {zone !== null && <p className="lz-zone-tip">{zoneDesc[zone]}</p>}
+            <div className="lz-zones">
+              {zones.map((z) => (
+                <button
+                  key={z.id}
+                  className={'lz-zone' + (zone === z.id ? ' active' : '')} aria-pressed={zone === z.id}
+                  onClick={() => setZone(z.id)}
+                >
+                  {z.name}
+                </button>
               ))}
-            </tbody>
-          </table>
-        )}
-        <div className="lz-source">
-          {source.note} 来源：{source.museum}；贴图参照：1917.974（CC0）。{' '}
-          <a href={source.url} target="_blank" rel="noreferrer">馆藏记录 ↗</a>
-        </div>
+            </div>
+          </section>
+          <ArtifactRecord
+            journal={journal}
+            zone={zone}
+            observationHint="如：中央有一圆孔，边缘光润"
+            inferenceHint="如：可能是用来礼天的玉礼器"
+          />
+        </aside>
       </div>
     </main>
   )
@@ -193,7 +113,7 @@ function Archive({ journal }: { journal: Entry[] }) {
 export default function Liangzhu() {
   const label = useCaseLabel('liangzhu')
   const [page, setPage] = useState<CasePage>(parsePage)
-  const [journal, setJournal] = useState<Entry[]>(() => load())
+  const journal = useArtifactJournal(KEY)
   const [modal, setModal] = useState<'manual' | 'credit' | null>(null)
 
   useEffect(() => {
@@ -208,44 +128,35 @@ export default function Liangzhu() {
   return (
     <CaseLayout id="liangzhu" page={page} onManual={() => setModal('manual')} onCredit={() => setModal('credit')}>
       {page === 'lab' ? (
-        <Lab journal={journal} onChange={setJournal} />
+        <Lab journal={journal} />
       ) : page === 'knowledge' ? (
         <Knowledge />
       ) : page === 'archive' ? (
-        <Archive journal={journal} />
+        <ArtifactArchive id="liangzhu" journal={journal} zones={zones}>
+          {source.note} 来源：{source.museum}；贴图参照：1917.974（CC0）。{' '}
+          <a href={source.url} target="_blank" rel="noreferrer">馆藏记录 ↗</a>
+        </ArtifactArchive>
       ) : (
-        <main className="wrap lz-main lz-home">
-          <section className="lz-hero">
-            <div className="lz-hero-copy">
-              <span className="lz-kicker">{label} / 新石器时代 · 良渚文化</span>
-              <h1>良渚玉璧</h1>
+        <CaseOverview
+          variant="artifact"
+          id="liangzhu"
+          context="新石器时代 · 良渚文化"
+          actionText="开始磨璧"
+          introduction={
+            <>
               <h2>以苍璧礼天</h2>
               <p>
                 玉璧外圆、中有一孔，是良渚先民祭祀苍天的重要礼器。亲手“磨”一件，玩形制观察认部位，再转动三维玉璧对照真实馆藏。
               </p>
-              <div className="lz-hero-actions">
-                <a className="lz-primary" href="#lab">开始磨璧</a>
-                <a className="lz-text" href="#knowledge">文物知识</a>
-                <a className="lz-text" href="#archive">查看案卷</a>
-              </div>
-            </div>
-            <div className="lz-hero-art">
-              <img src={`${BASE}cases/liangzhu/cover.jpg`} alt="良渚文化玉璧实物" />
-            </div>
-          </section>
-          <div className="lz-facts">
-            {[
-              ['器物年代', '新石器时代 · 良渚文化'],
-              ['形制', '圆盘 · 中有穿孔'],
-              ['礼制含义', '苍璧礼天'],
-              ['体验时长', '约 10 分钟'],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <small>{k}</small>
-                <b>{v}</b>
-              </div>
-            ))}
-          </div>
+            </>
+          }
+          facts={[
+            ['器物年代', '新石器时代 · 良渚文化'],
+            ['形制', '圆盘 · 中有穿孔'],
+            ['礼制含义', '苍璧礼天'],
+            ['体验时长', '约 10 分钟'],
+          ]}
+        >
           <section className="case-reading" aria-label="玉璧与良渚">
             <div>
               <h2>圆与孔：玉璧是什么？</h2>
@@ -262,7 +173,7 @@ export default function Liangzhu() {
               </p>
             </div>
           </section>
-        </main>
+        </CaseOverview>
       )}
       {modal === 'manual' && (
         <Modal title="良渚玉璧操作手册" onClose={() => setModal(null)}>
@@ -272,7 +183,7 @@ export default function Liangzhu() {
             <h3>形制观察（玩法B）</h3>
             <p>根据提示在分区里点出对应部位，认全好肉、外缘、孔沿、厚缘等即过关。</p>
             <h3>三维成品观察</h3>
-            <p>下方玉璧可拖动旋转、滚轮缩放，正面/背面/厚缘/中孔都能看。</p>
+            <p>拖动玉璧旋转，滚轮缩放。聚焦玉璧后也可用方向键转动。</p>
             <h3>文物知识</h3>
             <p>顶部「文物知识」页有知识卡和小测，答题有解析、可重做。</p>
           </div>

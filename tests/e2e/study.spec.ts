@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openDirectory } from './case-catalog'
 
 async function visit(page: Page, id: string, width: number, height: number) {
   await page.setViewportSize({ width, height })
@@ -162,7 +163,7 @@ test.describe('触屏练习与本机存档', () => {
       ['dunhuang', '第八探方', '敦煌藻井复原'],
       ['juyan', '第九探方', '居延汉简编联'],
     ]
-    await page.goto('/')
+    await openDirectory(page)
     for (const [id, label, title] of cases) {
       await page.getByRole('link', { name: new RegExp(label + '.*' + title) }).tap()
       await expect(page).toHaveURL('/?case=' + id + '#intro')

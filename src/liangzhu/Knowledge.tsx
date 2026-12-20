@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { caseCards, useCaseLabel, type ArtifactId } from '../caseCatalog'
 import { validateKnowledge, type KnowledgeData } from './knowledgeTypes'
 
 const BASE = import.meta.env.BASE_URL
@@ -12,9 +13,11 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: string }) {
+export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: ArtifactId }) {
+  const label = useCaseLabel(caseId)
   const [data, setData] = useState<KnowledgeData | null>(null)
   const [err, setErr] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
   const [seed, setSeed] = useState(0)
@@ -28,14 +31,21 @@ export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: string }) 
     setSubmitted(false)
     setImgErr({})
     setImgTry({})
-    fetch(`${BASE}cases/${caseId}/knowledge.json`)
-      .then((r) => r.json())
+    const controller = new AbortController()
+    fetch(`${BASE}cases/${caseId}/knowledge.json`, { signal: controller.signal, cache: 'no-cache' })
+      .then((r) => {
+        if (!r.ok) throw Error('知识数据加载失败')
+        return r.json()
+      })
       .then((d: unknown) => {
         if (validateKnowledge(d)) setData(d)
         else setErr('知识数据格式不正确')
       })
-      .catch(() => setErr('知识数据加载失败'))
-  }, [caseId])
+      .catch(() => {
+        if (!controller.signal.aborted) setErr('知识数据加载失败')
+      })
+    return () => controller.abort()
+  }, [caseId, attempt])
 
   const shown = useMemo(() => {
     if (!data) return []
@@ -57,12 +67,18 @@ export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: string }) 
   return (
     <main className="wrap lz-main">
       <div className="lz-heading">
-        <span className="lz-kicker">文物知识</span>
+        <span className="lz-kicker">{label} / {caseCards[caseId].headline}</span>
         <h1>文物知识</h1>
         <p className="lz-sub">先读知识卡，再做小测。选项顺序每次随机，答题后有解析，可重做。</p>
       </div>
 
-      {err && <p className="lz-error" role="alert">{err}</p>}
+      {!data && !err && <p role="status">正在读取知识卡和小测…</p>}
+      {err && (
+        <div className="lz-warning" role="alert">
+          <span>{err}</span>
+          <button className="lz-outline" onClick={() => setAttempt(attempt + 1)}>重新读取</button>
+        </div>
+      )}
 
       {data && (
         <>
@@ -92,7 +108,7 @@ export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: string }) 
                     />
                   ))}
                 <span className="lz-card-theme">{c.theme}</span>
-                <h3>{c.title}</h3>
+                <h2>{c.title}</h2>
                 <p>{c.body}</p>
                 <small>来源：{c.sourceRef}</small>
               </article>

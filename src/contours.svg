@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 780" preserveAspectRatio="none" fill="none" stroke="#dab581">
+  <defs>
+    <path id="ridge" vector-effect="non-scaling-stroke" d="M-80 4C32 14 98 70 96 135S66 239 139 269C211 301 237 272 269 308S256 391 299 420C327 439 395 411 442 450C477 479 453 521 496 541C540 561 619 529 675 574C730 618 663 712 810 746"/>
+    <g id="terrace" stroke-width=".8">
+      <use href="#ridge" stroke-width="1.45"/>
+      <use href="#ridge" transform="translate(-9 11) scale(.99 .995)"/>
+      <use href="#ridge" transform="translate(-19 22) scale(.98 .99)"/>
+      <use href="#ridge" transform="translate(-29 35) scale(.973 .984)"/>
+      <use href="#ridge" transform="translate(-38 49) scale(.962 .975)"/>
+    </g>
+  </defs>
+  <use href="#terrace" transform="translate(137 -326) scale(1.18 1.25)"/>
+  <use href="#terrace" transform="translate(94 -248) scale(1.125 1.21)"/>
+  <use href="#terrace" transform="translate(53 -172) scale(1.068 1.17)"/>
+  <use href="#terrace" transform="translate(14 -98) scale(1.012 1.127)"/>
+  <use href="#terrace" transform="translate(-24 -23) scale(.96 1.08)"/>
+  <use href="#terrace" transform="translate(-62 51) scale(.91 1.03)"/>
+  <use href="#terrace" transform="translate(-103 122) scale(.87 .99)"/>
+  <use href="#terrace" transform="translate(-146 192) scale(.83 .95)"/>
+  <use href="#terrace" transform="translate(-189 262) scale(.79 .91)"/>
+  <use href="#terrace" transform="translate(-228 332) scale(.75 .87)"/>
+</svg>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { makeRenderer, type Camera } from '../majiayao/render'
+import { makeRenderer } from '../majiayao/render'
+import { artifactCamera, drawArtifact, observeArtifact } from '../liangzhu/artifactView'
 import { useSurfaceDrag } from '../useSurfaceDrag'
 import { plateMesh } from './plateModel'
 
@@ -20,7 +21,7 @@ function blankAtlas(): HTMLCanvasElement {
 // 可旋转 3D 瓷盘；seq 每次“入窑”自增 → 换新画布重建渲染器（避免同画布二次 getContext 失败）
 export default function PlateViewer({ atlas, seq = 0 }: { atlas?: HTMLCanvasElement | null; seq?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const cam = useRef<Camera>({ center: [0, 0, 0], yaw: 0.35, pitch: 0.62, scale: 0.52 })
+  const cam = useRef(artifactCamera(0.35, 0.62))
   const drawRef = useRef<() => void>(() => {})
   const last = useRef([0, 0])
   const [err, setErr] = useState('')
@@ -29,31 +30,20 @@ export default function PlateViewer({ atlas, seq = 0 }: { atlas?: HTMLCanvasElem
     const canvas = canvasRef.current
     if (!canvas) return
     const texture = atlas ?? blankAtlas()
-    let renderer: ReturnType<typeof makeRenderer> | undefined
+    let renderer: ReturnType<typeof makeRenderer>
     try {
       renderer = makeRenderer(canvas, texture, plateMesh())
     } catch {
       setErr('三维渲染不可用（可刷新重试）')
       return
     }
-    const draw = () => {
-      if (!canvas.clientWidth || !canvas.clientHeight) return
-      const density = Math.min(window.devicePixelRatio || 1, renderer?.mode === 'software' ? 1 : 1.6)
-      const w = Math.round(canvas.clientWidth * density)
-      const h = Math.round(canvas.clientHeight * density)
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
-      }
-      renderer?.draw({ camera: cam.current, parts: [{ ids: [0] }] })
-    }
+    const draw = () => drawArtifact(canvas, renderer, cam.current)
     canvas.dataset.renderer = renderer.mode
     drawRef.current = draw
     draw()
-    const ro = new ResizeObserver(draw)
-    ro.observe(canvas)
+    const stopObserving = observeArtifact(canvas, cam.current, draw)
     return () => {
-      ro.disconnect()
+      stopObserving()
       drawRef.current = () => {}
       renderer?.dispose()
     }
@@ -87,11 +77,6 @@ export default function PlateViewer({ atlas, seq = 0 }: { atlas?: HTMLCanvasElem
         tabIndex={0}
         aria-label="可拖动旋转、滚轮缩放的青花瓷盘三维"
         {...drag}
-        onWheel={(e) => {
-          e.preventDefault()
-          cam.current.scale = Math.max(0.3, Math.min(1.1, cam.current.scale * (1 - Math.max(-200, Math.min(200, e.deltaY)) * 0.0012)))
-          drawRef.current()
-        }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') cam.current.yaw -= 0.14
           else if (e.key === 'ArrowRight') cam.current.yaw += 0.14

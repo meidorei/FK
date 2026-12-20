@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { makeRenderer, type Camera } from '../majiayao/render'
+import { makeRenderer } from '../majiayao/render'
+import { artifactCamera, drawArtifact, observeArtifact } from './artifactView'
 import { useSurfaceDrag } from '../useSurfaceDrag'
 import { biAtlas, biMesh } from './biModel'
 
@@ -17,7 +18,7 @@ const FOCUS: Record<number, [number, number]> = {
 
 export default function BiViewer({ focus }: { focus?: number | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const cam = useRef<Camera>({ center: [0, 0, 0], yaw: 0, pitch: 0.28, scale: 0.5 })
+  const cam = useRef(artifactCamera(0, 0.28))
   const drawRef = useRef<() => void>(() => {})
   const focusRef = useRef<number | null>(focus ?? null)
   const last = useRef([0, 0])
@@ -43,21 +44,13 @@ export default function BiViewer({ focus }: { focus?: number | null }) {
     if (!canvas) return
     let live = true
     let renderer: ReturnType<typeof makeRenderer> | undefined
-    let ro: ResizeObserver | undefined
+    let stopObserving: (() => void) | undefined
     biAtlas()
       .then((atlas) => {
         if (!live) return
         renderer = makeRenderer(canvas, atlas, biMesh())
         const draw = () => {
-          if (!canvas.clientWidth || !canvas.clientHeight) return
-          const density = Math.min(window.devicePixelRatio || 1, renderer?.mode === 'software' ? 1 : 1.6)
-          const w = Math.round(canvas.clientWidth * density)
-          const h = Math.round(canvas.clientHeight * density)
-          if (canvas.width !== w || canvas.height !== h) {
-            canvas.width = w
-            canvas.height = h
-          }
-          renderer?.draw({ camera: cam.current, parts: [{ ids: [0] }] })
+          if (renderer) drawArtifact(canvas, renderer, cam.current)
           canvas.dataset.focus = String(focusRef.current ?? '')
           canvas.dataset.angle = cam.current.yaw.toFixed(2) + ',' + cam.current.pitch.toFixed(2)
         }
@@ -65,15 +58,14 @@ export default function BiViewer({ focus }: { focus?: number | null }) {
         drawRef.current = draw
         draw()
         applyFocus(focusRef.current)
-        ro = new ResizeObserver(draw)
-        ro.observe(canvas)
+        stopObserving = observeArtifact(canvas, cam.current, draw, { min: 0.26, max: 1 })
       })
       .catch(() => {
         if (live) setErr('模型贴图读取失败，请刷新重试。')
       })
     return () => {
       live = false
-      ro?.disconnect()
+      stopObserving?.()
       drawRef.current = () => {}
       renderer?.dispose()
     }
@@ -107,11 +99,6 @@ export default function BiViewer({ focus }: { focus?: number | null }) {
         tabIndex={0}
         aria-label="可拖动旋转、滚轮缩放的良渚玉璧三维复原；选择观察分区会自动转到对应角度"
         {...drag}
-        onWheel={(e) => {
-          e.preventDefault()
-          cam.current.scale = Math.max(0.26, Math.min(1.0, cam.current.scale * (1 - Math.max(-200, Math.min(200, e.deltaY)) * 0.0012)))
-          drawRef.current()
-        }}
         onKeyDown={(e) => {
           const step = 0.14
           if (e.key === 'ArrowLeft') cam.current.yaw -= step

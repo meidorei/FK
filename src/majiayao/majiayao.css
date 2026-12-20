@@ -1,6 +1,3 @@
-.mj-app {
-  --paper: #e9deca;
-}
 .mj-heading,
 .mj-panel-head,
 .mj-paper header,
@@ -21,7 +18,7 @@
   margin-bottom: 18px;
 }
 .mj-heading h1 {
-  font-size: clamp(27px, 3vw, 43px);
+  font-size: var(--work-title);
   line-height: 1.25;
   letter-spacing: 0.035em;
 }
@@ -29,7 +26,7 @@
 .mj-controls button,
 .mj-digbar button {
   border: 1px solid #67614f;
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: #e8ddc9;
   line-height: 1.4;
 }
@@ -39,6 +36,10 @@
   padding: 7px 12px;
   gap: 6px;
   font-size: 13px;
+}
+.mj-heading .mj-outline {
+  min-height: 40px;
+  flex: none;
 }
 .mj-outline:hover,
 .mj-controls button:hover,
@@ -50,10 +51,8 @@
 }
 .mj-count,
 .mj-panel-head > span {
-  color: #ccc0a9;
-  font:
-    12px var(--mono),
-    var(--sans);
+  color: var(--muted);
+  font: var(--label) var(--mono), var(--sans);
 }
 .mj-method {
   max-width: 54em;
@@ -82,9 +81,9 @@
 }
 .mj-panel,
 .mj-gallery {
-  background: #252720;
+  background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: var(--radius);
   padding: 17px 19px;
 }
 .mj-panel h2,
@@ -355,7 +354,7 @@
 }
 .mj-gallery figcaption small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--label);
 }
 .mj-thumbs {
   display: flex;
@@ -376,12 +375,6 @@
   object-fit: cover;
   object-position: 50% 66%;
 }
-.mj-paper {
-  padding: 24px clamp(16px, 3.3vw, 50px);
-  background: var(--paper);
-  color: #393326;
-  border: 1px solid #c5b59a;
-}
 .mj-exhibit + .mj-paper {
   margin-top: 25px;
 }
@@ -391,7 +384,7 @@
 }
 .mj-paper header small,
 .mj-paper header > span {
-  font-size: 12px;
+  font-size: var(--label);
 }
 .mj-paper h2 {
   font-size: 26px;
@@ -1092,9 +1085,8 @@
   }
   .mj-heading {
     align-items: end;
-  }
-  .mj-heading h1 {
-    font-size: 25px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .mj-digbar {
     gap: 5px;

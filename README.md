@@ -6,7 +6,7 @@
 
 ## 选择探方
 
-在「选择探方」点缩略图或名称先看本案概览，无需等待封面轮播。大嘴子、南海Ⅰ号、编钟、藻井和汉简的概览使用 `#intro`，下表保留原来的直达书签。[桌面首页](specs/portal/evidence/desktop-1440.png)在 1366×768 和 1440×900 下分三行三列。[手机首页](specs/portal/evidence/mobile-390.png)向下滚动可见全部九案。
+首次打开[封面](specs/portal/evidence/cover-1440.png)时按下「进入」印章。用键盘也可以按 Tab 选中印章，再按 Enter。进入后，在「选择探方」点缩略图或名称先看本案概览，无需等待轮播。点页眉「返回封面」可再次查看封面。大嘴子、南海Ⅰ号、编钟、藻井和汉简的概览使用 `#intro`，下表保留原来的直达书签。[桌面首页](specs/portal/evidence/desktop-1440.png)在 1366×768 和 1440×900 下分三行三列。[手机首页](specs/portal/evidence/mobile-390.png)向下滚动可见全部九案。
 
 | 探方 | 案例与场景规格 | 直达地址后缀 | 第一次可以做什么 |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 **课堂选案**　01–03 练习[现场调查](#第一次调查)，04–06 可做[器物观察与小测](#器物观察与小测)，07–09 在[编钟、藻井与汉简操作台](#编钟藻井与汉简)练习。最后三案无需 WebGL，编钟还可静音练习。编号随[开放清单](public/cases/index.json)变化，制作书签时请用表中的案例 ID。
 
-封面每 7 秒换图。进入封面区后按左右方向键或点「上一张」「下一张」会暂停轮播。按 Tab 进入封面区也会暂停，点「播放轮播」可恢复。用 Tab 选中「跳到探方入口」，按 Enter 直达目录。系统开启「减少动态效果」时默认暂停。
+目录上方的轮播每 7 秒换图。进入轮播区后按左右方向键或点「上一张」「下一张」会暂停轮播。按 Tab 进入轮播区也会暂停，点「播放轮播」可恢复。用 Tab 选中「跳到探方入口」，按 Enter 直达目录。系统开启「减少动态效果」时默认暂停。
 
 进入案例后可点「操作手册」查看步骤，在页脚点「数据来源与署名」查阅出处。点左上角「探方」返回首页。[大辛庄 H690](specs/h690/requirements.md) 暂停开放，旧链接会返回首页。
 
@@ -38,7 +38,7 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 依赖就绪后，在仓库根目录运行 `pnpm dev`，打开终端显示的地址。要预览构建结果，依次运行 `pnpm build` 和 `pnpm preview`。构建会先检查 TypeScript，再生成 `dist/`。
 
-**制作课堂书签时**，把表中的后缀加在站点地址后，例如[在本地预览中打开大嘴子](http://127.0.0.1:4173/?case=dazuizi#home)。保留 `?case=...` 才能指定案例。单独使用 `#field`、`#lab` 或 `#archive` 会打开清单中的第一案。链接只定位页面，个人案卷保存在本机。
+**制作课堂书签时**，可让学生跳过封面直达案例。把表中的后缀加在站点地址后，例如[在本地预览中打开大嘴子](http://127.0.0.1:4173/?case=dazuizi#home)。保留 `?case=...` 才能指定案例。单独使用 `#field`、`#lab` 或 `#archive` 会打开清单中的第一案。链接只定位页面，个人案卷保存在本机。
 
 **继续调查时**，请使用同一浏览器配置、协议、主机和端口重新打开。每个案例独立保存。`localhost` 和 `127.0.0.1` 各有一份存档，开发服务与预览服务使用不同端口时也一样。清除站点数据会移除案卷。
 
@@ -50,7 +50,7 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 | 青花瓷盘、中国铜镜 | 已保存的文字记录 | 青花画稿、烧成效果和磨镜进度会在离开操作页时重置。 |
 | 编钟、藻井、汉简 | 操作进度与已写入的案卷 | 「重新练习」会清空本轮操作与草稿，保留已入卷的记录。 |
 
-**交作业前先检查案卷。** 玉璧、瓷盘和铜镜的观察与推测至少填一栏，点「保存记录」后再换页或答题。编钟、藻井和汉简需先完成练习，两栏都填写后才能保存。未保存的文字和小测答案不会随刷新恢复。可用「打印案卷」留存已写入的记录。
+**交作业前先检查案卷。** 玉璧、瓷盘和铜镜的观察与推测至少填一栏，点「保存记录」后再换页或答题。编钟、藻井和汉简需先完成练习，两栏都填写后才能保存。未保存的文字和小测答案不会随刷新恢复。可用「打印案卷」留存已写入的记录。若器物记录提示未能保存到本机，请在刷新或离开本案前点「重试保存」或打印留存。
 
 | 页面提示或现象 | 如何处理 |
 | --- | --- |
@@ -179,14 +179,15 @@ py -3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 | 维护范围 | 实现入口 | 验收依据 |
 | --- | --- | --- |
-| 首页与旧链接 | [首页](src/SiteHome.tsx) · [响应式布局](src/site-home.css) · [案例导航](src/CaseLayout.tsx) | [场景与截图](specs/portal/requirements.md) · [浏览器测试](tests/e2e/case-catalog.spec.ts) |
+| 页面设计与评审 | [项目技能 `$design-tanfang-page`](.agents/skills/design-tanfang-page/SKILL.md) · [主题与通用控件](src/style.css) · [共用概览](src/CaseOverview.tsx) | [跨案场景](specs/portal/requirements.md) · [配色检查](scripts/check-contrast.mjs) |
+| 首页与旧链接 | [首访封面](src/CoverLanding.tsx) · [选案目录](src/SiteHome.tsx) · [响应式布局](src/site-home.css) · [案例导航](src/CaseLayout.tsx) | [场景与截图](specs/portal/requirements.md) · [浏览器测试](tests/e2e/case-catalog.spec.ts) |
 | 半山彩陶 | [陶片与断口](src/majiayao/vessel.ts) · [标本盘](src/majiayao/SpecimenTray.tsx) · [实验台](src/majiayao/Bench.tsx) · [拼合判定](src/majiayao/table.ts) · [回放](src/majiayao/journal.ts) | [场景与截图](specs/majiayao/requirements.md) |
 | 大嘴子 | [首次路线](src/dazuizi/FirstSurveyGuide.tsx) · [地点路由](src/dazuizi/siteRoutes.ts) · [发现与推测](src/dazuizi/digRecord.ts) · [案卷](src/dazuizi/record.ts) | [场景与资料](specs/dazuizi/requirements.md) |
 | 南海Ⅰ号 | [潜水现场](src/nanhai/DiveSurvey.tsx) · [任务清单](src/nanhai/DiveChecklist.tsx) · [作业条件](src/nanhai/fieldwork.ts) · [描线工具](src/nanhai/FieldTools.tsx) · [回放](src/nanhai/journal.ts) | [场景与截图](specs/nanhai/requirements.md) · [浏览器测试](tests/e2e/nanhai.spec.ts) |
 | 良渚玉璧 | [观察页](src/liangzhu/Liangzhu.tsx) · [工序](src/liangzhu/craft.ts) · [模型](src/liangzhu/biModel.ts) | [场景](specs/liangzhu/requirements.md) · [浏览器测试](tests/e2e/liangzhu.spec.ts) |
 | 青花瓷盘 | [操作页](src/blue-white-vase/BlueWhiteVase.tsx) · [画布](src/blue-white-vase/PaintGame.tsx) · [模型](src/blue-white-vase/plateModel.ts) | [场景](specs/blue-white-vase/requirements.md) |
 | 中国铜镜 | [操作页](src/bronze-mirror/Mirror.tsx) · [磨镜](src/bronze-mirror/PolishGame.tsx) · [照镜](src/bronze-mirror/useCamera.ts) | [场景](specs/bronze-mirror/requirements.md) · [年代测试](tests/e2e/bronze-mirror.spec.ts) |
-| 三件器物的共用功能 | [记录框样式](src/liangzhu/liangzhu.css) · [知识卡与小测](src/liangzhu/Knowledge.tsx) · [数据校验](src/liangzhu/knowledgeTypes.ts) | [案卷与小测验收](specs/portal/requirements.md#器物案例的共用检查) |
+| 三件器物的共用功能 | [记录与案卷](src/liangzhu/ArtifactJournal.tsx) · [记录框样式](src/liangzhu/liangzhu.css) · [知识卡与小测](src/liangzhu/Knowledge.tsx) · [数据校验](src/liangzhu/knowledgeTypes.ts) | [案卷与小测验收](specs/portal/requirements.md#器物案例的共用检查) · [浏览器测试](tests/e2e/artifact-pages.spec.ts) |
 | 编钟、藻井、汉简 | [操作台与案卷](src/study/Study.tsx) · [判定与证据](src/study/rules.ts) · [敲钟](src/study/Bells.tsx) · [转动莲瓣](src/study/Lotus.tsx) · [编简](src/study/Slips.tsx) · [布局](src/study/study.css) | [三案共用检查](specs/portal/requirements.md#编钟藻井和汉简的共用检查) · [规则测试](src/study/rules.test.ts) · [浏览器测试](tests/e2e/study.spec.ts) |
 | H690 | [现场](src/excavation/) · [实验台](src/lab/) · [案卷](src/archive/) · [证据规则](src/investigation.ts) | [规格](specs/h690/requirements.md) · [设计](specs/h690/design.md) · [验收记录](specs/h690/tasks.md) |
 
@@ -203,10 +204,11 @@ node .agents/skills/check-sherd-evidence/scripts/check-case.mjs
 | 命令 | 检查内容 |
 | --- | --- |
 | `pnpm check:case` | 与上面的 Node.js 命令二选一。核对馆藏照片、房址图版和标本、沉船调查依据与图像授权、H690 原照与专家配对、铜镜知识卡配图。 |
-| `node scripts/check-contrast.mjs` | 检查[脚本](scripts/check-contrast.mjs)中预设的前景与背景配色。玉璧、瓷盘和铜镜记录框的文字和光标另按[共用检查](specs/portal/requirements.md#器物案例的共用检查)在浏览器里核对。 |
+| `node scripts/check-contrast.mjs` | 检查[脚本](scripts/check-contrast.mjs)读取的主题色与预设配色。玉璧、瓷盘和铜镜记录框的文字和光标另按[共用检查](specs/portal/requirements.md#器物案例的共用检查)在浏览器里核对。 |
 | `pnpm test` | 用 Vitest 运行 `src/**/*.test.ts`，检查登记、拼合、推测引用、潜水作业、旧档回放，以及复奏、对齐、编联和入卷条件。 |
 | `pnpm build` | 运行 `tsc --noEmit` 和 Vite 构建，更新 `dist/`。 |
-| `pnpm test:e2e case-catalog.spec.ts study.spec.ts` | 对最新构建检查九案目录、旧链接、三个操作台、存档恢复和异常提示。 |
+| `pnpm test:e2e cover-landing.spec.ts case-catalog.spec.ts study.spec.ts` | 对最新构建检查首访封面、九案目录、旧链接、三个操作台、存档恢复和异常提示。 |
+| `pnpm test:e2e artifact-pages.spec.ts liangzhu.spec.ts bronze-mirror.spec.ts` | 检查器物分区、绘制、烧成、磨镜、模拟视频流、知识页重试与案卷。 |
 | `pnpm test:e2e` | 运行完整 [Playwright 套件](tests/e2e/)。测试会启动或复用 `127.0.0.1:4173` 上的预览服务，默认使用本机 Edge。 |
 
 浏览器验收前先运行 `pnpm build`，确认 4173 端口空闲或正在提供本项目的最新构建。[Playwright 配置](playwright.config.ts)在本地允许复用服务。[南海Ⅰ号测试](tests/e2e/nanhai.spec.ts)中有用例直接访问 `127.0.0.1:4173`，只改全局 `baseURL` 会让这些用例连到其他服务或连接失败。在已安装 Chrome 的电脑上，可在 PowerShell 当前会话设置 `$env:PLAYWRIGHT_CHANNEL = 'chrome'`。九案合并时的定向测试与覆盖范围见[开发交接](docs/HANDOFF.md#复现本轮检查)。

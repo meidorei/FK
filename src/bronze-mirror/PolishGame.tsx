@@ -13,6 +13,7 @@ export default function PolishGame({ onFinish, onChange }: { onFinish: (c: HTMLC
   const [painting, setPainting] = useState(false)
   const [cleared, setCleared] = useState(0)
   const done = cleared >= CLEAR_NEED
+  const percent = Math.floor(cleared * 100)
 
   function makeBase() {
     const c = document.createElement('canvas')
@@ -103,19 +104,19 @@ export default function PolishGame({ onFinish, onChange }: { onFinish: (c: HTMLC
   }
 
   return (
-    <section className="lz-craft" aria-label="磨镜玩法" data-testid="bm-polish">
-      <div className="lz-craft-head">
-        <div>
-          <span className="lz-kicker">玩法 A</span>
-          <h2>磨镜</h2>
-          <p className="lz-sub">铜镜蒙着一层暗锈。按住镜面来回拖拽打磨，把它擦亮；擦到足够亮时点“镜成”，下方 3D 镜面就用擦亮的效果显示。</p>
-        </div>
-        <span className="lz-shape-progress">{done ? '已擦亮' : `已擦亮 ${Math.round(cleared * 100)}%`}</span>
+    <section className="lz-craft bw-studio" aria-label="磨镜玩法" data-testid="bm-polish">
+      <div className="bw-controls">
+        <h2>磨镜</h2>
+        <p className="lz-sub">按住镜面来回打磨，擦亮 {Math.round(CLEAR_NEED * 100)}% 后即可点「镜成」查看三维铜镜。</p>
+        <label className="bw-progress">
+          已擦亮 {percent}%
+          <progress max={1} value={cleared} aria-valuetext={`${percent}%`} />
+        </label>
       </div>
 
       <div className="bw-paint-stage">
         <canvas
-          ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bm-polish-canvas"
+          ref={ref} width={SIZE} height={SIZE} className="bw-paint-canvas" data-testid="bm-polish-canvas" aria-label="铜镜打磨区"
           onPointerDown={(e) => { setPainting(true); e.currentTarget.setPointerCapture(e.pointerId); polishAt(e.clientX, e.clientY) }}
           onPointerMove={(e) => { if (painting) polishAt(e.clientX, e.clientY) }}
           onPointerUp={() => setPainting(false)}
@@ -129,7 +130,6 @@ export default function PolishGame({ onFinish, onChange }: { onFinish: (c: HTMLC
           镜成 · 看 3D 铜镜
         </button>
       </div>
-      {!done && <p className="lz-shape-hint">继续打磨：已擦亮 {Math.round(cleared * 100)}%，擦到 {Math.round(CLEAR_NEED * 100)}% 以上即可「镜成」。</p>}
     </section>
   )
 }

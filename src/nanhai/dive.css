@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: clamp(24px, 2.1vw, 32px);
+  font-size: var(--work-title);
   line-height: 1.3;
 }
 .nh-dive .nh-heading h1 span {
@@ -88,7 +88,7 @@
 }
 .nh-depth small {
   color: #e1e5d0;
-  font: 11px/1.5 var(--sans);
+  font: var(--label)/1.5 var(--sans);
   letter-spacing: 0.08em;
 }
 .nh-depth b,
@@ -116,6 +116,7 @@
 }
 .nh-compass b {
   display: block;
+  background: linear-gradient(90deg, transparent, #102925bd 16% 84%, transparent);
   margin-top: 3px;
   font-size: 13px;
   letter-spacing: 0.05em;
