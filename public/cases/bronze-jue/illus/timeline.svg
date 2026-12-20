@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="商代青铜器年代教学时间线">
+  <rect width="800" height="600" fill="#f2ead9"/>
+  <line x1="80" y1="310" x2="720" y2="310" stroke="#6f4f2a" stroke-width="5"/>
+  <g fill="#6f4f2a" font-family="sans-serif">
+    <circle cx="160" cy="310" r="10"/>
+    <circle cx="400" cy="310" r="10"/>
+    <circle cx="640" cy="310" r="10"/>
+    <text x="110" y="265" font-size="17">约前 1600 年</text>
+    <text x="345" y="265" font-size="17">约前 1300 年</text>
+    <text x="590" y="265" font-size="17">约前 1046 年</text>
+    <text x="105" y="355" font-size="15">商代早期</text>
+    <text x="340" y="355" font-size="15">商代晚期 · 殷墟</text>
+    <text x="580" y="355" font-size="15">商代末期</text>
+    <text x="180" y="440" font-size="15" fill="#8a6a2f">本案例参照器物：约前 1200 年（馆方记录）</text>
+  </g>
+  <g stroke="#8a6a2f" stroke-width="3" stroke-dasharray="7 6" fill="none">
+    <path d="M400 310 L400 400 L180 400 L180 430"/>
+  </g>
+  <text x="30" y="40" fill="#6f4f2a" font-family="serif" font-size="22">商代青铜器年代</text>
+  <text x="30" y="68" fill="#8a6a2f" font-family="sans-serif" font-size="13">教学时间线 · 年代为约数</text>
+</svg>

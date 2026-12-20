@@ -15,6 +15,7 @@ const caseRoutes = {
   liangzhu: { home: '玉璧概览', lab: '磨璧观察', knowledge: '文物知识', archive: '观察案卷' },
   'blue-white-vase': { home: '瓷盘概览', lab: '绘青花', knowledge: '文物知识', archive: '观察案卷' },
   'bronze-mirror': { home: '铜镜概览', lab: '磨镜观察', knowledge: '文物知识', archive: '观察案卷' },
+  'bronze-jue': { home: '青铜爵概览', lab: '部位观察', knowledge: '文物知识', archive: '观察案卷' },
   bianzhong: { home: '编钟听辨', archive: '听辨案卷' },
   dunhuang: { home: '藻井复原', archive: '复原案卷' },
   juyan: { home: '简牍编联', archive: '编联案卷' },
@@ -45,7 +46,7 @@ export function CaseLayout({
   }, [menu])
   const activePage = page === 'settlement' ? 'home' : page
   const pages = 'introTarget' in caseCards[id] ? { intro: routes.home, ...caseRoutes[id] } : caseRoutes[id]
-  const extra = (id === 'majiayao' ? ' mj-app' : '') + (id === 'liangzhu' || id === 'blue-white-vase' || id === 'bronze-mirror' ? ' lz-app' : '')
+  const extra = (id === 'majiayao' ? ' mj-app' : '') + ('knowledge' in caseRoutes[id] ? ' lz-app' : '')
   return (
     <div className={'app page-' + page + extra} data-case={id}>
       <a

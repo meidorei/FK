@@ -13,6 +13,7 @@ const scenes = {
   bianzhong: lazy(() => import('./study/Study').then((m) => ({ default: m.Bianzhong }))),
   dunhuang: lazy(() => import('./study/Study').then((m) => ({ default: m.Dunhuang }))),
   juyan: lazy(() => import('./study/Study').then((m) => ({ default: m.Juyan }))),
+  'bronze-jue': lazy(() => import('./bronze-jue/BronzeJue')),
 }
 
 export default function App({ cases, active, onShowCover }: {

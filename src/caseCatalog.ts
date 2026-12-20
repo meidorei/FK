@@ -76,9 +76,16 @@ export const caseCards = {
     cover: './cases/juyan/cover.webp', alt: '墨书仓粟账目的五枚木简',
     caption: '居延简牍 · 自拟账文与教学木简',
   },
+  'bronze-jue': {
+    site: '商代酒器', title: '青铜爵部位观察', headline: '青铜爵', context: '商代 · 青铜礼器',
+    question: '从流到尾，青铜爵的六个部位各在哪里？',
+    summary: '转动青铜爵，标注六个部位',
+    cover: './cases/bronze-jue/cover.jpg', alt: '青铜爵正面的纹饰、口沿双柱与一侧的鋬',
+    caption: '青铜爵 · 克利夫兰艺术博物馆藏 1960.78 · CC0',
+  },
 }
 export type CaseId = keyof typeof caseCards
-export type ArtifactId = 'liangzhu' | 'blue-white-vase' | 'bronze-mirror'
+export type ArtifactId = 'liangzhu' | 'blue-white-vase' | 'bronze-mirror' | 'bronze-jue'
 export const OpenCases = createContext<readonly CaseId[]>([])
 export const caseLabels = Array.from('一二三四五六七八九十', (n) => '第' + n + '探方')
 export function useCaseLabel(id: CaseId) {

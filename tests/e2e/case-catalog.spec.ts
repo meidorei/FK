@@ -5,7 +5,7 @@ const directory = (page: Page) => page.getByRole('navigation', { name: '选择�
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
 
 for (const [width, height] of [[1366, 768], [1440, 900]]) {
-  test('静态首页的九处入口与来源 · ' + width, async ({ page }) => {
+  test('静态首页的十处入口与来源 · ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const requests: string[] = []
@@ -15,7 +15,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await expect(page).toHaveTitle('探方')
     await expect(title(page)).toHaveText('半山彩陶壶')
     const cards = directory(page).getByRole('link')
-    await expect(cards).toHaveCount(9)
+    await expect(cards).toHaveCount(10)
     await expect(cards.nth(0)).toHaveAccessibleName(/第一探方 · 马家窑.*半山彩陶壶复原/)
     await expect(cards.nth(1)).toHaveAccessibleName(/第二探方 · 大连大嘴子.*大嘴子聚落调查/)
     await expect(cards.nth(2)).toHaveAccessibleName(/第三探方 · 广东阳江.*南海Ⅰ号沉船调查/)
@@ -25,6 +25,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await expect(cards.nth(6)).toHaveAccessibleName(/第七探方 · 湖北随州.*编钟听辨/)
     await expect(cards.nth(7)).toHaveAccessibleName(/第八探方 · 甘肃敦煌.*藻井复原/)
     await expect(cards.nth(8)).toHaveAccessibleName(/第九探方 · 额济纳河流域.*汉简编联/)
+    await expect(cards.nth(9)).toHaveAccessibleName(/第十探方 · 商代酒器.*青铜爵部位观察/)
     await expect(cards.nth(0).getByText(/黄河上游的新石器时代陶工/)).toBeVisible()
     await expect(cards.nth(1).getByText(/39 座房址/)).toBeVisible()
     await expect(cards.last()).toBeInViewport({ ratio: 1 })
@@ -38,7 +39,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
       await img.decode()
       return [img.naturalWidth, img.naturalHeight]
     })))
-    expect(dimensions).toEqual(Array.from({ length: 9 }, () => [1920, 1080]))
+    expect(dimensions).toEqual(Array.from({ length: 10 }, () => [1920, 1080]))
     await expect(page.locator('canvas')).toHaveCount(0)
     await expect(page.getByText('大都会艺术博物馆藏 · 1992.165.9')).toBeVisible()
     expect(requests.filter((p) => /\/cases\/h690\/|\/(nanhai|bianzhong|dunhuang|juyan)\/(ct|hull|sample|bell|lotus|strip[0-4])\.webp|\.(glb|gltf)$|\/assets\/(Majiayao|Dazuizi|H690|Nanhai|Study|render)-/.test(p))).toEqual([])
@@ -54,7 +55,7 @@ for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await expect(page).toHaveURL('/?case=dazuizi#intro')
     await expect(title(page)).toHaveText('大嘴子聚落')
     await page.goBack()
-    await expect(cards).toHaveCount(9)
+    await expect(cards).toHaveCount(10)
     await cards.nth(0).getByText('半山彩陶壶复原').click()
     await expect(page).toHaveURL('/?case=majiayao#home')
     await page.getByRole('link', { name: '探方首页' }).click()
@@ -70,21 +71,22 @@ test('操作台封面与目录链接一致，窄屏下署名避开轮播按钮',
   const right = await controls.evaluate(el => el.getBoundingClientRect().right)
   const cards = directory(page).getByRole('link')
   const actions = ['开始听辨', '开始复原', '开始编联']
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     const slide = page.getByRole('article')
     const credit = slide.locator('.portal-credit')
     expect(await credit.evaluate(el => el.getBoundingClientRect().left)).toBeGreaterThan(right)
     await expect(cards.nth(i)).toHaveAttribute('aria-current', 'true')
     const entry = slide.getByRole('link')
     await expect(entry).toHaveAttribute('href', (await cards.nth(i).getAttribute('href'))!)
-    if (i >= 6) await expect(entry).toHaveAccessibleName(actions[i - 6])
+    if (i >= 6 && i < 9) await expect(entry).toHaveAccessibleName(actions[i - 6])
+    if (i === 9) await expect(entry).toHaveAccessibleName('查看探方概览')
     await controls.getByRole('button', { name: '下一张' }).click()
   }
   await expect(title(page)).toHaveText('半山彩陶壶')
 })
 
 test('更改开放顺序后，操作台与器物概览按目录编号', async ({ page }) => {
-  const ids = ['juyan', 'blue-white-vase', 'bronze-mirror', 'liangzhu']
+  const ids = ['juyan', 'blue-white-vase', 'bronze-mirror', 'liangzhu', 'bronze-jue']
   await page.route('**/cases/index.json', route => route.fulfill({ json: ids }))
   await openDirectory(page)
   await page.getByRole('link', { name: '开始编联' }).click()
@@ -95,14 +97,14 @@ test('更改开放顺序后，操作台与器物概览按目录编号', async ({
   for (const [i, id] of ids.entries()) {
     if (i === 0) continue
     await page.goto('/?case=' + id + '#home')
-    await expect(page.locator('.lz-kicker').first()).toContainText('第' + '一二三四'[i] + '探方')
+    await expect(page.locator('.lz-kicker').first()).toContainText('第' + '一二三四五'[i] + '探方')
   }
 })
 
-test('九案先看概览，标题和正文沿用半山的字体与配色，案卷可直接打开', async ({ page }) => {
+test('十案先看概览，标题和正文沿用半山的字体与配色，案卷可直接打开', async ({ page }) => {
   await openDirectory(page)
   const urls = await directory(page).getByRole('link').evaluateAll(links => links.map(el => el.getAttribute('href')))
-  const titles = ['半山彩陶壶', '大嘴子聚落', '南海Ⅰ号沉船', '良渚玉璧', '青花瓷盘', '中国铜镜', '曾侯乙编钟', '敦煌藻井', '居延汉简']
+  const titles = ['半山彩陶壶', '大嘴子聚落', '南海Ⅰ号沉船', '良渚玉璧', '青花瓷盘', '中国铜镜', '曾侯乙编钟', '敦煌藻井', '居延汉简', '青铜爵']
   await expect(urls).toHaveLength(titles.length)
   let reference
   for (const [index, url] of urls.entries()) {
@@ -129,7 +131,7 @@ test('九案先看概览，标题和正文沿用半山的字体与配色，案�
   }
 })
 
-test('九案的现场、器物和练习台共用深色操作面板', async ({ page }) => {
+test('十案的现场、器物和练习台共用深色操作面板', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const routes = [
     ['majiayao#field', '.mj-find'],
@@ -142,6 +144,7 @@ test('九案的现场、器物和练习台共用深色操作面板', async ({ pa
     ['bianzhong#home', '.field-panel'],
     ['dunhuang#home', '.field-panel'],
     ['juyan#home', '.field-panel'],
+    ['bronze-jue#lab', '.jue-game'],
   ]
   for (const [route, selector] of routes) {
     await page.goto('/?case=' + route)
@@ -254,7 +257,7 @@ test('减少动态效果时手动翻页，关闭 WebGL 也可从旧链接进入'
   await expect(page.getByText('据《大嘴子》1987 年发掘分布图转绘')).toBeVisible()
   await page.clock.resume()
   await page.reload()
-  await expect(directory(page).getByRole('link')).toHaveCount(9)
+  await expect(directory(page).getByRole('link')).toHaveCount(10)
   await page.goto('/#field')
   await expect(page.getByLabel('半山探方清扫土面')).toHaveAttribute('data-ready', 'true')
   await expect(page).toHaveURL(/case=majiayao.*#field$/)

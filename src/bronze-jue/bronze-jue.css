@@ -1,0 +1,203 @@
+/* 青铜爵部位观察 · 案例样式 */
+.jue-game, .jue-record {
+  color-scheme: dark;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--tool-padding);
+}
+.jue-game-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+}
+.jue-count {
+  color: var(--copper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jue-game-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+.jue-stage-panel {
+  min-width: 0;
+}
+.jue-viewer {
+  position: relative;
+  height: min(58vh, 540px);
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 30%, #5a4c38 0%, #2b2920 44%, #131411 100%);
+  touch-action: none;
+}
+.jue-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+  cursor: grab;
+}
+.jue-canvas:active {
+  cursor: grabbing;
+}
+.jue-canvas:focus-visible {
+  outline: 2px solid #b98a2e;
+  outline-offset: 2px;
+}
+.jue-viewer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.58);
+}
+.jue-viewer-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: #181812cc;
+  color: #efe4cf;
+  font-size: 12px;
+  pointer-events: none;
+}
+.jue-controls {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jue-part-list {
+  display: grid;
+  gap: 6px;
+}
+.jue-part-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--tool-line);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  text-align: left;
+}
+.jue-part-btn.identified {
+  background: var(--done-bg);
+  color: var(--done-ink);
+}
+.jue-part-btn:is(:hover, .selected) {
+  border-color: var(--copper);
+  background: var(--tool-active);
+}
+.jue-part-name { font-weight: 600; min-width: 3em; }
+.jue-part-hint {
+  font-size: var(--label);
+  color: var(--muted);
+  flex: 1;
+}
+.jue-part-detail {
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+.jue-part-detail h3, .jue-cast-note small { color: var(--copper); }
+.jue-part-detail p {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.jue-complete { color: var(--done-ink); }
+.jue-record { margin-top: 16px; }
+.jue-record-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+.jue-record-hint { color: var(--muted); }
+.jue-record-notice { color: var(--copper); }
+.jue-2d {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  background: var(--surface);
+  padding-bottom: 10px;
+}
+.jue-2d-stage {
+  position: relative;
+  width: min(100%, 45vh, 435px);
+}
+.jue-2d-stage > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 717 / 893;
+}
+.jue-2d-part {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--action-ink);
+  background: var(--action);
+  color: var(--action-ink);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+  min-height: 36px;
+  min-width: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jue-2d-part.identified {
+  color: var(--done-ink);
+  background: var(--done-bg);
+  border-color: var(--done-ink);
+}
+.jue-2d-note {
+  font-size: var(--label);
+  color: var(--muted);
+  padding-inline: 10px;
+}
+[data-case=bronze-jue] .lz-hero-art img {
+  position: absolute;
+  height: 116%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-73%, -55%);
+  mask-image: radial-gradient(ellipse 23% 53% at 73% 55%, black 63%, transparent);
+}
+
+@media (max-width: 900px) {
+  .jue-game-grid {
+    grid-template-columns: 1fr;
+  }
+  .jue-record-fields {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .jue-game {
+    padding: 12px;
+  }
+  .jue-viewer {
+    height: 340px;
+  }
+  .jue-part-btn {
+    font-size: 14px;
+    padding: 10px 11px;
+  }
+  .jue-part-detail p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .jue-record-hint {
+    font-size: 14px;
+  }
+}
