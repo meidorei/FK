@@ -3,6 +3,7 @@ import { CaseLayout, type CasePage } from '../CaseLayout'
 import { useCaseLabel } from '../caseCatalog'
 import { CaseOverview } from '../CaseOverview'
 import { ArtifactHeading } from '../liangzhu/ArtifactHeading'
+import { Icon } from '../icons'
 import { Modal } from '../ui'
 import Knowledge from '../liangzhu/Knowledge'
 import ObservationGame from './ObservationGame'
@@ -65,19 +66,18 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (list: Entry[]
     onChange(next)
     setObservation('')
     setInference('')
-    setNotice('已写入案卷')
     location.hash = '#archive'
   }
 
   return (
     <main className="wrap lz-main jue-lab">
-      <ArtifactHeading id="bronze-jue" title="认识青铜爵" records={journal.length} />
+      <ArtifactHeading id="bronze-jue" title="认识青铜爵" records={journal.length}>
+        <button onClick={() => setState(initialObservation())}><Icon name="rotate" size={17} />重新观察</button>
+      </ArtifactHeading>
       <ObservationGame value={state} onChange={setState} />
-      <section className="lz-block jue-record" aria-label="记录">
-        <h2>记录（观察 / 推测分开）</h2>
-        <p className="jue-record-hint">
-          {complete ? '全部部位已识别，可以入卷。' : '先标注全部六个部位，才能写入案卷。'}
-        </p>
+      <section id="jue-record" className="lz-block jue-record" aria-label="记录">
+        <h2>观察记录</h2>
+        <p className="lz-sub">{complete ? evidenceOf(state) : '先标注全部六个部位，再填好观察与推测两栏。'}</p>
         <div className="jue-record-fields">
           <label className="lz-field">
             <span>观察：你看到什么</span>
@@ -105,9 +105,9 @@ function Lab({ journal, onChange }: { journal: Entry[]; onChange: (list: Entry[]
           onClick={addEntry}
           disabled={!complete || !observation.trim() || !inference.trim()}
         >
-          写入案卷
+          <Icon name="file" size={18} />写入案卷
         </button>
-        {notice && <p className="jue-record-notice" aria-live="polite">{notice}</p>}
+        {notice && <p className="lz-warning" role="alert">{notice}</p>}
       </section>
     </main>
   )
@@ -117,9 +117,9 @@ function Archive({ journal }: { journal: Entry[] }) {
   return (
     <main className="wrap lz-main">
       <ArtifactHeading id="bronze-jue" title="观察案卷">
-        <button onClick={() => window.print()}>打印案卷</button>
+        <button onClick={() => window.print()}><Icon name="print" size={17} />打印案卷</button>
       </ArtifactHeading>
-      <div className="lz-paper">
+      <div className="lz-paper jue-paper">
         <header>
           <div>
             <small>田野记录 · 教学模拟</small>
@@ -133,27 +133,28 @@ function Archive({ journal }: { journal: Entry[] }) {
           <table>
             <thead>
               <tr>
-                <th>时间</th>
-                <th>操作证据</th>
-                <th>观察</th>
-                <th>推测</th>
+                <th scope="col">时间</th>
+                <th scope="col">操作证据</th>
+                <th scope="col">观察</th>
+                <th scope="col">推测</th>
               </tr>
             </thead>
             <tbody>
               {journal.map((entry, index) => (
                 <tr key={index}>
                   <td>{new Date(entry.savedAt).toLocaleString('zh-CN')}</td>
-                  <td>{entry.evidence}</td>
-                  <td>{entry.observation || '—'}</td>
-                  <td>{entry.inference || '—'}</td>
+                  <td data-label="操作证据">{entry.evidence}</td>
+                  <td data-label="观察">{entry.observation || '—'}</td>
+                  <td data-label="推测">{entry.inference || '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
         <div className="lz-source">
-          {source.note} {source.museum}（{source.license}）。{' '}
-          <a href={source.url} target="_blank" rel="noreferrer">模型来源 ↗</a>
+          {source.note}{' '}
+          <a href={source.photoUrl} target="_blank" rel="noreferrer">馆藏照片（CC0）↗</a>{' '}
+          <a href={source.url} target="_blank" rel="noreferrer">三维模型（{source.license}）↗</a>
         </div>
       </div>
     </main>
@@ -188,6 +189,7 @@ export default function BronzeJue() {
           variant="artifact"
           id="bronze-jue"
           context="青铜酒器 · 部位观察"
+          icon="target"
           actionText="开始观察"
           introduction={
             <>
@@ -212,16 +214,16 @@ export default function BronzeJue() {
       {modal === 'manual' && (
         <Modal title="青铜爵部位观察手册" onClose={() => setModal(null)}>
           <div className="lz-manual">
-            <h3>观察标注</h3>
             {steps.map((step) => (
-              <p key={step.id}><b>{step.id}. {step.name}</b>：{step.points.join('；')}。</p>
+              <div key={step.id}>
+                <h3>{step.id}. {step.name}</h3>
+                <p>{step.points.join('。')}。</p>
+              </div>
             ))}
-            <h3>完成判定</h3>
-            <p>标注流、尾、鋬、柱、三足和纹饰带后，填写观察和推测两栏即可写入案卷。</p>
             <h3>观察依据</h3>
             <ul>{distinctions.map((line) => <li key={line}>{line}</li>)}</ul>
             <h3>重新观察</h3>
-            <p>点击「重新观察」只重置本轮标注，已入卷的观察记录保留。</p>
+            <p>「重新观察」只清空本轮标注，保留正在填写的文字和已入卷的记录。离开观察页前请先将记录写入案卷。</p>
           </div>
         </Modal>
       )}

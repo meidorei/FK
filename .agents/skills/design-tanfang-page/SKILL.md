@@ -12,9 +12,9 @@ description: 设计、统一或评审《探方》的网页界面。适用于封�
 | 页面 | 先复用 | 设计判断 |
 | --- | --- | --- |
 | 首访与选案 | [封面](../../../src/CoverLanding.tsx)、[目录](../../../src/SiteHome.tsx) | 封面聚焦「探方」和可按的朱印。目录先看本案图像和问题，目录中每个入口均可直接进入。按开放清单排序，保留轮播控制、跳转入口、缺图时的标题与链接。 |
-| 案例概览 | [CaseOverview](../../../src/CaseOverview.tsx)、[概览样式](../../../src/caseOverview.css) | 首屏看清题名、图像和进入动作。四项资料横排，窄屏分两列，下方分段阅读。器物保留原图文顺序及知识、案卷入口。圆形器物沿用 `--rim` 和 `--light-area`，同步检查横幅、缩略图和概览。 |
-| 调查与操作 | [CaseLayout](../../../src/CaseLayout.tsx)、[器物](../../../src/liangzhu/liangzhu.css)、[练习台](../../../src/study/Study.tsx) | 把可操作的土面、海床、器物或练习放在首屏。状态贴近对应操作，说明与署名留在阅读区。调查侧栏、标本资料和潜水手板沿用深色面板。保留日光现场、暖灰拼合台、水下视野和测绘图的原色。三件器物共用[取景与缩放](../../../src/liangzhu/artifactView.ts)。调整外框后核对器缘、拖动与触控命中，画布内滚轮缩放器物，移出后滚动页面。 |
-| 器物内页 | [共用标题](../../../src/liangzhu/ArtifactHeading.tsx)、[绘青花与磨镜](../../../src/blue-white-vase/bw.css)、[知识页](../../../src/liangzhu/Knowledge.tsx) | 操作、知识、小测和案卷共用深色页底。用 `.work-heading`、`.work-context` 和 `.work-links` 对齐练习台。题名写动作，工具靠近对应画布。分区线独立于画稿，预览与成品调用同一纹样。 |
+| 案例概览 | [CaseOverview](../../../src/CaseOverview.tsx)、[概览样式](../../../src/caseOverview.css) | 首屏看清题名、图像和进入动作。四项资料横排，窄屏分两列，下方分段阅读。器物保留原图文顺序及知识、案卷入口。圆形器物沿用 `--rim`。青铜爵用[器物轮廓](../../../src/bronze-jue/outline.svg)保留双柱、足尖与鋬内空隙。核对轮播、缩略图、概览和知识卡，避免出现原图底色或矩形边缘。 |
+| 调查与操作 | [CaseLayout](../../../src/CaseLayout.tsx)、[器物](../../../src/liangzhu/liangzhu.css)、[练习台](../../../src/study/Study.tsx) | 把可操作的土面、海床、器物或练习放在首屏。状态贴近对应操作，说明与署名留在阅读区。调查侧栏、标本资料和潜水手板沿用深色面板。保留日光现场、暖灰拼合台、水下视野和测绘图的原色。玉璧、瓷盘和铜镜共用[取景与缩放](../../../src/liangzhu/artifactView.ts)。[青铜爵](../../../src/bronze-jue/JueViewer.tsx)的模型和照片对应两件藏品，分开定位标注。调整外框后核对器缘、拖动与触控命中，画布内滚轮缩放器物，移出后滚动页面。 |
+| 器物内页 | [共用标题](../../../src/liangzhu/ArtifactHeading.tsx)、[绘青花与磨镜](../../../src/blue-white-vase/bw.css)、[知识页](../../../src/liangzhu/Knowledge.tsx) | 操作、知识、小测和案卷共用深色页底。用 `.work-heading`、`.work-context` 和 `.work-links` 对齐练习台。题名写动作，工具靠近对应画布。分区线独立于画稿，预览与成品调用同一纹样。青铜爵的标注排在器物两侧，隐藏标注与复位视角都保留识别进度。 |
 | 记录与案卷 | [共用控件](../../../src/ui.tsx)、[器物记录](../../../src/liangzhu/ArtifactJournal.tsx)、[共用场景](../../../specs/portal/requirements.md) | 在深色页底上用象牙色承载纸面报告和书写区，区分观察、推测和操作证据。空卷指出从哪里继续，失败时保留输入和重试路径。长记录可换行，横向滚动限在表格内，打印时保留来源。 |
 
 按页面类型选一张实测截图作参照。用[桌面目录](../../../specs/portal/evidence/desktop-1440.png)与[手机目录](../../../specs/portal/evidence/mobile-390.png)比对导航和图注，用[藻井概览](../../../specs/portal/evidence/overview-1440.png)看图文层级，用[绘青花](../../../specs/blue-white-vase/evidence/painting-1440.png)和[编钟听辨](../../../specs/bianzhong/evidence/study-390.png)核对操作区的布局。数据、案号和进度以实际页面为准。
@@ -30,6 +30,6 @@ description: 设计、统一或评审《探方》的网页界面。适用于封�
 
 按[项目约定](../../../AGENTS.md)复用已安装的工具。对最新构建用隔离浏览器上下文实测，保留原站点存档。按改动选择检查，涉及行为时同步对应规格。
 
-1. 首访从根地址按印章，再检查同会话刷新、返回封面、案例深链与回到目录。1366×768 和 1440×900 应能完整看到九个入口。390×844 下逐张翻页，检查署名避开控制区，能滚到末项。
-2. 统一全站时，按开放清单逐案从概览进入现场或操作台，再打开案卷。大嘴子另查文物观察，南海Ⅰ号展开清单，玉璧、瓷盘和铜镜各查 `#lab`、`#knowledge`、`#archive`。运行 [case-catalog](../../../tests/e2e/case-catalog.spec.ts) 和 [artifact-pages](../../../tests/e2e/artifact-pages.spec.ts) 核对内页实际配色、标题与导航。另查键盘、窄屏、长文案和异常状态。按[交接说明](../../../docs/HANDOFF.md)补测受影响的无 WebGL、存储降级、刷新恢复或打印路径。
+1. 首访从根地址按印章，再检查同会话刷新、返回封面、案例深链与回到目录。1366×768 和 1440×900 应能完整看到[开放清单](../../../public/cases/index.json)中的全部入口，当前为十案。390×844 下逐张翻页，检查署名避开控制区，能滚到末项。
+2. 统一全站时，按开放清单逐案从概览进入现场或操作台，再打开案卷。大嘴子另查文物观察，南海Ⅰ号展开清单，玉璧、瓷盘、铜镜和[青铜爵](../../../specs/bronze-jue/requirements.md)各查 `#lab`、`#knowledge`、`#archive`。运行 [case-catalog](../../../tests/e2e/case-catalog.spec.ts) 和 [artifact-pages](../../../tests/e2e/artifact-pages.spec.ts) 核对内页实际配色、标题与导航。另查键盘、窄屏、长文案和异常状态。按[交接说明](../../../docs/HANDOFF.md)补测受影响的无 WebGL、存储降级、刷新恢复或打印路径。
 3. 运行相关 Playwright 场景。运行 `node scripts/check-contrast.mjs` 核对主题色。另在浏览器实测照片、渐变与输入框。更新受影响的实测截图，说明已验证范围和遗留问题。预览时另开新标签，避免刷新用户的临时画稿、磨镜进度或未保存的文字。

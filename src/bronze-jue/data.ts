@@ -12,9 +12,9 @@ export const source = {
 export type CastStep = { id: number; name: string; points: string[] }
 
 export const steps: CastStep[] = [
-  { id: 1, name: '观察器形', points: ['拖动旋转青铜爵三维模型', '注意流、尾、鋬、柱、足和纹饰的位置'] },
-  { id: 2, name: '标注部位', points: ['点击模型上的橙色热点或右侧部位名', '每识别一个部位，会显示该部位的铸造工艺说明'] },
-  { id: 3, name: '记录观察', points: ['全部六个部位识别完成后', '在观察与推测栏写下你的发现'] },
+  { id: 1, name: '观察器形', points: ['拖动或用方向键旋转青铜爵，滚动滚轮缩放', '点「复位」恢复初始视角，已识别的部位会保留'] },
+  { id: 2, name: '标注部位', points: ['点选图中的圆点、标注或列表中的部位名称，查看器形和铸造说明', '点「标注」可以隐藏或显示引线和名称'] },
+  { id: 3, name: '记录观察', points: ['找齐流、尾、鋬、柱、三足和纹饰带后，分别写下观察和推测', '点「写入案卷」保存记录和标注顺序'] },
 ]
 
 export const facts = [

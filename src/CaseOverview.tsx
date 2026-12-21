@@ -8,7 +8,7 @@ type OverviewProps = {
   facts: readonly (readonly [string, string])[]
   children: ReactNode
 } & (
-  | { variant: 'artifact'; id: ArtifactId; actionText: string }
+  | { variant: 'artifact'; id: ArtifactId; actionText: string; icon?: IconName }
   | { variant?: 'plate'; id: CaseId; title: string; gallery: ReactNode; icon: IconName; href: string; actionText?: string }
 )
 
@@ -38,7 +38,7 @@ export function CaseOverview(props: OverviewProps) {
           {introduction}
           <div className="overview-actions">
             <a className="btn primary" href={artifact ? '#lab' : props.href}>
-              <Icon name={artifact ? 'brush' : props.icon} />
+              <Icon name={props.icon ?? 'brush'} />
               {actionText ?? '进入' + label}
             </a>
             {artifact && <a href="#knowledge" className="overview-link">文物知识</a>}

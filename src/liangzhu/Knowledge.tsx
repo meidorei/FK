@@ -102,13 +102,15 @@ export default function Knowledge({ caseId = 'liangzhu' }: { caseId?: ArtifactId
                       图片暂不可用，点击重试
                     </button>
                   ) : (
-                    <img
-                      className="lz-card-img"
-                      key={imgTry[c.id] || 0}
-                      src={`${BASE}cases/${caseId}/${c.image}${imgTry[c.id] ? `?retry=${imgTry[c.id]}` : ''}`}
-                      alt=""
-                      onError={() => setImgErr((e) => ({ ...e, [c.id]: true }))}
-                    />
+                    <div className="lz-card-art">
+                      <img
+                        className="lz-card-img"
+                        key={imgTry[c.id] || 0}
+                        src={`${BASE}cases/${caseId}/${c.image}${imgTry[c.id] ? `?retry=${imgTry[c.id]}` : ''}`}
+                        alt=""
+                        onError={() => setImgErr((e) => ({ ...e, [c.id]: true }))}
+                      />
+                    </div>
                   ))}
                 <span className="lz-card-theme">{c.theme}</span>
                 <h2>{c.title}</h2>

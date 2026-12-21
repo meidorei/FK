@@ -45,7 +45,8 @@
 | 南海Ⅰ号手板与作业顺序 | 桌面上的[手板](../src/nanhai/dive.css)位于海床右侧，手机上位于视野下方。[任务清单](../src/nanhai/DiveChecklist.tsx)记住当前任务和返回目标。[作业规则](../src/nanhai/fieldwork.ts)按已有记录决定下一步。 | 在 `?case=nanhai#dive` 提前选「清理与剖面」，跟随提示补原状记录，中途刷新再返回。按[交接条件](../specs/nanhai/requirements.md#任务清单与交接条件)核对每一步。 |
 | 泥壁描线与案卷 | [描线工具](../src/nanhai/FieldTools.tsx)取有效笔迹，[潜水现场](../src/nanhai/DiveSurvey.tsx)显示进度，[案卷](../src/nanhai/Archive.tsx)展示结果。 | 先画虚线，再用实线分笔横描至 13.2 厘米。撤回、刷新、补足并收录。复拍或补画后取样，核对泥样位置及历次复测读数。 |
 | 玉璧、瓷盘和铜镜记录框 | 三案复用[记录框样式](../src/liangzhu/liangzhu.css)，各自保存文字。 | 保留 `?case=<id>`，在 `#lab` 选记录部位，在观察和推测两栏分别输入中文，移开焦点后检查文字。保存后进入 `#archive`，刷新并核对分区与两栏内容。 |
-| 青铜爵热点错位或模型未显示 | [观察器](../src/bronze-jue/JueViewer.tsx)分别保存扫描网格与二维照片的标注坐标。[素材清单](../public/cases/bronze-jue/README.txt)列出两件藏品的编号和授权。 | 从 `?case=bronze-jue#lab` 对照[三维截图](../specs/bronze-jue/evidence/observation-1366.png)点六处热点。关闭 WebGL 后应在照片上完成同一组标注。重复点击不增加计数。 |
+| 青铜爵封面有黑边或缺角 | [轮廓](../src/bronze-jue/outline.svg)按 1920×1080 的 `cover.jpg` 定位。[共用样式](../src/style.css)控制蒙版，[首页](../src/site-home.css)设定光区与取景，[照片观察和知识卡](../src/bronze-jue/bronze-jue.css)单独调整比例。 | 对照[第十张封面](../specs/bronze-jue/evidence/cover-1440.png)核对轮播、缩略图、概览、第一张知识卡和[照片观察](../specs/bronze-jue/evidence/photo-390.png)。看双柱、足尖和鋬内空隙。 |
+| 青铜爵热点错位或模型未显示 | [观察器](../src/bronze-jue/JueViewer.tsx)分别保存扫描网格与二维照片的标注坐标。[素材清单](../public/cases/bronze-jue/README.txt)列出两件藏品的编号和授权。 | 从 `?case=bronze-jue#lab` 对照[三维截图](../specs/bronze-jue/evidence/observation-1366.png)点六处热点。关闭 WebGL 后应在照片上完成同一组标注。隐藏标注和复位视角保留进度，重复点击不增加计数。 |
 | 器物知识页与铜镜年代 | [知识页](../src/liangzhu/Knowledge.tsx)读取各案 `knowledge.json`，按选项 ID 判分。铜镜还要核对[器物资料](../src/bronze-mirror/data.ts)和[知识数据](../public/cases/bronze-mirror/knowledge.json)。 | 按选项文字答题，核对每案六张卡、六道题和逐题解析。铜镜的封面、概览、知识卡及年代题解析都应显示「公元 9 年至 23 年」，见[年代测试](../tests/e2e/bronze-mirror.spec.ts)。 |
 
 ## 排查存档与续玩
@@ -77,6 +78,8 @@
 
 ## 复现本轮检查
 
+**青铜爵界面复查（2026-12-21）**　类型检查、构建、116 项单元测试、资料脚本和 43 组配色检查通过。Edge 定向运行下表前四组，共 52 项通过。另模拟三维模型加载失败，核对照片标注、滚轮缩放、复位、手机长记录和 A4 打印样式。触屏使用浏览器模拟。
+
 **十案版 `ae2a235`**　合并前的修复提交 `0508f47` 与合并结果的文件一致。Vitest 的 15 个文件共 116 项通过，TypeScript 类型检查和 Vite 构建通过。Edge 定向运行首访封面、目录与跨案、临时试玩、器物内页、编钟等三案操作台和青铜爵，共 46 项通过。最后微调二维标注间距，重新构建后复跑目录和青铜爵的 14 项，全部通过。
 
 **九案版 `2a63e24`**　使用 Node.js 24.24.0、项目已有依赖及本机 Edge 验收。本机 pnpm 版本为 11.25.0。下表保留该版本的验收结果。
@@ -101,13 +104,13 @@ pnpm build
 
 浏览器测试使用最新的 `dist/`。[Playwright 配置](../playwright.config.ts)在本地会复用 `127.0.0.1:4173` 上的服务，运行前确认该端口空闲或提供本项目最新构建。[南海Ⅰ号用例](../tests/e2e/nanhai.spec.ts)有直接访问该端口的地址。部分测试会写入 `specs/<case-id>/evidence/`，运行前后检查 `git status --short`，逐张核对受影响的截图。
 
-十案版用 `pnpm test:e2e --list` 可列出 17 个文件共 119 项。完整检查用 `pnpm test:e2e`。定向复查可按下表选择。跨案调整配色或布局时，同时检查入口和器物内页，避免遗漏按需加载的样式。
+十案版用 `pnpm test:e2e --list` 可列出 17 个文件共 120 项。完整检查用 `pnpm test:e2e`。定向复查可按下表选择。跨案调整配色或布局时，同时检查入口和器物内页，避免遗漏按需加载的样式。
 
 | 复查范围 | 命令 | 本版用例数 |
 | --- | --- | ---: |
 | 封面、十案入口与面板、临时试玩 | `pnpm test:e2e cover-landing.spec.ts case-catalog.spec.ts first-visit.spec.ts` | 24 |
 | 玉璧、青花瓷盘、铜镜 | `pnpm test:e2e artifact-pages.spec.ts liangzhu.spec.ts bronze-mirror.spec.ts` | 13 |
-| 青铜爵三维标注、触屏降级与小测 | `pnpm test:e2e bronze-jue.spec.ts` | 3 |
+| 青铜爵取景、三维标注、触屏降级与小测 | `pnpm test:e2e bronze-jue.spec.ts` | 4 |
 | 编钟、藻井、汉简 | `pnpm test:e2e study.spec.ts` | 11 |
 | 半山、H690 与现场视角 | `pnpm test:e2e majiayao.spec.ts majiayao-controls.spec.ts field-camera.spec.ts h690.spec.ts h690-table.spec.ts` | 36 |
 | 大嘴子全景、F3 路线与标本 | `pnpm test:e2e dazuizi.spec.ts dazuizi-landscape.spec.ts dazuizi-specimens.spec.ts` | 18 |

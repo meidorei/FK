@@ -146,24 +146,42 @@ p {
   align-items: center;
   gap: clamp(24px, 3vw, 48px);
 }
-/* 器物封面取原图中央方形。轮播、目录和概览共用器缘裁切，光区跟随器物位置。 */
+/* 轮播、目录和概览共用器物轮廓。圆盘取中央方图，青铜爵按横幅原图定位。 */
 [data-case=liangzhu] { --rim: 36.9% 37% at 50.1% 50.6%; }
 [data-case=blue-white-vase] { --rim: 37.6% 36.6% at 50% 51.1%; }
 [data-case=bronze-mirror] { --rim: 33.3% 33.4% at 48.5% 50.5%; }
-:is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror]) {
+[data-case=bronze-jue] {
+  --cover-ratio: 16 / 9;
+  --cover-center: -72%, -55.2%;
+  --cover-mask: url('./bronze-jue/outline.svg');
+  &.portal-slide:has(img:not([hidden]))::before, & .lz-hero-art:has(img)::before {
+    /* 阴影随封面图按同一比例缩放，落在三足与台面接触的位置。 */
+    content: '';
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 2.5% 1% at 69% 88.4%, #100f0dd9, transparent),
+      radial-gradient(ellipse 2.5% 1% at 81% 88%, #100f0dd9, transparent),
+      radial-gradient(ellipse 14% 3.6% at 76% 87.5%, #100f0d80, transparent);
+  }
+}
+:is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror], [data-case=bronze-jue]) {
   &.portal-slide, & .portal-thumb, & .lz-hero {
     background: radial-gradient(ellipse var(--light-area, 70% 95% at center), #57574d, var(--surface));
   }
-  & .portal-plate, & .portal-thumb img, & .lz-hero-art img {
+  & .portal-plate, & .portal-thumb img, & .lz-hero-art img,
+  &.portal-slide::before, & .lz-hero-art::before {
     position: absolute;
-    inset: 50% auto auto 50%;
+    inset: var(--cover-y, 50%) auto auto var(--cover-x, 50%);
     width: auto;
-    height: 120%;
-    aspect-ratio: 1;
+    height: var(--cover-height, 120%);
+    aspect-ratio: var(--cover-ratio, 1);
     object-fit: cover;
     object-position: center;
-    transform: translate(-50%, -50%);
-    mask-image: radial-gradient(ellipse var(--rim), #000 99%, transparent 101%);
+    transform: translate(var(--cover-center, -50%, -50%));
+  }
+  & .portal-plate, & .portal-thumb img, & .lz-hero-art img {
+    mask-image: var(--cover-mask, radial-gradient(ellipse var(--rim), #000 99%, transparent 101%));
+    mask-size: 100% 100%;
   }
 }
 .case-reading {

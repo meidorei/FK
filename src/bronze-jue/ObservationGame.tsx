@@ -1,13 +1,7 @@
+import { Icon } from '../icons'
+import { scrollToSection } from '../ui'
 import JueViewer from './JueViewer'
-import {
-  ALL_PARTS,
-  identifyPart,
-  initialObservation,
-  isComplete,
-  selectPart,
-  type ObservationState,
-  type PartId,
-} from './observation'
+import { ALL_PARTS, identifyPart, isComplete, type ObservationState, type PartId } from './observation'
 import { PART_DETAILS } from './data'
 
 export default function ObservationGame({
@@ -17,70 +11,61 @@ export default function ObservationGame({
   value: ObservationState
   onChange: (next: ObservationState) => void
 }) {
-  const complete = isComplete(value)
-  const selectedDetail = value.selected ? PART_DETAILS.find((p) => p.id === value.selected) : null
+  const part = PART_DETAILS.find(p => p.id === value.selected)
 
-  function handleIdentify(part: PartId) {
-    onChange(identifyPart(value, part))
+  function handleIdentify(id: PartId) {
+    onChange(identifyPart(value, id))
   }
 
-  function handleSelect(part: PartId) {
-    onChange(selectPart(value, part))
-  }
-
-  function reset() {
-    onChange(initialObservation())
+  function startRecord() {
+    scrollToSection('jue-record')
+    document.querySelector<HTMLTextAreaElement>('#jue-record textarea')?.focus({ preventScroll: true })
   }
 
   return (
-    <section className="jue-game" data-testid="jue-observation" aria-label="青铜爵部位观察">
-      <div className="jue-game-head">
-        <p className="lz-sub">点选图中热点或部位名称，查看器形和铸造工艺说明。</p>
-        <span className="jue-count">已识别 {value.identified.length}/{ALL_PARTS.length}</span>
-      </div>
-      <div className="jue-game-grid">
-        <div className="jue-stage-panel">
-          <JueViewer state={value} onIdentify={handleIdentify} />
+    <section className="lz-grid jue-game" data-testid="jue-observation" aria-label="青铜爵部位观察">
+      <JueViewer state={value} onIdentify={handleIdentify} />
+      <div className="lz-side jue-controls">
+        <div className="jue-game-head">
+          <h2>器物部位</h2>
+          <span className="lz-score jue-count" aria-live="polite">已识别 {value.identified.length}/{ALL_PARTS.length}</span>
+          {isComplete(value) && (
+            <button type="button" className="jue-complete" data-testid="jue-complete" onClick={startRecord}>
+              写记录<Icon name="down" size={17} />
+            </button>
+          )}
         </div>
-        <div className="jue-controls">
-          <div className="jue-part-list" aria-label="部位列表">
-            {PART_DETAILS.map((part) => {
-              const identified = value.identified.includes(part.id)
-              const selected = value.selected === part.id
-              return (
-                <button
-                  key={part.id}
-                  type="button"
-                  className={`jue-part-btn ${identified ? 'identified' : ''} ${selected ? 'selected' : ''}`}
-                  aria-pressed={identified}
-                  onClick={() => handleIdentify(part.id)}
-                  onMouseEnter={() => handleSelect(part.id)}
-                >
-                  <span className="jue-part-name">{part.name}</span>
-                  <span className="jue-part-hint">{part.shortHint}</span>
-                  {identified && <span className="jue-part-check">✓</span>}
-                </button>
-              )
-            })}
-          </div>
-          {selectedDetail && (
-            <div className="jue-part-detail">
-              <h3>{selectedDetail.name}</h3>
-              <p>{selectedDetail.description}</p>
-              <div className="jue-cast-note">
-                <small>铸造工艺</small>
-                <p>{selectedDetail.castNote}</p>
-              </div>
-            </div>
+        <div className="lz-zones jue-part-list" role="group" aria-label="部位列表">
+          {PART_DETAILS.map(({ id, name, shortHint }) => (
+            <button
+              key={id}
+              type="button"
+              className="lz-zone jue-part-btn"
+              aria-pressed={value.selected === id}
+              onClick={() => handleIdentify(id)}
+            >
+              <strong>{name}</strong>
+              {value.identified.includes(id) && <span aria-label="已识别"><Icon name="check" size={17} /></span>}
+              <small>{shortHint}</small>
+            </button>
+          ))}
+        </div>
+        <div className="jue-part-detail" aria-live="polite">
+          {part ? (
+            <>
+              <h3>{part.name}</h3>
+              <p>{part.description}</p>
+              <small>铸造工艺 · 教学示意</small>
+              <p>{part.castNote}</p>
+            </>
+          ) : (
+            <>
+              <h3>从流到尾</h3>
+              <p>先找出向前伸出的流，再看看另一端的尾。点选图中标注或部位名称，查看器形和铸造方法。</p>
+              <small>观察提示</small>
+              <p>关掉标注，仔细看器身中部。纹饰从哪里开始，又在哪里被鋬遮住？</p>
+            </>
           )}
-          {complete && (
-            <p className="jue-complete" data-testid="jue-complete">
-              已标注六个部位，填好观察和推测即可入卷。
-            </p>
-          )}
-          <div className="jue-actions">
-            <button type="button" className="lz-outline" onClick={reset}>重新观察</button>
-          </div>
         </div>
       </div>
     </section>

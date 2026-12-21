@@ -44,14 +44,16 @@
   transform: translate(-68%, -50%);
   mask-image: radial-gradient(ellipse 33% 68% at 68% 48%, #000 61%, transparent 100%);
 }
-.portal :is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror]) {
-  &.portal-slide { --light-area: 42% 95% at 71% 45%; }
-  & .portal-plate {
-    top: 45%;
-    left: 71%;
-    height: min(104%, 54vw);
+.portal :is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror], [data-case=bronze-jue]) {
+  &.portal-slide {
+    --light-area: 42% 95% at 71% 45%;
+    --cover-x: 71%;
+    --cover-y: 45%;
+    --cover-height: min(104%, 54vw);
   }
 }
+.portal .portal-slide[data-case=bronze-jue] { --cover-height: min(114%, 60vw); }
+.portal-slide[data-case=bronze-jue] .portal-credit { text-wrap: balance; }
 .portal-shade {
   position: absolute;
   inset: 0;
@@ -207,6 +209,10 @@
   transform: scale(1.32);
   transform-origin: 74% 49%;
 }
+.portal-entry[data-case=bronze-jue] .portal-thumb {
+  --cover-height: 130%;
+  &:has(img:not([hidden])) > svg { visibility: hidden; }
+}
 .portal-entry[aria-current] .portal-thumb::after {
   content: '';
   position: absolute;
@@ -257,19 +263,6 @@
     & .portal-entry-arrow { display: none; }
   }
 }
-.portal-slide[data-case=bronze-jue] .portal-plate {
-  top: 45%;
-  left: 71%;
-  width: auto;
-  height: min(108%, 60vw);
-  transform: translate(-73%, -50%);
-  mask-image: radial-gradient(ellipse 23% 56% at 73% 55%, black 63%, transparent);
-}
-.portal-entry[data-case=bronze-jue] img {
-  object-position: right;
-  transform: none;
-}
-
 @media (min-width: 1101px) and (max-height: 820px) {
   .portal-directory .wrap { padding-block: 10px 14px; }
   .portal-directory h2 { font-size: 20px; margin-bottom: 3px; }
@@ -309,11 +302,15 @@
     background: radial-gradient(ellipse 80% 54% at 50% 25%, #87847b, var(--surface));
   }
   .portal-slide[data-case=majiayao] .portal-plate { left: 50%; top: 24%; height: 58%; }
-  .portal-slide[data-case=bronze-jue] .portal-plate { left: 50%; top: 22%; height: 55%; }
-  .portal :is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror]) {
-    &.portal-slide { --light-area: 70% 50% at 50% 24%; }
-    & .portal-plate { left: 50%; top: 24%; height: 54%; }
+  .portal :is([data-case=liangzhu], [data-case=blue-white-vase], [data-case=bronze-mirror], [data-case=bronze-jue]) {
+    &.portal-slide {
+      --light-area: 70% 50% at 50% 24%;
+      --cover-x: 50%;
+      --cover-y: 24%;
+      --cover-height: 54%;
+    }
   }
+  .portal .portal-slide[data-case=bronze-jue] { --cover-height: 60%; }
   .portal-shade {
     background: linear-gradient(0deg, var(--surface) 42%, #1c201ced 48%, transparent 65%);
   }

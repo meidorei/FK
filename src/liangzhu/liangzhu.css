@@ -1,4 +1,4 @@
-/* 三件器物沿用全站的炭黑工作台。浅色仅用于书写、案卷和图版本身。 */
+/* 四件器物沿用全站的炭黑工作台。浅色仅用于书写、案卷和图版本身。 */
 .lz-main {
   --tool-padding: clamp(18px, 1.8vw, 28px);
   padding-bottom: 36px;
@@ -273,7 +273,7 @@
 }
 .lz-warning span { flex: 1 1 220px; }
 
-/* 三案共享案卷。固定列宽使连续的馆藏编号也能换行。 */
+/* 四案共用案卷样式。固定列宽使连续的馆藏编号也能换行。 */
 .lz-paper header {
   padding-bottom: 14px;
   border-bottom: 2px solid #82745b;
@@ -328,13 +328,13 @@
 .lz-card h2 { font-size: 21px; margin: 4px 0 8px; }
 .lz-card p { flex: 1; font-size: 15px; margin-bottom: 12px; line-height: 1.75; text-wrap: pretty; }
 .lz-card small { color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
-.lz-card-img {
+.lz-card-art, .lz-card-img-err {
   width: 100%;
   height: clamp(130px, 11vw, 180px);
-  object-fit: contain;
   background: var(--surface);
   margin-bottom: 14px;
 }
+.lz-card-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .lz-card-img[src*="/illus/"] { background: #fbf8f0; }
 .lz-card-img-err {
   font-size: 14px;
@@ -369,7 +369,7 @@
 }
 @media (max-width: 640px) {
   .lz-cards { grid-template-columns: minmax(0, 1fr); }
-  .lz-card-img { height: 150px; }
+  .lz-card-art, .lz-card-img-err { height: 150px; }
   .lz-craft-steps, .lz-shape-zone-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-block: 12px;
